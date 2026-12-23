@@ -1,5 +1,111 @@
 # Development guidelines
 
-## 1. Track all project changes in Git
+## Track all project changes in Git
 
-Commit every project change to the local Git repository. This includes changes to the [requirements](README.md), these guidelines, source code, tests, and configuration.
+Commit every project change, including requirements, guidelines, research, code, tests and
+configuration. Use an issue branch and a pull request (PR) for each change.
+
+## From request to merge
+
+The project owner sets priorities and makes product decisions. Agents handle the work in GitHub.
+
+1. **Coordinate.** Turn each specification, feature request or bug report into one or more GitHub
+   issues. Choose an [issue scope](#issue-scopes) and describe the outcome, acceptance criteria
+   and how to verify them. Bring unresolved product questions to the owner. Reserve a
+   [worktree](#worktree-pool) and spawn an implementing agent with the issue, branch and slot path.
+2. **Implement.** Work in the assigned slot, check the change against the issue and push the
+   branch. Open a PR targeting `main` with a summary, verification results and a closing reference
+   such as `Closes #42`. Hand the PR and its head commit SHA to the coordinator.
+3. **Review independently.** The coordinator spawns a separate reviewing agent with the issue, PR
+   and exact head SHA. The reviewer reads both the issue and the diff, checks the acceptance
+   criteria and posts findings on the PR. The reviewer may inspect the same slot read-only while
+   the implementer pauses edits. Confirm that its HEAD matches the revision under review.
+4. **Resolve feedback.** The implementer replies on the PR, fixes findings, reruns checks and
+   pushes updates. The reviewer checks the fixes and the new diff. Repeat until both agents agree
+   on the same revision. Record the reviewer's decision and the implementer's agreement on the PR
+   with the final SHA. Any later push needs another review.
+5. **Merge.** Once feedback is resolved and required checks pass, the implementer merges the
+   reviewed revision. With GitHub CLI, use `gh pr merge` with `--match-head-commit` set to the
+   reviewed SHA and supply a compliant `--subject` and `--body` for a squash or merge commit.
+   Verify the merge and issue closure, then return the slot to the coordinator.
+
+When both agents use one GitHub account, identify each role in PR comments. If GitHub prevents
+formal self-approval, the independent reviewer records the decision in a comment on the reviewed
+SHA. Respect branch protection and any required approvals.
+
+## Issue scopes
+
+This table is the complete list of scopes for issues and commits. Choose the primary area of the
+change. Split independent changes into separate issues.
+
+| Scope | GitHub label | Use for |
+| --- | --- | --- |
+| `[docs]` | `scope:docs` | Requirements and written guidance |
+| `[research]` | `scope:research` | Investigations and feasibility studies |
+| `[tracking]` | `scope:tracking` | Timer behavior and time records |
+| `[overlay]` | `scope:overlay` | Floating UI, Spaces and displays |
+| `[app]` | `scope:app` | Other macOS app behavior and integration |
+| `[tooling]` | `scope:tooling` | Development tools, builds and CI |
+
+Start each issue title with its bracketed scope and apply exactly one matching scope label. For
+example, `[overlay] Keep the timer visible when switching Spaces` takes `scope:overlay`. Additional
+labels such as `bug` may describe the kind of work. To change the allowed scopes, update this table
+and the GitHub labels together through a reviewed change.
+
+## Worktree pool
+
+Keep the primary checkout on `main` for coordination. Reuse exactly four linked worktrees under
+`.worktrees/`, one per active issue through review and merge. Only the coordinator assigns slots,
+one assignment at a time. Queue additional issues on GitHub when all four are busy.
+
+Run these commands from the primary checkout. On a fresh clone, create the pool once.
+
+```sh
+git fetch origin main
+for n in 1 2 3 4; do
+  git worktree add --detach ".worktrees/slot-$n" origin/main || break
+done
+```
+
+To assign an issue, inspect the pool and the candidate slot. For example, check slot 1.
+
+```sh
+git worktree list
+git -C .worktrees/slot-1 status --short --branch
+```
+
+Use only an unassigned, clean slot with a detached HEAD. Leave active branches, unexpected commits
+and unsaved work alone. Start a fresh branch from `origin/main` for the issue, then give the
+implementer the slot path. For example, issue 42 could use the following branch.
+
+```sh
+git fetch origin main &&
+  git -C .worktrees/slot-1 switch --no-track -c issue-42-overlay origin/main
+```
+
+After merge, confirm both agents have finished, the slot is clean and its HEAD matches the merged
+PR's final head SHA. Detach it at the updated main so the next issue can reuse the same directory.
+
+```sh
+git fetch origin main &&
+  git -C .worktrees/slot-1 switch --detach origin/main
+git -C .worktrees/slot-1 status --short --branch
+```
+
+## Commit messages
+
+Start every new commit headline with the [issue's scope](#issue-scopes) in brackets, then
+summarize the change. Leave a blank line and explain what changed and why. Keep the scope prefix
+in the headline only. Follow this format for fixes, squash commits and merge commits too.
+
+```text
+[docs] Clarify how the overlay follows the active desktop
+
+Describe a round trip between two Spaces so testers can verify that the same tracking session
+remains visible and keeps its elapsed time.
+```
+
+## Source readability
+
+Wrap prose in Markdown, plain text, research notes and similar files at about 100 characters per
+source line. Keep links and commands intact so they remain usable when reading the source directly.
