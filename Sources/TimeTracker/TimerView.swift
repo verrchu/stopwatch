@@ -5,6 +5,7 @@ private typealias ViewState<Value> = SwiftUI.State<Value>
 
 struct TimerView: View {
     @ViewState private var timer = Stopwatch.ready
+    @ViewState private var now = ContinuousClock.now
 
     private var action: String {
         switch timer {
@@ -15,19 +16,28 @@ struct TimerView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !timer.isRunning)) { _ in
-                Text(verbatim: timer.elapsed().timerDisplay)
-                    .font(.system(size: 23, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .frame(width: 156)
-            }
-            .help("Control-click to quit Time Tracker")
+        VStack(spacing: 8) {
+            Text(verbatim: timer.elapsed(at: now).timerDisplay)
+                .font(.system(size: 44, weight: .light))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .frame(width: 212, height: 54)
+                .help("Control-click to quit Time Tracker")
+                .task(id: timer) {
+                    while let next = timer.nextDisplayChange(after: now) {
+                        do {
+                            try await Task.sleep(until: next, clock: .continuous)
+                        } catch {
+                            return
+                        }
+                        now = .now
+                    }
+                }
 
             Button {
-                timer.toggle()
+                now = .now
+                timer.toggle(at: now)
             } label: {
                 Label(action, systemImage: timer.isRunning ? "stop.fill" : "play.fill")
                     .font(.system(size: 14, weight: .semibold))
@@ -39,9 +49,10 @@ struct TimerView: View {
             .buttonBorderShape(.capsule)
             .tint(.accentColor)
         }
-        .padding(.leading, 18)
-        .padding([.vertical, .trailing], 8)
-        .glassEffect(.regular, in: .capsule)
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 16)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .environment(\.appearsActive, true)
         .contextMenu {
             Button("Quit Time Tracker") { NSApp.terminate(nil) }

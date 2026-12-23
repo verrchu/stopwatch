@@ -32,28 +32,48 @@ import Testing
     #expect(!timer.isRunning)
 }
 
-@Test func submillisecondIntervalsAccumulateWithoutRounding() {
+@Test func shortIntervalsAccumulateAcrossASecondWithoutRounding() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
     for offset in 0..<3 {
         let instant = start + .seconds(offset)
         timer.toggle(at: instant)
-        timer.toggle(at: instant + .microseconds(400))
+        timer.toggle(at: instant + .nanoseconds(333_333_334))
     }
-    #expect(timer == .stopped(.microseconds(1200)))
-    #expect(timer.elapsed().timerDisplay == "00:00:00.001")
+    #expect(timer == .stopped(.nanoseconds(1_000_000_002)))
+    #expect(timer.elapsed().timerDisplay == "00:00:01")
+}
+
+@Test func displayChangesAtElapsedSecondBoundariesOnlyWhileRunning() {
+    let start = ContinuousClock.now
+    var timer = Stopwatch.ready
+    #expect(timer.nextDisplayChange(after: start) == nil)
+
+    timer.toggle(at: start)
+    #expect(timer.nextDisplayChange(after: start) == start + .seconds(1))
+    timer.toggle(at: start + .milliseconds(900))
+    #expect(timer.nextDisplayChange(after: start + .seconds(1)) == nil)
+
+    let resume = start + .seconds(60)
+    timer.toggle(at: resume)
+    #expect(timer.nextDisplayChange(after: resume) == resume + .milliseconds(100))
+    let late = resume + .milliseconds(3250)
+    #expect(timer.elapsed(at: late).timerDisplay == "00:00:04")
+    #expect(timer.nextDisplayChange(after: late) == resume + .milliseconds(4100))
 }
 
 @Test(arguments: [
-    (Duration.zero, "00:00:00.000"),
-    (.microseconds(999_999), "00:00:00.999"),
-    (.seconds(1), "00:00:01.000"),
-    (.milliseconds(59_999), "00:00:59.999"),
-    (.seconds(60), "00:01:00.000"),
-    (.milliseconds(3_599_999), "00:59:59.999"),
-    (.seconds(3600), "01:00:00.000"),
-    (.milliseconds(86_400_007), "24:00:00.007"),
-    (.seconds(360_000), "100:00:00.000"),
+    (Duration.zero, "00:00:00"),
+    (.nanoseconds(999_999_999), "00:00:00"),
+    (.seconds(1), "00:00:01"),
+    (.milliseconds(59_999), "00:00:59"),
+    (.seconds(60), "00:01:00"),
+    (.milliseconds(3_599_999), "00:59:59"),
+    (.seconds(3600), "01:00:00"),
+    (.milliseconds(86_400_007), "24:00:00"),
+    (.milliseconds(359_999_999), "99:59:59"),
+    (.seconds(360_000), "100:00:00"),
+    (.seconds(3_600_061), "1000:01:01"),
 ])
 func formatsElapsedTime(duration: Duration, expected: String) {
     #expect(duration.timerDisplay == expected)

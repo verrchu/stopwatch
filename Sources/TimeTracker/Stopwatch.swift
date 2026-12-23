@@ -18,6 +18,13 @@ enum Stopwatch: Equatable {
         }
     }
 
+    func nextDisplayChange(after now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
+        guard isRunning else { return nil }
+        let total = elapsed(at: now)
+        let fraction = total - .seconds(total.components.seconds)
+        return now + (.seconds(1) - fraction)
+    }
+
     mutating func toggle(at now: ContinuousClock.Instant = .now) {
         let total = elapsed(at: now)
         self = isRunning ? .stopped(total) : .running(since: now, previous: total)
@@ -26,10 +33,7 @@ enum Stopwatch: Equatable {
 
 extension Duration {
     var timerDisplay: String {
-        let (seconds, attoseconds) = components
-        return String(
-            format: "%02lld:%02lld:%02lld.%03lld",
-            seconds / 3600, seconds / 60 % 60, seconds % 60, attoseconds / 1_000_000_000_000_000
-        )
+        let seconds = components.seconds
+        return String(format: "%02lld:%02lld:%02lld", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 }
