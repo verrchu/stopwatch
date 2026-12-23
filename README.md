@@ -67,7 +67,9 @@ accumulation, stop and resume, and display rollovers without waiting in real tim
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panel across Spaces. See [the technology decision](research/macos-stack.md) for
-alternatives, macOS support and parallel development.
+alternatives, macOS support and parallel development. The
+[Control Center comparison](research/control-center-glass.md) covers the timer’s glass, edge
+and legibility over other apps.
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the
