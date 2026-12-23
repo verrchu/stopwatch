@@ -22,7 +22,15 @@ Start with the overlay visible on Desktop 1 while tracking time.
    tracking session.
 3. Switch back to Desktop 1. The overlay is still visible and the tracked time hasn’t reset.
 
+## First milestone
+
+[Step 1](https://github.com/verrchu/time-tracker-macos/issues/4) is a top-right Liquid Glass
+timer showing `HH:MM:SS.mmm`. One button changes from Start to Stop to Resume. Stopping freezes
+the displayed time. Resuming continues from that value.
+
 ## Open questions
+
+Beyond Step 1, these product choices remain open.
 
 - **Drawing the overlay** — Should I drag to define its size and position, move a ready-made
   timer, or draw freely on the screen?
@@ -36,6 +44,10 @@ Start with the overlay visible on Desktop 1 while tracking time.
   I’m using?
 
 ## Development
+
+We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
+floating panel across Spaces. See [the technology decision](research/macos-stack.md) for
+alternatives, macOS support and parallel development.
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the
