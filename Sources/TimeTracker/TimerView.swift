@@ -37,7 +37,7 @@ struct TimerView: View {
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(timer.isRunning ? .red : .accentColor)
+            .tint(.accentColor)
         }
         .padding(.leading, 18)
         .padding([.vertical, .trailing], 8)
