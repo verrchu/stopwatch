@@ -3,6 +3,8 @@
 **Status** — [Step 1](https://github.com/verrchu/time-tracker-macos/issues/4) is a local macOS
 app with a single floating timer.
 
+[Browse the app’s history](CHANGELOG.md) to compare screenshots, controls and behavior over time.
+
 I want to keep track of my time without leaving the app or desktop where I’m working.
 
 ## Confirmed requirements
