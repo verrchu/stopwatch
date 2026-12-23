@@ -14,11 +14,11 @@ final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        panel.position()
+        panel.position(.topRight)
         panel.orderFront(nil)
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
-        panel.position()
+        panel.position(.keepVisible)
     }
 }

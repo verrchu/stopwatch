@@ -23,7 +23,10 @@ struct TimerView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
                 .frame(width: 212, height: 54)
-                .help("Control-click to quit Time Tracker")
+                .contentShape(Rectangle())
+                .gesture(WindowDragGesture())
+                .allowsWindowActivationEvents()
+                .help("Drag to move the timer. Control-click to quit Time Tracker.")
                 .task(id: timer) {
                     while let next = timer.nextDisplayChange(after: now) {
                         do {
