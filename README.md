@@ -1,6 +1,7 @@
 # Time tracker for macOS
 
-**Status** — Gathering requirements. No implementation yet.
+**Status** — [Step 1](https://github.com/verrchu/time-tracker-macos/issues/4) is a local macOS
+app with a single floating timer.
 
 I want to keep track of my time without leaving the app or desktop where I’m working.
 
@@ -22,11 +23,26 @@ Start with the overlay visible on Desktop 1 while tracking time.
    tracking session.
 3. Switch back to Desktop 1. The overlay is still visible and the tracked time hasn’t reset.
 
-## First milestone
+## Run the timer
 
-[Step 1](https://github.com/verrchu/time-tracker-macos/issues/4) is a top-right Liquid Glass
-timer showing `HH:MM:SS.mmm`. One button changes from Start to Stop to Resume. Stopping freezes
-the displayed time. Resuming continues from that value.
+Use macOS 26 or later and Xcode or Command Line Tools with Swift 6.2+ and the macOS 26+ SDK.
+From the repository root, run
+
+```sh
+./run.sh
+```
+
+The script builds as needed and opens `dist/Time Tracker.app`. A Liquid Glass panel appears near
+the top-right corner of the visible desktop. The app has no Dock icon or main window.
+
+- **Start** counts up from `00:00:00.000` in hours, minutes, seconds and milliseconds.
+- **Stop** freezes the displayed time. **Resume** continues from there, excluding time stopped.
+- To quit, Control-click or right-click the time and choose **Quit Time Tracker**.
+
+The timer counts elapsed time during sleep while running. Quitting discards the session.
+Running the script again leaves an open session intact. Quit first to try a changed build.
+Step 1 targets ordinary windows and Spaces on one screen. Full-screen apps, higher-level
+windows and multiple displays may affect visibility.
 
 ## Open questions
 
@@ -44,6 +60,10 @@ Beyond Step 1, these product choices remain open.
   I’m using?
 
 ## Development
+
+Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
+Package Manager and an ad hoc signature for this Mac. Run `swift test` to check interval
+accumulation, stop and resume, and display rollovers without waiting in real time.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panel across Spaces. See [the technology decision](research/macos-stack.md) for
