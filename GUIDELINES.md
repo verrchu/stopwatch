@@ -35,6 +35,18 @@ When both agents use one GitHub account, identify each role in PR comments. If G
 formal self-approval, the independent reviewer records the decision in a comment on the reviewed
 SHA. Respect branch protection and any required approvals.
 
+## Operator actions
+
+For each action that requires the owner, such as installing a missing package, open a separate
+GitHub issue or reuse an open one for the same action. Assign it to `@verrchu`. Use the usual
+[scoped title](#issue-scopes) and matching scope label, plus `needs-operator`. The owner handles
+the action directly, without an implementing agent or extra worktree.
+
+Describe the exact action, why help is needed, what depends on it and how to verify completion.
+Omit credentials and secrets. On each affected issue, use **Relationships → Mark as blocked by**
+to select the operator issue. Share its link with the owner and continue independent work. When
+the owner reports completion, verify the prerequisite before resuming blocked work.
+
 ## Issue scopes
 
 This table is the complete list of scopes for issues and commits. Choose the primary area of the
