@@ -45,12 +45,16 @@ issue or PR and the exact app revision. You can commit the app changes first and
 SHA in a second commit on the same branch. Internal-only work needs no entry.
 
 When a screenshot helps explain the change, capture the app with sample data on a clean background.
-Check for private details. Commit the image under `docs/changelog/` with a unique, descriptive name
-such as `issue-42-overlay.png`. Preserve earlier entries and images. Embed the new image with a
-relative path and useful alt text.
+Export with a generic color profile such as sRGB or Display P3. Check the image and its metadata,
+including EXIF and the embedded ICC profile, for private details and device identifiers.
+
+Commit the image under `docs/changelog/` with a unique, descriptive name such as
+`issue-42-overlay.png`. Preserve earlier entries and images. Embed the new image with a relative
+path and useful alt text.
 
 Reviewers check the snapshot and transition against the app, follow the links and verify that
-the images render clearly without exposing private information.
+the images render clearly. Check the images and metadata, including color profiles, for private
+information.
 
 ## Issue status
 
