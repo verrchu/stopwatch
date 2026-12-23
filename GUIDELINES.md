@@ -5,6 +5,8 @@
 Commit every project change, including requirements, guidelines, research, code, tests and
 configuration. Use an issue branch and a pull request (PR) for each change.
 
+Store research results in the repository’s top-level `research/` directory.
+
 ## From request to merge
 
 The project owner sets priorities and makes product decisions. Agents handle the work in GitHub.
