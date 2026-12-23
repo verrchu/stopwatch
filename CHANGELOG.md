@@ -1,0 +1,96 @@
+# Time Tracker history
+
+| From | Change | To |
+| --- | --- | --- |
+| [Requirements][plan] | [Build the first timer (#6)][p6] | [Floating capsule][fixed] |
+| [Floating capsule][fixed] | [Remove the window shadow (#14)][p14] | [No window shadow][flat] |
+| [No window shadow][flat] | [Allow dragging (#17)][p17] | [Movable capsule][move] |
+| [Movable capsule][move] | [Enlarge the digits (#18)][p18] | **[Stacked timer][stack] (current)** |
+
+## 23 December 2026
+
+We captured each revision’s native timer on macOS 27.3.1 in Dark Aqua at 2×, with sample times
+on a synthetic background. Rows of three show one timer ready, running and paused, left to right.
+
+### Stacked timer
+
+[PR #18][p18] replaced the [304 × 45 pt movable capsule][move] with a 240 × 117 pt panel.
+The digits grew from 23 to 44 points and the button moved below them. [Source at `03432da`][s18]
+
+![Large whole-second displays above Start, Stop and Resume in three views of the timer][stacked]
+
+- **Display** — A rounded glass panel without a window shadow shows `HH:MM:SS` in large, light
+  digits above a centered button.
+- **Position** — Drag the time to move the panel. It stays above ordinary windows across Spaces
+  and returns to the top right on the next launch.
+- **Tracking** — One button starts, stops and resumes a session. The timer shows whole seconds
+  and counts fractions across pauses. Two half-second runs add up to `00:00:01`.
+  Control-click the time and choose **Quit Time Tracker** to clear the session.
+
+### Movable capsule
+
+[PR #17][p17] added dragging to the [fixed timer][flat]. These staged views show the same
+paused timer at the top right and then the lower left. [Source at `547a14d`][s17]
+
+![The paused timer reads 01:04:12.079 in both the top-right and lower-left positions][dragging]
+
+- **Display** — A glass capsule without a window shadow shows `HH:MM:SS.mmm` beside one button.
+- **Position** — The timer opens at the top right. Drag the time without taking focus from the
+  app underneath. The panel floats above ordinary windows and keeps its position across Spaces.
+- **Tracking** — Start, stop and resume with one button. Moving the panel leaves the session
+  intact. Quitting clears it.
+
+### No window shadow
+
+[PR #14][p14] removed the window shadow from the [original capsule][fixed].
+[Source at `5ffeba7`][s14]
+
+![Glass capsule with a dark rim and a millisecond display beside Start, Stop or Resume][shadow-free]
+
+- **Display** — The glass capsule shows `HH:MM:SS.mmm` beside a single button. The glass can
+  still have a dark edge without a window shadow.
+- **Position** — The timer stays fixed at the top right, above ordinary windows across Spaces.
+- **Tracking** — One button starts, stops and resumes a session. Quitting clears it.
+
+The two versions look nearly identical here. Capturing only the test windows can omit shadows.
+Rows 01 and 02 of the [glass comparison][glass] show both settings. Rows 03–07 were experiments.
+
+### Floating capsule
+
+[PR #6][p6] turned the [requirements][plan] into a working app. Running `./run.sh` built and
+launched the timer. [Source at `b89bd2a`][s6]
+
+![Original capsule showing milliseconds with Start, Stop and Resume in turn][floating]
+
+- **Display** — A 304 × 45 pt Liquid Glass capsule with a window shadow shows elapsed time
+  down to milliseconds beside one button.
+- **Position** — The timer stays fixed at the top right, above ordinary windows across Spaces.
+- **Tracking** — **Start** begins a session, **Stop** pauses it and **Resume** continues it.
+  Control-click the time and choose **Quit Time Tracker** to clear the session.
+
+### Requirements
+
+[Issue #4][i4] called for a timer that would stay visible as you switched apps and desktops.
+The [design at `be7548a`][s0] specified a top-right overlay showing milliseconds and a single
+button to start, stop and resume. There was no app to run yet.
+
+[plan]: #requirements
+[fixed]: #floating-capsule
+[flat]: #no-window-shadow
+[move]: #movable-capsule
+[stack]: #stacked-timer
+[stacked]: docs/changelog/pr-18-stacked-timer.png
+[dragging]: docs/changelog/pr-17-dragging.png
+[shadow-free]: docs/changelog/pr-14-shadow-free.png
+[floating]: docs/changelog/pr-6-floating-timer.png
+[glass]: research/images/native-comparison.png
+[s18]: https://github.com/verrchu/time-tracker-macos/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
+[s17]: https://github.com/verrchu/time-tracker-macos/tree/547a14d7652861c8184dac133946425047db6644
+[s14]: https://github.com/verrchu/time-tracker-macos/tree/5ffeba7b1ec7ded1f85c9bf0a842cad3576804a2
+[s6]: https://github.com/verrchu/time-tracker-macos/tree/b89bd2a93c47ddcbe87cf376262fe8893363a03a
+[s0]: https://github.com/verrchu/time-tracker-macos/tree/be7548a79a35be08b987f9dabc0bb8f481c2c21d
+[p18]: https://github.com/verrchu/time-tracker-macos/pull/18
+[p17]: https://github.com/verrchu/time-tracker-macos/pull/17
+[p14]: https://github.com/verrchu/time-tracker-macos/pull/14
+[p6]: https://github.com/verrchu/time-tracker-macos/pull/6
+[i4]: https://github.com/verrchu/time-tracker-macos/issues/4

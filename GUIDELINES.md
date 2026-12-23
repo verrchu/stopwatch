@@ -36,6 +36,26 @@ When both agents use one GitHub account, identify each role in PR comments. If G
 formal self-approval, the independent reviewer records the decision in a comment on the reviewed
 SHA. Respect branch protection and any required approvals.
 
+## App history
+
+For each user-facing change, update the [app history](CHANGELOG.md) in the same PR. Add a dated
+snapshot, newest first, and update the navigation. Describe how the app looks and what it can do
+without relying on earlier entries. Explain what changed and link to the previous snapshot, the
+issue or PR and the exact app revision. You can commit the app changes first and use that commit’s
+SHA in a second commit on the same branch. Internal-only work needs no entry.
+
+When a screenshot helps explain the change, capture the app with sample data on a clean background.
+Export with a generic color profile such as sRGB or Display P3. Check the image and its metadata,
+including EXIF and the embedded ICC profile, for private details and device identifiers.
+
+Commit the image under `docs/changelog/` with a unique, descriptive name such as
+`issue-42-overlay.png`. Preserve earlier entries and images. Embed the new image with a relative
+path and useful alt text.
+
+Reviewers check the snapshot and transition against the app, follow the links and verify that
+the images render clearly. Check the images and metadata, including color profiles, for private
+information.
+
 ## Issue status
 
 For work that goes through a PR, use the native GitHub issue **Status** field. GitHub may update
