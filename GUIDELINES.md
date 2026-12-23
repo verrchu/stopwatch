@@ -10,6 +10,7 @@ Store research results in the repository’s top-level `research/` directory.
 ## From request to merge
 
 The project owner sets priorities and makes product decisions. Agents handle the work in GitHub.
+Keep the [issue status](#issue-status) current at each handoff.
 
 1. **Coordinate.** Turn each specification, feature request or bug report into one or more GitHub
    issues. Choose an [issue scope](#issue-scopes) and describe the outcome, acceptance criteria
@@ -34,6 +35,42 @@ The project owner sets priorities and makes product decisions. Agents handle the
 When both agents use one GitHub account, identify each role in PR comments. If GitHub prevents
 formal self-approval, the independent reviewer records the decision in a comment on the reviewed
 SHA. Respect branch protection and any required approvals.
+
+## Issue status
+
+For work that goes through a PR, use the native GitHub issue **Status** field. GitHub may update
+it automatically when a PR opens or merges. Check first, correct any stale status and verify the
+result. A repeated handoff alone should never move an issue backwards.
+
+- Leave queued issues in **Backlog**. On pickup, the implementer sets **In progress** before
+  starting work. The coordinator verifies the status at handoff.
+- When the PR is ready for independent review, the implementer confirms **In review**. Return to
+  **In progress** only when resuming work, including fixes. Restore **In review** when handing
+  the changes back to the reviewer.
+- After merge, the implementer verifies that the issue is closed and **Done**. Never close the
+  issue or mark it **Done** before merge.
+
+For example, replace `15` with the issue number and check the state and status.
+
+```sh
+number=15
+gh api "repos/{owner}/{repo}/issues/$number" --jq '[.state, .status.name] | @tsv'
+```
+
+If the open issue needs to move to **In progress**, look up the IDs and set the status. For a
+different stage, replace `In progress` with its exact name.
+
+```sh
+issue_id=$(gh issue view "$number" --json id --jq .id)
+status_id=$(gh api graphql -F owner='{owner}' -F repo='{repo}' -f query='
+  query($owner: String!, $repo: String!) {
+    repository(owner: $owner, name: $repo) { planningStatuses(first: 50) { nodes { id name } } }
+  }' --jq '.data.repository.planningStatuses.nodes[] | select(.name == "In progress").id')
+gh api graphql -F issue="$issue_id" -F stage="$status_id" -f query='
+  mutation($issue: ID!, $stage: ID!) {
+    updateIssue(input: {id: $issue, statusId: $stage}) { issue { number status { name } } }
+  }'
+```
 
 ## Operator actions
 
