@@ -35,8 +35,9 @@ From the repository root, run
 The script builds as needed and opens `dist/Time Tracker.app`. A Liquid Glass panel appears near
 the top-right corner of the visible desktop. The app has no Dock icon or main window.
 
-- **Start** counts up from `00:00:00.000` in hours, minutes, seconds and milliseconds.
-- **Stop** freezes the displayed time. **Resume** continues from there, excluding time stopped.
+- Click **Start** below the time to count up from `00:00:00` in hours, minutes and seconds.
+- **Stop** pauses tracking. **Resume** picks up where you left off. Even runs shorter than a
+  second count toward the total.
 - Drag the time display to move the timer while it’s running or stopped. It stays there across
   apps and Spaces until you quit. The next launch starts in the top-right corner again.
 - To quit, Control-click or right-click the time and choose **Quit Time Tracker**.
