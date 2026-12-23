@@ -16,7 +16,7 @@ final class TimerPanel: NSPanel {
         contentView = view
         backgroundColor = .clear
         isOpaque = false
-        hasShadow = true
+        hasShadow = false
         isMovable = false
         level = .floating
         hidesOnDeactivate = false
