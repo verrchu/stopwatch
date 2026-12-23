@@ -37,6 +37,8 @@ the top-right corner of the visible desktop. The app has no Dock icon or main wi
 
 - **Start** counts up from `00:00:00.000` in hours, minutes, seconds and milliseconds.
 - **Stop** freezes the displayed time. **Resume** continues from there, excluding time stopped.
+- Drag the time display to move the timer while it’s running or stopped. It stays there across
+  apps and Spaces until you quit. The next launch starts in the top-right corner again.
 - To quit, Control-click or right-click the time and choose **Quit Time Tracker**.
 
 The timer counts elapsed time during sleep while running. Quitting discards the session.
@@ -48,8 +50,7 @@ windows and multiple displays may affect visibility.
 
 Beyond Step 1, these product choices remain open.
 
-- **Drawing the overlay** — Should I drag to define its size and position, move a ready-made
-  timer, or draw freely on the screen?
+- **Drawing the overlay** — Should I also be able to resize the timer or draw freely on the screen?
 - **Tracking time** — What starts and stops tracking? Should I be able to assign time to a task or
   project?
 - **Display** — What should the overlay show while tracking is active or idle?
@@ -63,7 +64,7 @@ Beyond Step 1, these product choices remain open.
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check interval
-accumulation, stop and resume, and display rollovers without waiting in real time.
+accumulation, stop and resume, display rollovers and panel placement without waiting in real time.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panel across Spaces. See [the technology decision](research/macos-stack.md) for

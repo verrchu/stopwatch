@@ -24,7 +24,10 @@ struct TimerView: View {
                     .minimumScaleFactor(0.65)
                     .frame(width: 156)
             }
-            .help("Control-click to quit Time Tracker")
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
+            .allowsWindowActivationEvents()
+            .help("Drag to move the timer. Control-click to quit Time Tracker.")
 
             Button {
                 timer.toggle()
