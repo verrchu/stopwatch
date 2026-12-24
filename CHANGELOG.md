@@ -7,9 +7,30 @@
 | [No window shadow][flat] | [Allow dragging (#17)][p17] | [Movable capsule][move] |
 | [Movable capsule][move] | [Enlarge the digits (#18)][p18] | [Stacked timer][stack] |
 | [Stacked timer][stack] | [Add displays (#21)][i21] | [Shared timer][shared] |
-| [Shared timer][shared] | [Add a Quit menu (#23)][i23] | **[Menu bar icon][bar] (current)** |
+| [Shared timer][shared] | [Add a Quit menu (#23)][i23] | [Menu bar icon][bar] |
+| [Menu bar icon][bar] | [Click anywhere (#22)][i22] | **[Compact timer][compact] (current)** |
 
 ## 24 December 2026
+
+### Compact timer
+
+[Issue #22][i22] replaced the separate button below the time in the [menu bar version][bar]
+with a single 264 × 67 pt glass capsule. Its symbol shows the current state even when the time
+still reads `00:00:00`. [Source at `4b03931`][s22]
+
+![Ready at zero with a play triangle, then a waveform and pause bars both at 00:24:18][c22]
+
+We staged these three views on a synthetic background in Dark Aqua on macOS 27.3.1 at 2×.
+
+- **Display** — Every screen shows large, light `HH:MM:SS` digits beside a white play triangle
+  when ready, a waveform on mint when running or pause bars on amber when paused.
+- **Position** — Each capsule starts at the top right of its display and floats above ordinary
+  windows across apps and Spaces. Drag anywhere on one capsule to move just that copy.
+- **Tracking** — Click the symbol, digits or glass on any display to start, pause or resume one
+  shared session. Pausing preserves fractions of a second. Dragging a capsule and connecting
+  or disconnecting displays leave the session intact.
+- **Quit** — Choose **Quit** from the timer icon in the menu bar. You can also Control-click or
+  right-click a capsule and choose **Quit Time Tracker**. Both routes clear the session.
 
 ### Menu bar icon
 
@@ -121,6 +142,8 @@ button to start, stop and resume. There was no app to run yet.
 [stack]: #stacked-timer
 [shared]: #shared-timer
 [bar]: #menu-bar-icon
+[compact]: #compact-timer
+[c22]: docs/changelog/issue-22-compact-timer.png
 [quit]: docs/changelog/issue-23-quit-menu.png
 [screens]: docs/changelog/issue-21-multiple-displays.png
 [stacked]: docs/changelog/pr-18-stacked-timer.png
@@ -128,6 +151,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s22]: https://github.com/verrchu/time-tracker-macos/tree/4b0393104c1d9f3927dcb7bee99746c1a22b2268
 [s23]: https://github.com/verrchu/time-tracker-macos/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
 [s21]: https://github.com/verrchu/time-tracker-macos/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
 [s18]: https://github.com/verrchu/time-tracker-macos/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
@@ -139,6 +163,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/time-tracker-macos/pull/17
 [p14]: https://github.com/verrchu/time-tracker-macos/pull/14
 [p6]: https://github.com/verrchu/time-tracker-macos/pull/6
+[i22]: https://github.com/verrchu/time-tracker-macos/issues/22
 [i23]: https://github.com/verrchu/time-tracker-macos/issues/23
 [i21]: https://github.com/verrchu/time-tracker-macos/issues/21
 [i4]: https://github.com/verrchu/time-tracker-macos/issues/4
