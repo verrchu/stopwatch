@@ -122,7 +122,8 @@ in Pro. Both sources include floating windows, Dashboard and the Dock count in L
 
 **Stopwatch test.** Start Writing on one display and select Reading on another. Both panels
 should show Reading. After ten seconds, the shared Total should have gained exactly ten seconds.
-Mark the active task in the menu. Stopwatch [has no Dock icon][run] to display a count.
+Mark the active task in the menu. [Launching Stopwatch][run] doesn’t add it to the Dock,
+and a shortcut you put there doesn’t show a timer count.
 
 ## Tim
 

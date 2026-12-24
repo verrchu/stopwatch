@@ -8,7 +8,7 @@ A separate clock above the timer shows the current local time.
 Choose **Break** to time a break in a small glass bubble, or **Pause** to stop without
 tracking time away. Both keep your last session and total visible.
 
-[See the current timer](CHANGELOG.md#local-time) or
+[See the current app](CHANGELOG.md#app-icon) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Product commitments
@@ -36,9 +36,12 @@ This builds Stopwatch and installs it at `~/Applications/Stopwatch.app` on this 
 creates your Applications folder if needed and requires no administrator access. It never opens
 or quits Stopwatch.
 
-In Finder, choose **Go → Home**, open **Applications** and double-click **Stopwatch**. You can
-open it this way every time. Look for a Liquid Glass capsule near the top-right corner of each
-display and a Stopwatch icon in the menu bar. There’s no Dock icon or main window.
+In Finder, choose **Go → Home** and open **Applications**. Look for **Stopwatch**, with a
+mint beam crossing two rings on a dark blue square. Double-click it to open the timer.
+
+A Liquid Glass capsule appears near the top right of each display, with a timer symbol in
+the menu bar. Stopwatch has no main window. Launching it doesn’t add it to the Dock.
+If you drag Stopwatch from Finder to the Dock, the shortcut uses the same icon as Finder.
 
 **To update**, get the latest source and run `./install.sh` again. If the installed copy is
 running, the script stops. **Quitting clears Session, Total and any timed break.** When ready,
@@ -147,10 +150,11 @@ for this Mac. Double-click it in Finder or use `./run.sh` to build and open it. 
 again leaves an open timer intact. Quit first to try a changed build. Neither development script
 updates your installed copy.
 
-Run `./Tests/install.sh` to check installation and updates in a temporary home folder without
-launching Stopwatch. Run `swift test` to check session resets, rounding, synchronized ticks,
-totals, delayed choices, pauses, breaks, display sharing, clicks, drags, placement, local time
-changes, the Show Clock preference, the menu bar item, hover highlights and accessibility settings.
+Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
+folder without launching Stopwatch. Run `swift test` to check session resets, rounding,
+synchronized ticks, totals, delayed choices, pauses, breaks, display sharing, clicks, drags,
+placement, local time changes, the Show Clock preference, the menu bar item, hover highlights
+and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for

@@ -9,6 +9,7 @@ project="$tmp/Stopwatch source"
 apps="$HOME/Applications"
 app="$apps/Stopwatch.app"
 build="$project/dist/Stopwatch.app"
+icon=Resources/Stopwatch.icns
 pid=''
 
 cleanup() {
@@ -27,15 +28,34 @@ expect_failure() {
 }
 
 mkdir "$HOME" "$project"
-cp -R Package.swift Info.plist Sources Tests build.sh install.sh "$project"
+cp -R Package.swift Info.plist Resources Sources Tests build.sh install.sh "$project"
 cd "$tmp"
 "$project/install.sh"
 codesign --verify --strict "$app"
 diff -r "$build" "$app"
 cmp "$project/Info.plist" "$app/Contents/Info.plist"
+test "$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")" = Stopwatch.icns
+test "$(plutil -extract LSUIElement raw "$app/Contents/Info.plist")" = true
+cmp "$project/$icon" "$app/Contents/$icon"
+iconutil --convert iconset --output "$tmp/Stopwatch.iconset" "$app/Contents/$icon"
+for size in 16 32 128 256 512; do
+    test -s "$tmp/Stopwatch.iconset/icon_${size}x${size}.png"
+    test -s "$tmp/Stopwatch.iconset/icon_${size}x${size}@2x.png"
+done
+
+# An icon-only difference must invalidate an otherwise up-to-date signed build.
+printf 'old icon' >"$build/Contents/$icon"
+codesign --force --sign - "$build"
+codesign --verify --strict "$build"
+touch -t 200001010000 "$build" "$tmp/before"
+"$project/build.sh"
+test "$build" -nt "$tmp/before"
+cmp "$project/$icon" "$build/Contents/$icon"
+codesign --verify --strict "$build"
 
 # Keep the real signed build and inject failures only in this temporary checkout.
 touch "$app/obsolete"
+mv "$app/Contents/$icon" "$tmp/previous.icns"
 printf '#!/bin/sh\nexit 1\n' >"$project/build.sh"
 expect_failure 'failed build'
 test -f "$app/obsolete"
