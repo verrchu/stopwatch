@@ -6,9 +6,8 @@ private let visible = NSRect(x: -1200, y: 48, width: 1200, height: 760)
 private let panelSize = NSSize(width: 300, height: 60)
 
 @Test func launchesInsetFromTopRight() {
-    let panel = NSRect(origin: .zero, size: panelSize)
-    let origin = TimerPlacement.topRight.origin(for: panel, in: visible)
-    #expect(origin == NSPoint(x: -316, y: 732))
+    let placement = TimerPlacement(visibleFrame: visible)
+    #expect(placement.origin(for: panelSize) == NSPoint(x: -316, y: 732))
 }
 
 @Test(arguments: [
@@ -21,6 +20,39 @@ private let panelSize = NSSize(width: 300, height: 60)
     (NSPoint(x: 900, y: 960), NSPoint(x: -300, y: 748)),
 ])
 func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
-    let panel = NSRect(origin: origin, size: panelSize)
-    #expect(TimerPlacement.keepVisible.origin(for: panel, in: visible) == expected)
+    var placement = TimerPlacement(visibleFrame: visible)
+    placement.move(to: NSRect(origin: origin, size: panelSize))
+    #expect(placement.origin(for: panelSize) == expected)
+}
+
+@Test func draggingAcrossSharedEdgeKeepsOnePanelOnEachDisplay() {
+    // A 2× built-in display and a 1× external display. AppKit supplies both frames in points.
+    var laptop = TimerPlacement(visibleFrame: NSRect(x: 0, y: 62, width: 1512, height: 887))
+    var external = TimerPlacement(visibleFrame: NSRect(x: 1512, y: -458, width: 2560, height: 1440))
+    let size = NSSize(width: 240, height: 117)
+    #expect(laptop.origin(for: size) == NSPoint(x: 1256, y: 816))
+    #expect(external.origin(for: size) == NSPoint(x: 3816, y: 849))
+
+    external.move(to: NSRect(origin: NSPoint(x: 1600, y: -400), size: size))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1256, y: 816))
+    #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
+
+    laptop.move(to: NSRect(origin: NSPoint(x: 2400, y: 300), size: size))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1272, y: 300))
+    #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
+
+    external.move(to: NSRect(origin: NSPoint(x: 700, y: 450), size: size))
+    #expect(external.origin(for: size) == NSPoint(x: 1512, y: 450))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1272, y: 300))
+}
+
+@Test func rearrangingAndResizingDisplaysRetainsAVisiblePosition() {
+    var placement = TimerPlacement(visibleFrame: visible)
+    placement.move(to: NSRect(origin: NSPoint(x: -1100, y: 100), size: panelSize))
+
+    placement.visibleFrame = visible.offsetBy(dx: 1600, dy: -740)
+    #expect(placement.origin(for: panelSize) == NSPoint(x: 500, y: -640))
+
+    placement.visibleFrame = NSRect(x: 400, y: 100, width: 640, height: 480)
+    #expect(placement.origin(for: panelSize) == NSPoint(x: 400, y: 100))
 }
