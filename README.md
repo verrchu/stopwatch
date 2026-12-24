@@ -147,8 +147,9 @@ alternatives, macOS support and parallel development. The
 The [volume bubble study](research/volume-bubble.md) compares the two-reading timer with
 macOS and BetterDisplay and explains the choice of dark glass.
 
-The [Mac timer shortlist](research/macos-timer-shortlist.md) suggests apps to study for
-task switching, floating controls and breaks.
+The [Mac timer comparison](research/macos-timer-comparison.md) explores task switching,
+floating controls and breaks in the seven apps on the
+[original shortlist](research/macos-timer-shortlist.md).
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the
