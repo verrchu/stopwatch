@@ -1,10 +1,12 @@
 # Matching the macOS volume bubble
 
-**24 December 2026 · [Issue #37][issue].** Try [row B](#comparison-on-macos-2731) next.
-It adds a thin highlight along the top and bottom of the [two-reading Stopwatch][watch].
-It preserves the current contrast, though the labels still need help on a light document in
-light mode. The highlight is static. It doesn’t reproduce the way the volume bubble bends
-lines and reflects nearby colors. This study leaves the live timer unchanged.
+**24 December 2026 · [Issue #37][issue].** The owner [preferred C][feedback] in the
+[first comparison](#comparison-on-macos-2731) except in Light Mode, where the white text
+washed out. We recommend [C1](#making-c-readable-in-light-mode) for the next prototype.
+It keeps C’s color and thin rim while letting SwiftUI pick the text color. On a white
+document in Light Mode, contrast rose from 1.16:1 to 18.12:1. Dark Mode still falls short
+over bright windows. The owner hasn’t selected a variant for implementation.
+This study leaves the [two-reading Stopwatch][watch] unchanged.
 
 ## What BetterDisplay actually draws
 
@@ -64,7 +66,7 @@ Three open-source overlays illustrate the trade-offs. We inspected source only.
   and number. Its [panel][track-panel] ignores clicks. Stopwatch needs its own event handling.
 - SlideSense uses an untinted [`NSGlassEffectView`][appkit] on macOS 26+ with Swift 6.2+,
   puts its [content inside the glass][slide] and resolves [label color][slide-color]
-  against the background view’s appearance. Test semantic text before replacing our hosting view.
+  against the background view’s appearance. C1 tests this idea in SwiftUI.
 - volumeHUD’s [non-key panel][volumehud] relies on a private window hook for active appearance.
   Keep keyboard focus in the underlying app and avoid undocumented overrides.
 
@@ -89,10 +91,11 @@ The highlight fades at the sides. It stands out most over the dark editor. The d
 soften inside the glass, but none of the five treatments shows the pronounced bending and
 colored reflection in the macOS 27.2 reference.
 
-**Compare B with C for the backing.** Removing it brings back more color and washes out the white
+**Compare B with C for the backing.** B was our first recommendation because its rim preserved
+A’s text contrast. The black backing dulled the colors and the Aqua labels still fell just
+short of 4.5:1. Removing that backing in C brings back more color and washes out the white
 text in Aqua. D and E lose contrast on the light document too. Both the material and backing
-differ from A. For B, test slightly stronger backing in light mode, starting at 52% instead
-of 50%. That value is a proposal. Measure the result before adopting it.
+differ from A.
 
 **Capture.** At 2×, an inactive test app staged one column at a time. Each used five non-key
 470 × 82 pt panels over one synthetic background window. Row A used the [current panel][panel]
@@ -106,6 +109,36 @@ compare [relative luminance][ratio]. Count pixels from the top left, starting at
 compare the first Session zero’s left stroke and center at x = 1296 and 1314, y = 204.
 For the label’s “i”, use x = 1467 and 1470, y = 140. Add 232 to y per row. In the Aqua
 image subtract 1056 from x. The two samples agree within each row and appearance.
+
+## Making C readable in Light Mode
+
+![C, C1, C2 and C3 in Light Mode over a white document, color bands and a dark editor][c-light]
+
+We kept C’s regular glass, 1 pt rim and paused readings. Each column used the same setup as
+above with four test panels. In Light Mode, the first three panels used Aqua. C3 forced Dark
+Aqua. The table shows text contrast on the white document.
+
+| Row | Change from C | Contrast |
+| --- | --- | ---: |
+| C | White text without a black backing | 1.16:1 |
+| C1 | [`Color.primary`][primary] for both readings, labels and the 24% divider | 18.12:1 |
+| C2 | White text with 52% black backing in Light Mode only | 4.81:1 |
+| C3 | White text with the panel always in Dark Aqua | 2.95:1 |
+
+**Why C1.** The text turned black in Aqua and the color bands stayed visible. Over the bands
+we measured 11.08:1 for the digit and 9.30:1 for the label. Over the dark editor both measured
+6.46:1. C2 also cleared the text targets in these samples, but darkened the whole capsule.
+C3 missed both targets on white. The static rim in every version still lacks the volume
+bubble’s changing reflections.
+
+**Remaining risk.** In a second pass in Dark Aqua all four treatments looked like C, with
+white text. Over the white document they all measured 2.95:1, below the 3:1 digit and 4.5:1
+label targets. Try a soft shadow or localized dimming behind the text in Dark Mode. Measure
+both readings and labels again, checking whether the rim and the bands retain their color.
+
+**Repeat the checks.** Use the same sRGB method as above. In the first row of the white
+column, compare x = 240 and 258 at y = 204 for the digit and x = 411 and 414 at y = 140
+for the label. Add 232 to y per row and 1056 to x per column.
 
 ## How to verify a candidate
 
@@ -127,6 +160,7 @@ BetterDisplay documents a [display-only volume preview][preview] for future comp
 We used published references and left volume, brightness and display settings unchanged.
 
 [issue]: https://github.com/verrchu/stopwatch/issues/37
+[feedback]: https://github.com/verrchu/stopwatch/pull/40#issuecomment-8031256662
 [watch]: ../CHANGELOG.md#stopwatch
 [author]: https://github.com/MonitorControl/MonitorControl/issues/1778#issuecomment-3538475972
 [private]: https://github.com/waydabber/BetterDisplay/discussions/4837#discussioncomment-14980598
@@ -166,6 +200,8 @@ We used published references and left volume, brightness and display settings un
 [aqua]: images/volume-comparison-aqua.png
 [stroke]: https://developer.apple.com/documentation/swiftui/insettableshape/strokeborder(_:linewidth:antialiased:)
 [ratio]: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
+[c-light]: images/volume-c-light.png
+[primary]: https://developer.apple.com/documentation/swiftui/color/primary
 [contrast]: https://developer.apple.com/design/human-interface-guidelines/accessibility
 [borders]: https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityshowborders
 [hits]: https://developer.apple.com/documentation/swiftui/view/allowshittesting(_:)
