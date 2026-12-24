@@ -31,13 +31,9 @@ struct TimerStatus {
     }
 }
 
-struct TimerView: View {
-    nonisolated static let size = CGSize(width: 470, height: 82)
-    @ObservedObject var session: TimerSession
-    @Environment(\.colorScheme) private var colorScheme
+struct TimerGlass: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.displayScale) private var displayScale
 
     nonisolated static func backingOpacity(
         contrast: ColorSchemeContrast, reduceTransparency: Bool
@@ -46,16 +42,26 @@ struct TimerView: View {
         return contrast == .increased ? 0.5 : 0
     }
 
-    private var backing: Color {
-        .black.opacity(Self.backingOpacity(contrast: contrast, reduceTransparency: reduceTransparency))
-    }
-
-    private var rim: LinearGradient {
-        LinearGradient(
+    func body(content: Content) -> some View {
+        let opacity = Self.backingOpacity(contrast: contrast, reduceTransparency: reduceTransparency)
+        let rim = LinearGradient(
             colors: [0.82, 0.13, 0.025, 0.09, 0.70].map { Color.white.opacity($0) },
             startPoint: .top, endPoint: .bottom
         )
+        content
+            .background(.black.opacity(opacity), in: Capsule())
+            .glassEffect(.regular, in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(rim, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
     }
+}
+
+struct TimerView: View {
+    nonisolated static let size = CGSize(width: 470, height: 82)
+    @ObservedObject var session: TimerSession
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let status = TimerStatus(session.timer)
@@ -82,12 +88,7 @@ struct TimerView: View {
         }
         .foregroundStyle(.white)
         .frame(width: Self.size.width, height: Self.size.height)
-        .background(backing, in: Capsule())
-        .glassEffect(.regular, in: Capsule())
-        .overlay {
-            Capsule().strokeBorder(rim, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .modifier(TimerGlass())
         .frame(height: size.height, alignment: .top)
         .overlay(alignment: .bottomLeading) {
             if let breakTime {
@@ -118,12 +119,11 @@ struct TimerView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
         }
-        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
-        .shadow(color: colorScheme == .dark ? .black : .white, radius: 1)
+        .foregroundStyle(.white)
+        .shadow(color: .black, radius: 1)
         .padding(.horizontal, 12)
         .frame(width: TimerShape.bubbleSize.width, height: TimerShape.bubbleSize.height)
-        .background(backing, in: Capsule())
-        .glassEffect(.clear, in: Capsule())
+        .modifier(TimerGlass())
     }
 
     private func column(_ title: String, _ value: String) -> some View {
