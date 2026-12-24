@@ -32,8 +32,8 @@ can block a downloaded copy. Uploading it to GitHub wouldn’t change that.
 1. Build and test manually from a clean checkout of the exact reviewed commit. Keep the bundle
    ID stable. [Info.plist](../Info.plist) currently says 0.1.0, build 1. Match the version to
    the tag (e.g. `v0.1.0`) and increment the build number for each new build. Label the download
-   with the tested architecture and minimum macOS version. Claim universal support only after
-   building and testing both Apple silicon and Intel.
+   with the tested minimum macOS version and the requirement for an Apple M-series Mac.
+   The [product scope](../GUIDELINES.md#product-scope) rules out Intel builds.
 2. Follow the [privacy checks](../GUIDELINES.md#treat-all-project-activity-as-public) before any
    upload. Even a release executable can contain local paths. Strip debug symbols from a staged
    copy before signing and recheck the binary, metadata and archive. Confirm the signing identity

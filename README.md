@@ -11,10 +11,22 @@ tracking time away. Both keep your last session and total visible.
 [See the current timer](CHANGELOG.md#local-time) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
+## Product commitments
+
+- **Free and open source.** Our commitment is to keep Stopwatch free and open source, always.
+  There are no paid plans, subscriptions or in-app purchases. The code is public.
+  We haven’t added a license yet.
+- **Local only.** Stopwatch has no accounts or sign-in. All your data stays on your Mac.
+  There’s no cloud sync or telemetry. The app remembers **Show Clock** locally and clears
+  timer readings when you quit.
+- **Mac desktop only.** We support only macOS on Macs with Apple M-series chips. We don’t
+  maintain compatibility with Intel Macs, other platforms or older macOS releases.
+
 ## Run the timer
 
-On macOS 26 or later, install Xcode or Command Line Tools with Swift 6.2+ and the macOS 26+
-SDK. From the repository root, run
+Use an M-series Mac running **macOS 26 or later**. The minimum macOS version can rise in future
+releases. Install Xcode or Command Line Tools with Swift 6.2+ and the macOS 26+ SDK. From the
+repository root, run
 
 ```sh
 ./install.sh

@@ -1,5 +1,18 @@
 # Development guidelines
 
+## Product scope
+
+Check proposals, dependencies and pull requests against the
+[product commitments](README.md#product-commitments).
+
+- Keep Stopwatch free and open source. Never add paid plans, subscriptions, purchases or
+  features behind a paywall.
+- Keep all user data on the user’s Mac. The app must work offline. Exclude accounts and
+  sign-in, even as optional features. Do not add telemetry, cloud sync or server-side tracking.
+- Target the macOS desktop on Apple M-series Macs only. Skip Intel builds, ports to other
+  platforms and compatibility work for older macOS versions, including backports and fallback
+  interfaces. The [build minimum](README.md#run-the-timer) can change as the app evolves.
+
 ## Treat all project activity as public
 
 Even in a private repository, treat everything people, agents, bots and workflows write, name,
