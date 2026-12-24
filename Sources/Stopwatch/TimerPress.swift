@@ -13,12 +13,11 @@ struct TimerPress {
     private var dragging = false
 
     mutating func handle(_ event: NSEvent, in frame: CGRect) -> Action {
-        let bounds = CGRect(origin: .zero, size: frame.size)
         switch event.type {
         case .leftMouseDown:
             self = TimerPress()
             guard !event.modifierFlags.contains(.control) else { return .forward }
-            if Capsule().path(in: bounds).contains(event.locationInWindow) {
+            if TimerShape.contains(windowPoint: event.locationInWindow, in: frame.size) {
                 grab = event.locationInWindow
             }
             return .consume
@@ -34,7 +33,7 @@ struct TimerPress {
             }
             defer { self = TimerPress() }
             guard !dragging, !event.modifierFlags.contains(.control),
-                  Capsule().path(in: bounds).contains(point) else { return .consume }
+                  TimerShape.contains(windowPoint: point, in: frame.size) else { return .consume }
             return .toggle
         case .rightMouseDown:
             self = TimerPress()

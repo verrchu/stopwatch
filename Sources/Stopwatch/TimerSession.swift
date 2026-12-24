@@ -1,6 +1,6 @@
 import Combine
 
-/// One shared sample for both readings on every panel.
+/// One shared clock sample for the work and break readings on every panel.
 @MainActor
 final class TimerSession: ObservableObject {
     @Published private var sample = (timer: Stopwatch.ready, now: ContinuousClock.now)
@@ -8,16 +8,17 @@ final class TimerSession: ObservableObject {
 
     var timer: Stopwatch { sample.timer }
     var reading: Stopwatch.Reading { timer.reading(at: sample.now) }
+    var breakDuration: Duration? { timer.pausedAt?.duration(to: sample.now) }
+
+    var pauseChanges: some Publisher<Bool, Never> {
+        $sample.map { $0.timer.pausedAt != nil }.removeDuplicates()
+    }
 
     func toggle(at now: ContinuousClock.Instant = .now) {
         updates?.cancel()
         var next = timer
         next.toggle(at: now)
         sample = (next, now)
-        guard next.isRunning else {
-            updates = nil
-            return
-        }
 
         updates = Task { [weak self] in
             var tick = now

@@ -7,6 +7,12 @@ struct TimerStatus {
     let background: Color
     let sessionLabel: String
 
+    func description(session: String, total: String, breakTime: String?) -> String {
+        let work = "\(name), \(sessionLabel) \(session), Total \(total)"
+        guard let breakTime else { return work }
+        return "\(work), Break \(breakTime)"
+    }
+
     init(_ timer: Stopwatch) {
         switch timer {
         case .ready:
@@ -29,12 +35,15 @@ struct TimerView: View {
     nonisolated static let size = CGSize(width: 470, height: 82)
     @ObservedObject var session: TimerSession
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let status = TimerStatus(session.timer)
         let reading = session.reading
         let current = reading.session.timerDisplay
         let total = reading.total.timerDisplay
+        let breakTime = session.breakDuration?.breakDisplay
+        let size = TimerShape.size(paused: breakTime != nil, scale: displayScale)
         HStack(spacing: 0) {
             Image(systemName: status.symbol)
                 .font(.system(size: 20, weight: .bold))
@@ -55,17 +64,41 @@ struct TimerView: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .background(.black.opacity(colorScheme == .light ? 0.50 : 0.33), in: Capsule())
         .glassEffect(.regular, in: Capsule())
-        .contentShape(Capsule())
+        .frame(height: size.height, alignment: .top)
+        .overlay(alignment: .bottomLeading) {
+            if let breakTime {
+                bubble(breakTime).offset(x: TimerShape.bubbleLeft)
+            }
+        }
+        .contentShape(TimerShape())
         .environment(\.appearsActive, true)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(status.action)
-        .accessibilityValue("\(status.name), \(status.sessionLabel) \(current), Total \(total)")
+        .accessibilityValue(status.description(session: current, total: total, breakTime: breakTime))
         .accessibilityAction { session.toggle() }
         .help("\(status.name). Click to \(status.action.lowercased()). Drag to move. Control-click to quit.")
         .contextMenu {
             Button("Quit Stopwatch") { NSApp.terminate(nil) }
         }
+    }
+
+    private func bubble(_ time: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.system(size: 17, weight: .medium))
+                .fixedSize()
+            Text(verbatim: time)
+                .font(.system(size: 22, weight: .medium))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+        }
+        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
+        .shadow(color: colorScheme == .dark ? .black : .white, radius: 1)
+        .padding(.horizontal, 12)
+        .frame(width: TimerShape.bubbleSize.width, height: TimerShape.bubbleSize.height)
+        .glassEffect(.clear, in: Capsule())
     }
 
     private func column(_ title: String, _ value: String) -> some View {

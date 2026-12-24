@@ -12,7 +12,7 @@ import Testing
     let first = Stopwatch.Reading(session: .seconds(600), total: .seconds(600))
     #expect(timer.reading(at: start + .seconds(600)) == first)
     timer.toggle(at: start + .seconds(600))
-    #expect(timer == .stopped(first))
+    #expect(timer == .stopped(first, since: start + .seconds(600)))
 
     let restart = start + .seconds(900)
     #expect(timer.reading(at: restart) == first)
@@ -21,14 +21,15 @@ import Testing
     let second = Stopwatch.Reading(session: .seconds(120), total: .seconds(720))
     #expect(timer.reading(at: restart + .seconds(120)) == second)
     timer.toggle(at: restart + .seconds(120))
-    #expect(timer == .stopped(second))
+    #expect(timer == .stopped(second, since: restart + .seconds(120)))
 
     // Even a very short pause ends the session.
     let third = restart + .seconds(120) + .nanoseconds(1)
     timer.toggle(at: third)
     #expect(timer.reading(at: third) == .init(session: .zero, total: .seconds(720)))
     timer.toggle(at: third + .seconds(1))
-    #expect(timer == .stopped(.init(session: .seconds(1), total: .seconds(721))))
+    #expect(timer.reading() == .init(session: .seconds(1), total: .seconds(721)))
+    #expect(timer.pausedAt == third + .seconds(1))
 }
 
 @Test func stoppingImmediatelyPreservesThePreviousTotal() {
@@ -39,7 +40,7 @@ import Testing
     let next = start + .seconds(2)
     timer.toggle(at: next)
     timer.toggle(at: next)
-    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1))))
+    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1)), since: next))
     #expect(!timer.isRunning)
 }
 
@@ -54,7 +55,7 @@ func pauseRoundsTheCompletedSessionToTheNearestSecond(elapsed: Duration, expecte
     var timer = Stopwatch.ready
     timer.toggle(at: start)
     timer.toggle(at: start + elapsed)
-    #expect(timer == .stopped(.init(session: expected, total: expected)))
+    #expect(timer == .stopped(.init(session: expected, total: expected), since: start + elapsed))
 }
 
 @Test(arguments: [
@@ -70,7 +71,7 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
         #expect(timer.reading(at: instant).session == .zero)
         timer.toggle(at: instant + elapsed)
         let total = rounded * (offset + 1)
-        #expect(timer == .stopped(.init(session: rounded, total: total)))
+        #expect(timer == .stopped(.init(session: rounded, total: total), since: instant + elapsed))
     }
 }
 
@@ -82,8 +83,8 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
     timer.toggle(at: start)
     #expect(timer.nextDisplayChange(after: start) == start + .seconds(1))
     timer.toggle(at: start + .milliseconds(10_750))
-    #expect(timer == .stopped(.init(session: .seconds(11), total: .seconds(11))))
-    #expect(timer.nextDisplayChange(after: start + .seconds(11)) == nil)
+    #expect(timer.reading() == .init(session: .seconds(11), total: .seconds(11)))
+    #expect(timer.nextDisplayChange(after: start + .seconds(11)) == start + .milliseconds(11_750))
 
     let restart = start + .milliseconds(60_123)
     timer.toggle(at: restart)
