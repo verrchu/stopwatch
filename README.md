@@ -125,6 +125,7 @@ The timer follows you and keeps counting. Click the round **Pause** button after
 
 - **Drawing the overlay** — Should I also be able to resize the timer or draw freely on the screen?
 - **Tracking time** — Should I be able to assign time to a task or project?
+  The [Klokki Slim study](research/klokki-slim.md) explores task switching and a menu bar timer.
 - **Full-screen apps** — How should the overlay behave when an app enters or leaves full screen?
 
 ## Development
