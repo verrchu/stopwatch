@@ -15,9 +15,30 @@
 | [Synchronized readings][sync] | [Time breaks (#36)][i36] | [Break timer][breaks] |
 | [Break timer][breaks] | [Keep the overlay dark (#41)][i41] | [Dark glass][dark] |
 | [Dark glass][dark] | [Choose how to stop (#44)][i44] | [Break or Pause][choice] |
-| [Break or Pause][choice] | [Add a local clock (#50)][i50] | **[Local time][clock] (current)** |
+| [Break or Pause][choice] | [Add a local clock (#50)][i50] | [Local time][clock] |
+| [Local time][clock] | [Add install.sh (#54)][i54] | **[Local installation][install] (current)** |
 
 ## 24 December 2026
+
+### Local installation
+
+[Issue #54][i54] added `./install.sh` to build or update `~/Applications/Stopwatch.app` on
+this Mac. [Open it in Finder](README.md#run-the-timer) after installing. The installer never
+launches the timer and stops if the installed copy is running. [Source at `08932f1`][s54]
+
+The screen and controls match the [local time snapshot][clock] and its [sample views][c50].
+
+- **Display** — A dark glass timer near the top right of each display shows Session and
+  Total in `HH:MM:SS`. A separate clock above it shows local time in 24-hour `HH:mm`.
+  Toggle **Show Clock** in the menu bar. Stopwatch remembers the setting.
+- **Tracking** — Click **Play** to start a new session and add its time to Total. Click
+  **Pause** to reveal Back, Break and Pause. Work keeps counting until you choose.
+  Back keeps the session running. Break and Pause freeze both readings, rounding the session
+  to the nearest second. Break also shows time away in a small bubble until the next Play.
+- **Position** — Every display shares the readings across Spaces. Drag any capsule to move
+  the group on that display.
+- **Quit** — Choose **Quit** in the menu bar or right-click a capsule and choose
+  **Quit Stopwatch**. Quitting clears Session, Total and any timed break.
 
 ### Local time
 
@@ -358,6 +379,7 @@ button to start, stop and resume. There was no app to run yet.
 [dark]: #dark-glass
 [choice]: #break-or-pause
 [clock]: #local-time
+[install]: #local-installation
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
 [c50]: docs/changelog/issue-50-local-time.png
 [c44]: docs/changelog/issue-44-break-or-pause.png
@@ -373,6 +395,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s54]: https://github.com/verrchu/stopwatch/tree/08932f192135b5e63e89eadb23fa64680c3dfaac
 [s50]: https://github.com/verrchu/stopwatch/tree/add1c7ad6bdb358fc1c56289ca846fd560306785
 [s44]: https://github.com/verrchu/stopwatch/tree/ecf1add06167b2d0536b3b9578dd7f5957f02524
 [s41]: https://github.com/verrchu/stopwatch/tree/2580ee242d79e874d76cf474ce3f2f5e1a4bc48e
@@ -392,6 +415,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i54]: https://github.com/verrchu/stopwatch/issues/54
 [i50]: https://github.com/verrchu/stopwatch/issues/50
 [i44]: https://github.com/verrchu/stopwatch/issues/44
 [i41]: https://github.com/verrchu/stopwatch/issues/41

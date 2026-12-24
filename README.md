@@ -13,21 +13,25 @@ tracking time away. Both keep your last session and total visible.
 
 ## Run the timer
 
-On the Mac where you built Stopwatch, double-click `dist/Stopwatch.app` in Finder. If you’ve
-already run `./run.sh`, you have the app. You don’t need the script to open it again.
+On macOS 26 or later, install Xcode or Command Line Tools with Swift 6.2+ and the macOS 26+
+SDK. From the repository root, run
 
-To keep a copy outside the repository, copy `Stopwatch.app` from `dist` in Finder. Choose
-**Go → Home**, create an **Applications** folder there if needed and paste the app into it.
-Double-click that copy to launch. Look for a Liquid Glass capsule near the top-right corner of
-each display and a Stopwatch icon in the menu bar. There’s no Dock icon or main window.
+```sh
+./install.sh
+```
 
-**First build.** Use macOS 26 or later and Xcode or Command Line Tools with Swift 6.2+ and the
-macOS 26+ SDK. From the repository root, run `./build.sh` to create the app or `./run.sh` to
-build and open it.
+This builds Stopwatch and installs it at `~/Applications/Stopwatch.app` on this Mac. The script
+creates your Applications folder if needed and requires no administrator access. It never opens
+or quits Stopwatch.
 
-**Updates are manual.** After getting the latest source, run `./build.sh` again. When you’re
-ready to clear Session, Total and any timed break, choose **Quit** in the Stopwatch menu.
-Replace the copy in your Applications folder with the new one from `dist` and reopen it.
+In Finder, choose **Go → Home**, open **Applications** and double-click **Stopwatch**. You can
+open it this way every time. Look for a Liquid Glass capsule near the top-right corner of each
+display and a Stopwatch icon in the menu bar. There’s no Dock icon or main window.
+
+**To update**, get the latest source and run `./install.sh` again. If the installed copy is
+running, the script stops. **Quitting clears Session, Total and any timed break.** When ready,
+choose **Quit** in the Stopwatch menu, rerun `./install.sh` and reopen Stopwatch in Finder.
+The same command updates a copy you previously put in your Applications folder by hand.
 
 See [installation and distribution options](research/macos-distribution.md) for the proposed
 GitHub download.
@@ -100,8 +104,7 @@ timer includes that time. During a pause Session and Total stay fixed.
   Control-click or right-click any capsule and choose **Quit Stopwatch**.
 
 Quitting closes all capsules and clears Session, Total and any timed break. Stopwatch
-keeps your **Show Clock** setting. Running the script again leaves an open timer intact.
-Quit first to try a changed build.
+keeps your **Show Clock** setting.
 
 ## Example workflow
 
@@ -126,11 +129,15 @@ The timer follows you and keeps counting. Click the round **Pause** button after
 
 ## Development
 
-Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
-Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
-rounding, synchronized ticks, totals, delayed choices, pauses, breaks, display sharing, clicks, drags,
-placement, local time changes, the Show Clock preference, the menu bar item, hover highlights
-and accessibility settings.
+Run `./build.sh` to build `dist/Stopwatch.app` with Swift Package Manager and an ad hoc signature
+for this Mac. Double-click it in Finder or use `./run.sh` to build and open it. Running `./run.sh`
+again leaves an open timer intact. Quit first to try a changed build. Neither development script
+updates your installed copy.
+
+Run `./Tests/install.sh` to check installation and updates in a temporary home folder without
+launching Stopwatch. Run `swift test` to check session resets, rounding, synchronized ticks,
+totals, delayed choices, pauses, breaks, display sharing, clicks, drags, placement, local time
+changes, the Show Clock preference, the menu bar item, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
