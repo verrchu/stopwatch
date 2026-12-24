@@ -37,7 +37,7 @@ prompt. A change of target app is the most likely explanation for at least some 
    The build script builds without launching the app. [`./run.sh`][run] opens it.
 2. Give the coordinator the app path, code commit and remaining native checks. Group these
    checks on the same build, including any screenshots needed for the history. Check which
-   build is running first. Quitting clears both readings.
+   build is running first. Quitting clears the work and break readings.
 3. Share evidence with reviewers and identify any checks still outstanding. If a prompt blocks
    the desktop work, continue independent checks while waiting for the owner.
 
