@@ -13,7 +13,7 @@ import Testing
     laptop.session.toggle(at: start)
     #expect(external.session.timer.isRunning)
     external.session.toggle(at: start + .milliseconds(1500))
-    let first = Stopwatch.Reading(session: .milliseconds(1500), total: .milliseconds(1500))
+    let first = Stopwatch.Reading(session: .seconds(2), total: .seconds(2))
     #expect(laptop.session.timer == .stopped(first))
     #expect(external.session.reading == laptop.session.reading)
 
@@ -21,9 +21,9 @@ import Testing
     #expect(laptop.session.timer.isRunning)
     #expect(laptop.session.reading == .init(session: .zero, total: first.total))
     laptop.session.toggle(at: start + .milliseconds(10500))
-    #expect(external.session.timer == .stopped(.init(session: .milliseconds(500), total: .seconds(2))))
-    #expect(external.session.reading.session.timerDisplay == "00:00:00")
-    #expect(external.session.reading.total.timerDisplay == "00:00:02")
+    #expect(external.session.timer == .stopped(.init(session: .seconds(1), total: .seconds(3))))
+    #expect(external.session.reading.session.timerDisplay == "00:00:01")
+    #expect(external.session.reading.total.timerDisplay == "00:00:03")
     #expect(laptop.session.reading == external.session.reading)
 }
 
