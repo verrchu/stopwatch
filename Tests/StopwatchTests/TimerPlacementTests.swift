@@ -26,6 +26,20 @@ func pauseKeepsTheTopRightAnchorUnlessTheBubbleWouldClip(scale: CGFloat) {
     #expect(placement.origin(for: active) == bottom.origin)
 }
 
+@Test(arguments: [CGFloat(1), CGFloat(2)])
+func draggingAPausedPanelPastTheDockKeepsItsVisibleAnchorOnRestart(scale: CGFloat) {
+    let active = TimerShape.size(paused: false, scale: scale)
+    let paused = TimerShape.size(paused: true, scale: scale)
+    var placement = TimerPlacement(visibleFrame: visible)
+    let dragged = CGRect(origin: visible.origin, size: paused).offsetBy(dx: 120, dy: -45)
+    placement.move(to: dragged)
+    let clamped = placement.origin(for: paused)
+    #expect(clamped == CGPoint(x: dragged.minX, y: visible.minY))
+    let restarted = placement.origin(for: active)
+    #expect(restarted.x == clamped.x)
+    #expect(restarted.y + active.height == clamped.y + paused.height)
+}
+
 @Test(arguments: [
     (NSPoint(x: -720, y: 400), NSPoint(x: -720, y: 400)),
     (NSPoint(x: -1200, y: 748), NSPoint(x: -1200, y: 748)),

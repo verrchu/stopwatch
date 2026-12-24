@@ -30,17 +30,25 @@ struct TimerPlacement {
     }
 
     func origin(for size: NSSize) -> NSPoint {
-        let right = visibleFrame.maxX - size.width
-        let top = visibleFrame.maxY - size.height
-        return NSPoint(
-            x: max(visibleFrame.minX, min(right - inset.x, right)),
-            y: max(visibleFrame.minY, min(top - inset.y, top))
+        let proposed = NSPoint(
+            x: visibleFrame.maxX - size.width - inset.x,
+            y: visibleFrame.maxY - size.height - inset.y
         )
+        return clamped(proposed, for: size)
     }
 
     mutating func move(to frame: NSRect) {
-        inset.x = visibleFrame.maxX - frame.maxX
-        inset.y = visibleFrame.maxY - frame.maxY
+        // Remember the visible position after a drag, even if the pointer went past the Dock.
+        let origin = clamped(frame.origin, for: frame.size)
+        inset.x = visibleFrame.maxX - (origin.x + frame.width)
+        inset.y = visibleFrame.maxY - (origin.y + frame.height)
+    }
+
+    private func clamped(_ origin: NSPoint, for size: NSSize) -> NSPoint {
+        NSPoint(
+            x: max(visibleFrame.minX, min(origin.x, visibleFrame.maxX - size.width)),
+            y: max(visibleFrame.minY, min(origin.y, visibleFrame.maxY - size.height))
+        )
     }
 }
 
