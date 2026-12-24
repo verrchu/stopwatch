@@ -5,7 +5,47 @@
 | [Requirements][plan] | [Build the first timer (#6)][p6] | [Floating capsule][fixed] |
 | [Floating capsule][fixed] | [Remove the window shadow (#14)][p14] | [No window shadow][flat] |
 | [No window shadow][flat] | [Allow dragging (#17)][p17] | [Movable capsule][move] |
-| [Movable capsule][move] | [Enlarge the digits (#18)][p18] | **[Stacked timer][stack] (current)** |
+| [Movable capsule][move] | [Enlarge the digits (#18)][p18] | [Stacked timer][stack] |
+| [Stacked timer][stack] | [Add displays (#21)][i21] | [Shared timer][shared] |
+| [Shared timer][shared] | [Add a Quit menu (#23)][i23] | **[Menu bar icon][bar] (current)** |
+
+## 24 December 2026
+
+### Menu bar icon
+
+[Issue #23][i23] added a timer icon to the macOS menu bar. You can now quit the
+[shared timer][shared] without finding a floating panel. [Source at `8c24fd2`][s23]
+
+![Time Tracker’s menu shows only Quit and its ⌘Q shortcut][quit]
+
+- **Display** — A rounded glass panel on each display shows large, light `HH:MM:SS` digits
+  above one button. The menu bar icon opens a menu with a single command, **Quit**.
+- **Position** — Each panel starts at the top right of its screen. Drag the time to move
+  that panel independently. It stays above ordinary windows across apps and Spaces.
+- **Tracking** — **Start**, **Stop** and **Resume** control one session from any display.
+  The timer keeps fractions of a second across pauses. Connecting or disconnecting screens
+  and opening or dismissing the menu leave the session intact.
+- **Quit** — Choose **Quit** in the menu bar or Control-click the time and choose
+  **Quit Time Tracker**. Either command closes all panels and clears the session.
+
+### Shared timer
+
+[Issue #21][i21] put a copy of the [stacked timer][stack] on each display. All panels share
+one stopwatch, so starting on one screen and stopping on another records one interval.
+[Source at `94cca3c`][s21]
+
+![Both displays show 00:24:18 and Resume, with each timer in a different position][screens]
+
+These crops show the same paused session on the built-in and external displays at a common 1×
+scale. We staged the positions and used sample time over synthetic backgrounds.
+
+- **Display** — Each screen in an extended desktop shows a rounded glass panel with large,
+  light `HH:MM:SS` digits above a single button.
+- **Position** — Each panel starts at the top right. Drag its time within its display without
+  moving the others. The panels float above ordinary windows and stay visible across Spaces.
+- **Tracking** — **Start**, **Stop** and **Resume** on any panel update every display. The timer
+  keeps fractions of a second across pauses. Connecting or disconnecting a screen leaves the
+  session intact. Control-click the time and choose **Quit Time Tracker** to clear it.
 
 ## 23 December 2026
 
@@ -79,11 +119,17 @@ button to start, stop and resume. There was no app to run yet.
 [flat]: #no-window-shadow
 [move]: #movable-capsule
 [stack]: #stacked-timer
+[shared]: #shared-timer
+[bar]: #menu-bar-icon
+[quit]: docs/changelog/issue-23-quit-menu.png
+[screens]: docs/changelog/issue-21-multiple-displays.png
 [stacked]: docs/changelog/pr-18-stacked-timer.png
 [dragging]: docs/changelog/pr-17-dragging.png
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s23]: https://github.com/verrchu/time-tracker-macos/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
+[s21]: https://github.com/verrchu/time-tracker-macos/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
 [s18]: https://github.com/verrchu/time-tracker-macos/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
 [s17]: https://github.com/verrchu/time-tracker-macos/tree/547a14d7652861c8184dac133946425047db6644
 [s14]: https://github.com/verrchu/time-tracker-macos/tree/5ffeba7b1ec7ded1f85c9bf0a842cad3576804a2
@@ -93,4 +139,6 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/time-tracker-macos/pull/17
 [p14]: https://github.com/verrchu/time-tracker-macos/pull/14
 [p6]: https://github.com/verrchu/time-tracker-macos/pull/6
+[i23]: https://github.com/verrchu/time-tracker-macos/issues/23
+[i21]: https://github.com/verrchu/time-tracker-macos/issues/21
 [i4]: https://github.com/verrchu/time-tracker-macos/issues/4
