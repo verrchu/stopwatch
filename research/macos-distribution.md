@@ -1,10 +1,12 @@
 # Installing and sharing Stopwatch outside the Mac App Store
 
-**24 December 2026.** For personal use, [copy the app in Finder](../README.md#run-the-timer).
+**24 December 2026.** This note describes copying a local build in Finder. See the
+[README](../README.md#run-the-timer) for the current `./install.sh` instructions.
+
 For future downloads, attach a ZIP containing a signed, notarized app to a GitHub Release.
 The release process below is a recommendation only.
 
-## What works today
+## Local builds
 
 [`run.sh`](../run.sh) calls [`build.sh`](../build.sh) and opens `dist/Stopwatch.app`. The app
 runs independently of the repository. Copy it to `~/Applications` on the build Mac without a
