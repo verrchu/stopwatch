@@ -42,7 +42,7 @@ SHA. Respect branch protection and any required approvals.
 
 Use command-line checks such as `swift test`, `./build.sh` and `gh` for routine work. Send the
 coordinator any checks that need the desktop. The coordinator batches them in one Computer Use
-session where practical, using the Time Tracker build for the revision under test. Avoid opening
+session where practical, using the Stopwatch build for the revision under test. Avoid opening
 new helper apps for each check. Protect the owner’s live timer and share results and screenshots
 with the reviewer. Repeat specific checks when needed. See [Computer Use approvals][approvals].
 

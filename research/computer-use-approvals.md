@@ -2,14 +2,15 @@
 
 24 December 2026 · [Issue #25][issue]
 
-**Batch desktop checks on one Time Tracker build.** Builds, tests and reviews can run in
+**Batch desktop checks on one Stopwatch build.** Builds, tests and reviews can run in
 parallel from the command line without opening a different app for every check.
 
 ## What likely triggered the prompts
 
-During the timer work, the coordinator opened Time Tracker and several temporary macOS apps
-to compare designs, capture screenshots and test interactions. Implementers and reviewers used
-command-line tools. The coordinator alone could therefore trigger several [app approvals][apps].
+Before the [rename](../CHANGELOG.md#stopwatch), the coordinator opened Time Tracker and several
+temporary macOS apps to compare designs, capture screenshots and test interactions. Reviewers
+and implementers used command-line tools. The coordinator alone could therefore trigger
+several [app approvals][apps].
 
 OpenAI describes approval by target app. Its guide does not say that each new subagent triggers
 a prompt or specify how a saved approval matches rebuilt Mac apps. We did not record every
@@ -36,7 +37,7 @@ prompt. A change of target app is the most likely explanation for at least some 
    The build script builds without launching the app. [`./run.sh`][run] opens it.
 2. Give the coordinator the app path, code commit and remaining native checks. Group these
    checks on the same build, including any screenshots needed for the history. Check which
-   build is running first. Quitting the owner’s timer loses the session.
+   build is running first. Quitting clears both readings.
 3. Share evidence with reviewers and identify any checks still outstanding. If a prompt blocks
    the desktop work, continue independent checks while waiting for the owner.
 
@@ -45,7 +46,7 @@ while the Mac is awake and online. Some prompts may still need local attention. 
 is a separate opt-in for desktop work while the Mac is locked. It installs an authorization
 plug-in and leaves app approvals in place. Routine command-line checks need neither feature.
 
-[issue]: https://github.com/verrchu/time-tracker-macos/issues/25
+[issue]: https://github.com/verrchu/stopwatch/issues/25
 [apps]: https://learn.chatgpt.com/docs/computer-use#permissions-and-approvals
 [policy]: https://learn.chatgpt.com/docs/enterprise/managed-configuration#configure-native-app-access
 [settings]: https://learn.chatgpt.com/docs/app/settings#computer-use

@@ -1,10 +1,10 @@
-# Time Tracker for macOS
+# Stopwatch for macOS
 
 Track your time without leaving the app or desktop you’re working in. **Session** shows
 how long you’ve worked since the last start. **Total** adds up every session since launch,
 including the one in progress. Both times appear side by side in large `HH:MM:SS` digits.
 
-[See the current timer](CHANGELOG.md#session-and-total) or
+[See the current timer](CHANGELOG.md#stopwatch) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Run the timer
@@ -16,7 +16,7 @@ From the repository root, run
 ./run.sh
 ```
 
-The script builds as needed and opens `dist/Time Tracker.app`. A Liquid Glass capsule appears
+The script builds as needed and opens `dist/Stopwatch.app`. A Liquid Glass capsule appears
 near the top-right corner of each display. The app has no Dock icon or main window.
 
 ## Confirmed requirements
@@ -40,8 +40,8 @@ time your Mac spends asleep if you leave the timer running.
   own position across apps and Spaces. Dragging leaves both readings intact.
 - Connect another display in extended mode to add a capsule showing the same readings.
   Disconnecting it removes only that copy. New capsules start at the top right.
-- To quit, click the timer icon in the macOS menu bar and choose **Quit**. You can also
-  Control-click or right-click any capsule and choose **Quit Time Tracker**.
+- To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
+  Control-click or right-click any capsule and choose **Quit Stopwatch**.
 
 Quitting closes all capsules and clears both times. Running the script again leaves an open
 timer intact. Quit first to try a changed build.
