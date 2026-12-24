@@ -1,5 +1,9 @@
 # Why we chose Swift, SwiftUI and AppKit
 
+**23 December 2026.** This note records the technology choice and the proposed first timer,
+including the millisecond display and separate button. See the [README](../README.md) for
+current controls and the [app history](../CHANGELOG.md) for later changes.
+
 **Use Swift for tracking and SwiftUI for native Liquid Glass controls.** Host the view in an
 AppKit `NSPanel` via [`NSHostingView`][host] to control how it behaves across apps and Spaces.
 
@@ -82,7 +86,8 @@ Repeat the [desktop round trip][workflow] while running and stopped. Click the b
 typing in another app. Check focus, placement and elapsed time after resuming. Verify VoiceOver
 announces the action. Test light and dark windows with Reduce Transparency, Increase Contrast
 and Reduce Motion. Explore Stage Manager, full-screen transitions and two displays with separate
-Spaces on and off. Full-screen and display behavior remain [open decisions][choices].
+Spaces on and off. The [shared timer](../CHANGELOG.md#shared-timer) later added support for
+multiple displays. See the README for [open questions][choices] about full-screen apps.
 
 [host]: https://developer.apple.com/documentation/swiftui/nshostingview
 [scene]: https://developer.apple.com/documentation/swiftui/scene/windowlevel(_:)

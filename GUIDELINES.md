@@ -16,13 +16,15 @@ Keep the [issue status](#issue-status) current at each handoff.
    issues. Choose an [issue scope](#issue-scopes) and describe the outcome, acceptance criteria
    and how to verify them. Bring unresolved product questions to the owner. Reserve a
    [worktree](#worktree-pool) and spawn an implementing agent with the issue, branch and slot path.
-2. **Implement.** Work in the assigned slot, check the change against the issue and push the
-   branch. Open a PR targeting `main` with a summary, verification results and a closing reference
-   such as `Closes #42`. Hand the PR and its head commit SHA to the coordinator.
+2. **Implement.** Work in the assigned slot, check the change against the issue and
+   [update the documentation](#keep-documentation-current). Push the branch and open a PR
+   targeting `main` with a summary, verification results and a closing reference such as
+   `Closes #42`. Hand the PR and its head commit SHA to the coordinator.
 3. **Review independently.** The coordinator spawns a separate reviewing agent with the issue, PR
-   and exact head SHA. The reviewer reads both the issue and the diff, checks the acceptance
-   criteria and posts findings on the PR. The reviewer may inspect the same slot read-only while
-   the implementer pauses edits. Confirm that its HEAD matches the revision under review.
+   and exact head SHA. The reviewer reads the issue and the diff, checks the acceptance criteria
+   and [documentation](#keep-documentation-current), then posts findings on the PR. The reviewer
+   may inspect the same slot read-only while the implementer pauses edits. Confirm that its HEAD
+   matches the revision under review.
 4. **Resolve feedback.** The implementer replies on the PR, fixes findings, reruns checks and
    pushes updates. The reviewer checks the fixes and the new diff. Repeat until both agents agree
    on the same revision. Record the reviewer's decision and the implementer's agreement on the PR
@@ -45,6 +47,18 @@ new helper apps for each check. Protect the owner’s live timer and share resul
 with the reviewer. Repeat specific checks when needed. See [Computer Use approvals][approvals].
 
 [approvals]: research/computer-use-approvals.md
+
+## Keep documentation current
+
+For every change, check the [README](README.md), [app history](CHANGELOG.md) and other affected
+guidance. Update the relevant passages in the same PR. Keep setup instructions, examples and
+controls accurate. Remove obsolete milestones, outdated instructions and resolved questions
+from current guidance. Preserve dated snapshots and research findings. If earlier advice could
+be mistaken for current instructions, date it and link to the current guidance.
+
+Reviewers check instructions, examples and links against the reviewed revision, including
+relevant text outside the diff. Verify that the [app history](#app-history) covers every
+user-facing change and that the navigation marks the latest snapshot as current.
 
 ## App history
 

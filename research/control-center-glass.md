@@ -1,5 +1,9 @@
 # Matching the timer to macOS Control Center
 
+**23 December 2026.** We tested the [original capsule](../CHANGELOG.md#floating-capsule).
+The measurements below apply to that design. See the [README](../README.md) for current
+controls and the [app history](../CHANGELOG.md) for changes to the glass and layout.
+
 **Use option 2 for [issue #10][rollout].** Set `hasShadow = false` in `TimerPanel` and keep the
 regular SwiftUI glass capsule, button and panel size. The owner accepted either 2 or 3. Option 3
 added little visible benefit and enlarged the window around the controls.
