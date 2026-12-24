@@ -13,15 +13,24 @@ tracking time away. Both keep your last session and total visible.
 
 ## Run the timer
 
-Use macOS 26 or later and Xcode or Command Line Tools with Swift 6.2+ and the macOS 26+ SDK.
-From the repository root, run
+On the Mac where you built Stopwatch, double-click `dist/Stopwatch.app` in Finder. If you’ve
+already run `./run.sh`, you have the app. You don’t need the script to open it again.
 
-```sh
-./run.sh
-```
+To keep a copy outside the repository, copy `Stopwatch.app` from `dist` in Finder. Choose
+**Go → Home**, create an **Applications** folder there if needed and paste the app into it.
+Double-click that copy to launch. Look for a Liquid Glass capsule near the top-right corner of
+each display and a Stopwatch icon in the menu bar. There’s no Dock icon or main window.
 
-The script builds as needed and opens `dist/Stopwatch.app`. A Liquid Glass capsule appears
-near the top-right corner of each display. The app has no Dock icon or main window.
+**First build.** Use macOS 26 or later and Xcode or Command Line Tools with Swift 6.2+ and the
+macOS 26+ SDK. From the repository root, run `./build.sh` to create the app or `./run.sh` to
+build and open it.
+
+**Updates are manual.** After getting the latest source, run `./build.sh` again. When you’re
+ready to clear Session, Total and any timed break, choose **Quit** in the Stopwatch menu.
+Replace the copy in your Applications folder with the new one from `dist` and reopen it.
+
+See [installation and distribution options](research/macos-distribution.md) for the proposed
+GitHub download.
 
 ## Show or hide the clock
 
