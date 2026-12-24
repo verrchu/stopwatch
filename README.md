@@ -13,9 +13,8 @@ tracking time away. Both keep your last session and total visible.
 
 ## Product commitments
 
-- **Free and open source.** Our commitment is to keep Stopwatch free and open source, always.
-  There are no paid plans, subscriptions or in-app purchases. The code is public.
-  We haven’t added a license yet.
+- **Free and open source.** The official Stopwatch app will always be free and open source.
+  There are no paid plans, subscriptions or in-app purchases.
 - **Local only.** Stopwatch has no accounts or sign-in. All your data stays on your Mac.
   There’s no cloud sync or telemetry. The app remembers **Show Clock** locally and clears
   timer readings when you quit.
@@ -171,3 +170,12 @@ The project owner directs the product. AI agents turn specifications, feature re
 reports into GitHub issues, reviewed pull requests and merged changes. See the
 [development guidelines](GUIDELINES.md) for the workflow and
 [Computer Use approvals](research/computer-use-approvals.md) for desktop testing.
+
+## License
+
+The [Zero-Clause BSD license (0BSD)](LICENSE) lets you use, copy, modify and distribute
+Stopwatch for any purpose, including commercial use. You don’t have to give credit, publish
+your changes or use the same license for your own work.
+
+This project was generated using AI under human direction. It is provided as is, without any
+warranty or commitment to maintenance, support or continued development.
