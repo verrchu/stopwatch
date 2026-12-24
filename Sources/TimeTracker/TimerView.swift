@@ -78,7 +78,7 @@ struct TimerView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
-                .frame(width: 181, height: 46)
+                .frame(width: 181, height: 48)
         }
         .frame(width: 198)
         .padding(.bottom, 2)
