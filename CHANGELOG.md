@@ -29,6 +29,8 @@ the last segment and reaches the outer edge of the blue ring for Total. [Source 
 
 ![Stopwatch app icon with a mint beam crossing a segmented mint ring and a continuous blue ring][c56]
 
+The [sample views][c50] show the timer before a session, during work and on a break.
+
 - **Install** — Run `./install.sh` to build or update `~/Applications/Stopwatch.app`.
   It leaves a running copy alone. Open Stopwatch in Finder. Launching it doesn’t add it
   to the Dock. The menu bar still shows a small timer symbol.
