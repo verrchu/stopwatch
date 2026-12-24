@@ -5,7 +5,7 @@ how long you’ve worked since the last start. **Total** adds up every session s
 including the one in progress. Both times appear side by side in large `HH:MM:SS` digits.
 When you pause, a small glass bubble below Session shows a cup and the length of your break.
 
-[See the current timer](CHANGELOG.md#break-timer) or
+[See the current timer](CHANGELOG.md#dark-glass) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Run the timer
@@ -19,6 +19,16 @@ From the repository root, run
 
 The script builds as needed and opens `dist/Stopwatch.app`. A Liquid Glass capsule appears
 near the top-right corner of each display. The app has no Dock icon or main window.
+
+## Appearance
+
+The timer and break bubble share the same dark glass and white text in both Light Mode
+and Dark Mode. A thin highlight follows the top and bottom edges of each capsule.
+The glass picks up colors from the window underneath. The menu bar icon follows macOS.
+
+White text can be harder to read over a bright document. Drag the timer over a darker
+area, or use **Increase Contrast** in macOS for a darker backing. **Reduce Transparency**
+makes the backing opaque. Both settings apply to the main timer and the break bubble.
 
 ## Confirmed requirements
 
@@ -81,15 +91,15 @@ then click again to start a new session.
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
-rounding, synchronized ticks, total accumulation, breaks, display sharing, clicks, drags, placement
-and the menu bar item.
+rounding, synchronized ticks, total accumulation, breaks, display sharing, clicks, drags,
+placement, the menu bar item and accessibility settings for the glass.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
 alternatives, macOS support and parallel development. The
 [Control Center comparison](research/control-center-glass.md) covers the original capsule.
 The [volume bubble study](research/volume-bubble.md) compares the two-reading timer with
-macOS and BetterDisplay.
+macOS and BetterDisplay and explains the choice of dark glass.
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the

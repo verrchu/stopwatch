@@ -12,9 +12,43 @@
 | [Compact timer][compact] | [Add sessions (#29)][i29] | [Session and total][dual] |
 | [Session and total][dual] | [Rename the app (#33)][i33] | [Stopwatch][watch] |
 | [Stopwatch][watch] | [Align the ticks (#38)][i38] | [Synchronized readings][sync] |
-| [Synchronized readings][sync] | [Time breaks (#36)][i36] | **[Break timer][breaks] (current)** |
+| [Synchronized readings][sync] | [Time breaks (#36)][i36] | [Break timer][breaks] |
+| [Break timer][breaks] | [Keep the overlay dark (#41)][i41] | **[Dark glass][dark] (current)** |
 
 ## 24 December 2026
+
+### Dark glass
+
+[Issue #41][i41] brought the dark glass chosen in the [volume bubble study][study] to both
+the main timer and the [break bubble][breaks]. The overlay keeps its Dark Aqua appearance
+when macOS switches modes. A thin highlight follows the top and bottom edges of both
+capsules, fading at the sides. Removing the main timer’s black backing lets more background
+color show through. [Source at `2580ee2`][s41]
+
+![Dark glass timer at zero, running, paused for 05:12 and starting a new session][c41]
+
+The top row shows the timer at launch and after 45 minutes 20 seconds of work. The bottom
+row shows a break and the next session. Total holds at `02:15:20` across the break. We
+staged these readings on a synthetic background on macOS 27.3.1 at 2×. The test app used
+Light Mode while the timer panels stayed in Dark Aqua.
+
+White text has less contrast on light backgrounds. In the study, the selected C3 design
+measured 2.95:1 over a white document. Increase Contrast adds a darker backing to both
+pieces. Reduce Transparency makes that backing opaque.
+
+- **Display** — A 470 × 82 pt glass capsule shows Session and Total in 40 pt `HH:MM:SS`
+  digits. A white triangle means ready, a waveform on mint means running and amber pause
+  bars mark a break. The 120 × 40 pt glass bubble shows a cup and `MM:SS` beneath Session,
+  switching to `HH:MM:SS` after an hour.
+- **Position** — Each display starts with its own timer at the top right. It floats above
+  ordinary windows and follows the active Space. Drag either piece to move just that copy.
+  At the bottom edge the capsule lifts to make room for a break.
+- **Tracking** — Click anywhere on either piece to control all displays. A pause rounds the
+  session to the nearest second, with halves rounding up. Total adds that same duration.
+  Both readings freeze while the break counts up from zero. Starting again hides the bubble,
+  resets Session and continues Total. Both tick together across all connected displays.
+- **Quit** — Choose **Quit** from the Stopwatch menu bar icon, or Control-click or right-click
+  the timer and choose **Quit Stopwatch**. Quitting clears all readings and closes every copy.
 
 ### Break timer
 
@@ -252,6 +286,9 @@ button to start, stop and resume. There was no app to run yet.
 [watch]: #stopwatch
 [sync]: #synchronized-readings
 [breaks]: #break-timer
+[dark]: #dark-glass
+[study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c41]: docs/changelog/issue-41-dark-glass.png
 [c36]: docs/changelog/issue-36-break-timer.png
 [c33]: docs/changelog/issue-33-stopwatch.png
 [c29]: docs/changelog/issue-29-session-and-total.png
@@ -263,6 +300,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s41]: https://github.com/verrchu/stopwatch/tree/2580ee242d79e874d76cf474ce3f2f5e1a4bc48e
 [s36]: https://github.com/verrchu/stopwatch/tree/d59a5deb076053277957d4c73931c62b9f1d4516
 [s38]: https://github.com/verrchu/stopwatch/tree/1f8df76d79637608f2fe39a11c955b056dd96491
 [s33]: https://github.com/verrchu/stopwatch/tree/737f7337abe41df09581f59cd931564f1a5f6705
@@ -279,6 +317,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i41]: https://github.com/verrchu/stopwatch/issues/41
 [i36]: https://github.com/verrchu/stopwatch/issues/36
 [i38]: https://github.com/verrchu/stopwatch/issues/38
 [i33]: https://github.com/verrchu/stopwatch/issues/33
