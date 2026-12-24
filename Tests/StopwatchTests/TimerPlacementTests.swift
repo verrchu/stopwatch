@@ -86,3 +86,37 @@ func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
     placement.visibleFrame = NSRect(x: 400, y: 100, width: 640, height: 480)
     #expect(placement.origin(for: panelSize) == NSPoint(x: 400, y: 100))
 }
+
+@Test(arguments: [CGFloat(1), CGFloat(2)])
+func clockLeavesAGapAndFitsAtAllEdgesWithAndWithoutABreak(scale: CGFloat) {
+    var placement = TimerPlacement(visibleFrame: visible, showsClock: true)
+    let active = TimerView.size
+    let initial = CGRect(origin: placement.origin(for: active), size: active)
+    let clock = ClockView.frame(above: initial)
+    #expect(initial.maxX == visible.maxX - 16)
+    #expect(clock.maxY == visible.maxY - 16)
+    #expect(clock.size == CGSize(width: 129, height: 54))
+    #expect(clock.minX == initial.minX)
+    #expect(clock.minY == initial.maxY + 7)
+    placement.showsClock = false
+    #expect(placement.origin(for: active) == initial.origin)
+
+    for x in [visible.minX - 100, visible.maxX] {
+        for y in [visible.minY - 100, visible.maxY] {
+            for rest in [false, true] {
+                let size = TimerShape.size(onBreak: rest, scale: scale)
+                placement.showsClock = false
+                placement.move(to: CGRect(origin: CGPoint(x: x, y: y), size: size))
+                let hidden = CGRect(origin: placement.origin(for: size), size: size)
+                placement.showsClock = true
+                let shown = CGRect(origin: placement.origin(for: size), size: size)
+                let above = ClockView.frame(above: shown)
+                #expect(visible.contains(shown.union(above)))
+                #expect(above.minX == hidden.minX)
+                #expect(above.maxY == min(visible.maxY, hidden.maxY + 61))
+                placement.showsClock = false
+                #expect(placement.origin(for: size) == hidden.origin)
+            }
+        }
+    }
+}

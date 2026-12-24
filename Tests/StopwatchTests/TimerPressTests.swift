@@ -289,3 +289,31 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
     #expect(press.handle(down, in: bounds, for: running) == .consume)
     #expect(press.handle(up, in: bounds, for: another) == .consume)
 }
+
+@Test func clockDragsTheMainFrameButNeverActsLikeItsButtons() throws {
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 37, 41)
+    let drag = try mouse(.leftMouseDragged, 49, 37)
+    let up = try mouse(.leftMouseUp, 37, 41)
+    let corner = try mouse(.leftMouseDown, 1, 1)
+    let context = try mouse(.leftMouseDown, 37, flags: .control)
+    for timer in [Stopwatch.ready, running, choosing, stopped, onBreak] {
+        let size = TimerShape.size(onBreak: timer.breakStart != nil, scale: 2)
+        let frame = CGRect(origin: CGPoint(x: -600, y: 30), size: size)
+        func handle(_ event: NSEvent) -> TimerPress.Action {
+            press.handle(event, in: frame, for: timer, onClock: true)
+        }
+        #expect(handle(down) == .consume)
+        #expect(handle(up) == .consume)
+        #expect(handle(down) == .consume)
+        #expect(handle(drag) == .drag(frame.offsetBy(dx: 12, dy: -4)))
+        #expect(handle(up) == .consume)
+        #expect(handle(corner) == .consume)
+        #expect(handle(drag) == .consume)
+        #expect(handle(up) == .consume)
+        #expect(handle(context) == .forward)
+        #expect(handle(up) == .forward)
+        #expect(handle(down) == .consume)
+        #expect(press.handle(up, in: frame, for: timer) == .consume)
+    }
+}

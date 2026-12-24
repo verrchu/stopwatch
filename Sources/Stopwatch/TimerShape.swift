@@ -37,7 +37,7 @@ struct TimerShape: Shape {
 
     // Path.contains flattens curves and can miss the outer pixel of a button at 2×.
     // A horizontal capsule is a circle swept along the segment between its two end centers.
-    private static func contains(_ point: CGPoint, inCapsule rect: CGRect) -> Bool {
+    static func contains(_ point: CGPoint, inCapsule rect: CGRect) -> Bool {
         let radius = rect.height / 2
         let closestX = min(max(point.x, rect.minX + radius), rect.maxX - radius)
         return hypot(point.x - closestX, point.y - rect.midY) <= radius

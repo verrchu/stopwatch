@@ -4,6 +4,8 @@ import AppKit
 @MainActor
 final class StopwatchApp: NSObject, NSApplicationDelegate {
     private let session = TimerSession()
+    private let clock = WallClock()
+    private lazy var menu = TimerMenu(clock: clock)
     private var panels: [DisplayID: TimerPanel] = [:]
     private var statusItem: NSStatusItem?
 
@@ -16,7 +18,7 @@ final class StopwatchApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItem = TimerMenu().install()
+        statusItem = menu.install()
         updatePanels()
     }
 
@@ -33,7 +35,8 @@ final class StopwatchApp: NSObject, NSApplicationDelegate {
             if let panel = panels[id] {
                 panel.updateVisibleFrame(visibleFrame)
             } else {
-                let panel = TimerPanel(session: session, display: id, visibleFrame: visibleFrame)
+                let panel = TimerPanel(session: session, clock: clock, display: id,
+                                       visibleFrame: visibleFrame)
                 panels[id] = panel
                 panel.orderFront(nil)
             }
