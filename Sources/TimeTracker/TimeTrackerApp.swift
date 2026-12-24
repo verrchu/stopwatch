@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     private lazy var panel = TimerPanel()
+    private var statusItem: NSStatusItem?
 
     static func main() {
         let app = NSApplication.shared
@@ -14,6 +15,7 @@ final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = TimerMenu().install()
         panel.position(.topRight)
         panel.orderFront(nil)
     }
