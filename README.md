@@ -37,8 +37,8 @@ makes the backing opaque. Both settings apply to the main timer and the break bu
 
 ## Start, take a break or pause
 
-Click anywhere on the capsule to start. The white play triangle changes to mint pause
-bars. Click again to replace the readings with three controls.
+Click the round **Play** button to start. The white play triangle changes to mint pause
+bars. Click that **Pause** button to replace the readings with three controls.
 **Work keeps counting while you decide.** You can open the choice on one display and
 finish on another.
 
@@ -50,7 +50,7 @@ finish on another.
 
 Both **Break** and **Pause** end the session and bring back the white play triangle.
 Only **Break** adds a cup bubble below Session. It counts up in `MM:SS` for the first
-hour, then `HH:MM:SS`. Click the capsule or bubble to start a **new session** at zero.
+hour, then `HH:MM:SS`. Click **Play** to start a **new session** at zero.
 The bubble disappears and Total continues from its frozen value.
 
 Session and Total tick together. Stopwatch rounds each completed session to the nearest
@@ -61,15 +61,19 @@ clock includes that time. During a pause all readings stay fixed.
 
 ## Displays and controls
 
+- Only the visible buttons change the timer. Press and release inside the same button.
+  Clicking the times, Session or Total headings, divider, gaps, blank glass or cup bubble
+  leaves the timer alone.
 - The capsule floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
-- Drag the capsule or its bubble to move just that copy within its screen. Each copy keeps
-  its own position across apps and Spaces. Near the bottom edge it moves up just enough to
-  show the bubble. Dragging a control leaves the choice open.
+- Drag anywhere on the glass, including a reading, button or bubble, to move just that copy.
+  Dragging leaves the timer and any open choice unchanged. Each copy keeps its position
+  across apps and Spaces. Near the bottom edge it moves up just enough to show the bubble.
 - Connect another display in extended mode to add a capsule showing the same readings.
   Disconnecting it removes only that copy. New capsules start at the top right.
-- VoiceOver presents the timer and any break bubble as one button with the current state,
-  readings and next action. When choosing, Back, Break and Pause are separate buttons.
+- VoiceOver can read the state, work times and any break time from the round button.
+  While choosing, it offers separate Back, Break and Pause buttons with the work readings
+  available on the group.
 - To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click any capsule and choose **Quit Stopwatch**.
 
@@ -78,18 +82,18 @@ timer intact. Quit first to try a changed build.
 
 ## Example workflow
 
-Start the timer in your editor on Desktop 1. Switch to a browser on Desktop 2 and back again.
-The timer follows you and keeps counting. Open the choice after 9 minutes 55 seconds.
-Wait five seconds before choosing Break. All ten minutes count toward work.
+Click **Play** in your editor on Desktop 1. Switch to a browser on Desktop 2 and back again.
+The timer follows you and keeps counting. Click the round **Pause** button after 9 minutes
+55 seconds. Wait five seconds before choosing **Break**. All ten minutes count toward work.
 
 | Moment | Session | Total | Break bubble |
 | --- | --- | --- | --- |
 | Before starting | `00:00:00` | `00:00:00` | Hidden |
 | Choose Break after ten minutes | `00:10:00` | `00:10:00` | `00:00` |
 | Five minutes into the break | `00:10:00` | `00:10:00` | `05:00` |
-| Start the next session | `00:00:00` | `00:10:00` | Hidden |
+| Click Play to start the next session | `00:00:00` | `00:10:00` | Hidden |
 | Choose Pause after two more minutes | `00:02:00` | `00:12:00` | Hidden |
-| Start again after the pause | `00:00:00` | `00:12:00` | Hidden |
+| Click Play again after the pause | `00:00:00` | `00:12:00` | Hidden |
 
 ## Open questions
 
