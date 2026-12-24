@@ -5,8 +5,8 @@ timer in both Light Mode and Dark Mode. Keep the overlay in Dark Aqua with regul
 white text, a thin inner highlight and no extra black backing.
 The [comparison](#comparing-c-in-light-mode) shows the trade-off on bright windows.
 C3 measured 2.95:1 on a white document, below the targets for digits and labels.
-[Issue #41][implementation] tracks implementation. This study leaves the
-[two-reading Stopwatch][watch] unchanged.
+We used the [two-reading Stopwatch][watch] as our baseline. [Issue #41][implementation]
+applied [the same glass](../CHANGELOG.md#dark-glass) to the main timer and break bubble.
 
 ## What BetterDisplay actually draws
 
@@ -49,9 +49,9 @@ They cannot establish an identical rendering method or how the current Mac looks
 
 ## What the public APIs give us
 
-[TimerView][view] puts white text on a black capsule at 50% opacity in light mode and 33% in
-dark mode, then applies regular [SwiftUI glass][swiftui]. This backing can mute color across
-the entire surface. [TimerPanel][panel] is transparent, shadowless and nonactivating. Apple
+The baseline [TimerView][view] put white text on a black capsule at 50% opacity in light mode
+and 33% in dark mode, then applied regular [SwiftUI glass][swiftui]. This backing can mute
+color across the surface. [TimerPanel][panel] is transparent, shadowless and nonactivating. Apple
 shows [glass receding as a window loses focus][focus]. Setting [`appearsActive`][active]
 guides SwiftUI styling without making our panel key or guaranteeing the system indicator’s rim.
 
