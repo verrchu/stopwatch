@@ -4,6 +4,7 @@ import Combine
 @MainActor
 final class TimerSession: ObservableObject {
     @Published private var sample = (timer: Stopwatch.ready, now: ContinuousClock.now)
+    private let didToggle = PassthroughSubject<Bool, Never>()
     private var updates: Task<Void, Never>?
 
     var timer: Stopwatch { sample.timer }
@@ -11,7 +12,7 @@ final class TimerSession: ObservableObject {
     var breakDuration: Duration? { timer.pausedAt?.duration(to: sample.now) }
 
     var pauseChanges: some Publisher<Bool, Never> {
-        $sample.map { $0.timer.pausedAt != nil }.removeDuplicates()
+        didToggle.prepend(timer.pausedAt != nil).removeDuplicates()
     }
 
     func toggle(at now: ContinuousClock.Instant = .now) {
@@ -19,6 +20,9 @@ final class TimerSession: ObservableObject {
         var next = timer
         next.toggle(at: now)
         sample = (next, now)
+        // A panel resize lays out SwiftUI synchronously. @Published sends before the
+        // assignment, so notify panels separately once the new reading is available.
+        didToggle.send(next.pausedAt != nil)
 
         updates = Task { [weak self] in
             var tick = now

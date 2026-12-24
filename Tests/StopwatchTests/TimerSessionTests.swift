@@ -48,6 +48,32 @@ import Testing
 }
 
 @MainActor
+@Test func resizingPanelsSeeTheNewReadingBeforeTheNextTick() {
+    let session = TimerSession()
+    var states = [String]()
+    let observation = session.pauseChanges.sink { paused in
+        // A resize can force the hosting view to read the model synchronously.
+        #expect(paused == (session.breakDuration != nil))
+        let status = TimerStatus(session.timer)
+        states.append(status.description(session: session.reading.session.timerDisplay,
+                                         total: session.reading.total.timerDisplay,
+                                         breakTime: session.breakDuration?.breakDisplay))
+    }
+    defer { observation.cancel() }
+    let start = ContinuousClock.now
+    session.toggle(at: start)
+    session.toggle(at: start + .seconds(2720))
+    session.toggle(at: start + .seconds(3032))
+    session.toggle(at: start + .seconds(3033))
+    #expect(states == [
+        "Ready, Session 00:00:00, Total 00:00:00",
+        "Paused, Last session 00:45:20, Total 00:45:20, Break 00:00",
+        "Running, Session 00:00:00, Total 00:45:20",
+        "Paused, Last session 00:00:01, Total 00:45:21, Break 00:00"
+    ])
+}
+
+@MainActor
 @Test func aDisplayJoiningDuringABreakSharesTheElapsedTimeAndNextStart() async throws {
     let session = TimerSession()
     let laptop = TimerView(session: session)
