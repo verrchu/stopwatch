@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import TimeTracker
+@testable import Stopwatch
 
 private let bounds = NSRect(origin: .zero, size: TimerView.size)
 

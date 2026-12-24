@@ -64,7 +64,7 @@ struct TimerView: View {
         .accessibilityAction { session.toggle() }
         .help("\(status.name). Click to \(status.action.lowercased()). Drag to move. Control-click to quit.")
         .contextMenu {
-            Button("Quit Time Tracker") { NSApp.terminate(nil) }
+            Button("Quit Stopwatch") { NSApp.terminate(nil) }
         }
     }
 

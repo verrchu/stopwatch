@@ -1,13 +1,13 @@
 import AppKit
 import Testing
-@testable import TimeTracker
+@testable import Stopwatch
 
 @MainActor
 @Test func menuBarIconOffersOnlyQuit() throws {
     let timerMenu = TimerMenu()
     let icon = try #require(timerMenu.icon)
     #expect(icon.isTemplate)
-    #expect(icon.accessibilityDescription == "Time Tracker")
+    #expect(icon.accessibilityDescription == "Stopwatch")
 
     #expect(timerMenu.menu.numberOfItems == 1)
     let quit = try #require(timerMenu.menu.items.first)
