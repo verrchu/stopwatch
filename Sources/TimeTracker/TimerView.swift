@@ -20,6 +20,7 @@ struct TimerStatus {
 
 struct TimerView: View {
     @ObservedObject var session: TimerSession
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let status = TimerStatus(session.timer)
@@ -40,7 +41,7 @@ struct TimerView: View {
         .foregroundStyle(.white)
         .padding(.trailing, 6)
         .frame(width: 264, height: 67)
-        .background(.black.opacity(0.33), in: Capsule())
+        .background(.black.opacity(colorScheme == .light ? 0.50 : 0.33), in: Capsule())
         .glassEffect(.regular, in: Capsule())
         .contentShape(Capsule())
         .environment(\.appearsActive, true)
