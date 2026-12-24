@@ -1,5 +1,5 @@
 import Testing
-@testable import TimeTracker
+@testable import Stopwatch
 
 @MainActor
 @Test func twoDisplaysControlBothReadingsTogether() {

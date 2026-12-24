@@ -2,7 +2,7 @@ import AppKit
 
 @MainActor
 struct TimerMenu {
-    private let name = "Time Tracker"
+    private let name = "Stopwatch"
     let icon: NSImage?
     let menu = NSMenu()
 

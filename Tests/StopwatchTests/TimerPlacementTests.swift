@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TimeTracker
+@testable import Stopwatch
 
 private let visible = NSRect(x: -1200, y: 48, width: 1200, height: 760)
 private let panelSize = NSSize(width: 300, height: 60)

@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "TimeTracker",
+    name: "Stopwatch",
     platforms: [.macOS(.v26)],
     targets: [
-        .executableTarget(name: "TimeTracker"),
-        .testTarget(name: "TimeTrackerTests", dependencies: ["TimeTracker"]),
+        .executableTarget(name: "Stopwatch"),
+        .testTarget(name: "StopwatchTests", dependencies: ["Stopwatch"]),
     ]
 )

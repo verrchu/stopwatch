@@ -1,4 +1,4 @@
-# Time Tracker history
+# Stopwatch history
 
 | From | Change | To |
 | --- | --- | --- |
@@ -9,9 +9,33 @@
 | [Stacked timer][stack] | [Add displays (#21)][i21] | [Shared timer][shared] |
 | [Shared timer][shared] | [Add a Quit menu (#23)][i23] | [Menu bar icon][bar] |
 | [Menu bar icon][bar] | [Click anywhere (#22)][i22] | [Compact timer][compact] |
-| [Compact timer][compact] | [Add sessions (#29)][i29] | **[Session and total][dual] (current)** |
+| [Compact timer][compact] | [Add sessions (#29)][i29] | [Session and total][dual] |
+| [Session and total][dual] | [Rename the app (#33)][i33] | **[Stopwatch][watch] (current)** |
 
 ## 24 December 2026
+
+### Stopwatch
+
+[Issue #33][i33] renamed Time Tracker to **Stopwatch** and the repository to
+`verrchu/stopwatch`. The app keeps the [two readings][dual] and their controls.
+`./run.sh` now opens `dist/Stopwatch.app`. [Source at `737f733`][s33]
+
+![Quit Stopwatch below a paused capsule with Session at 00:02:00 and Total at 00:12:00][c33]
+
+We opened the capsule’s context menu with sample times on a synthetic background in Dark Aqua
+on macOS 27.3.1 at 1×.
+
+- **Display** — A 470 × 82 pt glass capsule shows **Session** on the left and **Total** on the
+  right in 40 pt `HH:MM:SS` digits. A white play triangle means ready, a waveform on mint means
+  running and pause bars on amber mean paused.
+- **Position** — Each display starts with a capsule at the top right. It floats above ordinary
+  windows across Spaces. Drag anywhere to move just that copy.
+- **Tracking** — Click anywhere on any capsule to start or pause every copy. A pause freezes
+  both readings. Starting again resets Session to zero. Total counts all running time since
+  launch, including fractions of a second. Connecting or disconnecting displays keeps both times.
+- **Quit** — The menu bar icon identifies the app as **Stopwatch** and offers only **Quit**.
+  Control-click or right-click a capsule for **Quit Stopwatch**. Quitting closes all capsules
+  and clears both times.
 
 ### Session and total
 
@@ -169,6 +193,8 @@ button to start, stop and resume. There was no app to run yet.
 [bar]: #menu-bar-icon
 [compact]: #compact-timer
 [dual]: #session-and-total
+[watch]: #stopwatch
+[c33]: docs/changelog/issue-33-stopwatch.png
 [c29]: docs/changelog/issue-29-session-and-total.png
 [c22]: docs/changelog/issue-22-compact-timer.png
 [quit]: docs/changelog/issue-23-quit-menu.png
@@ -178,21 +204,23 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
-[s29]: https://github.com/verrchu/time-tracker-macos/tree/868cd72675f8c8a612700131abff5412ad38acc7
-[s22]: https://github.com/verrchu/time-tracker-macos/tree/4b0393104c1d9f3927dcb7bee99746c1a22b2268
-[s23]: https://github.com/verrchu/time-tracker-macos/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
-[s21]: https://github.com/verrchu/time-tracker-macos/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
-[s18]: https://github.com/verrchu/time-tracker-macos/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
-[s17]: https://github.com/verrchu/time-tracker-macos/tree/547a14d7652861c8184dac133946425047db6644
-[s14]: https://github.com/verrchu/time-tracker-macos/tree/5ffeba7b1ec7ded1f85c9bf0a842cad3576804a2
-[s6]: https://github.com/verrchu/time-tracker-macos/tree/b89bd2a93c47ddcbe87cf376262fe8893363a03a
-[s0]: https://github.com/verrchu/time-tracker-macos/tree/be7548a79a35be08b987f9dabc0bb8f481c2c21d
-[p18]: https://github.com/verrchu/time-tracker-macos/pull/18
-[p17]: https://github.com/verrchu/time-tracker-macos/pull/17
-[p14]: https://github.com/verrchu/time-tracker-macos/pull/14
-[p6]: https://github.com/verrchu/time-tracker-macos/pull/6
-[i29]: https://github.com/verrchu/time-tracker-macos/issues/29
-[i22]: https://github.com/verrchu/time-tracker-macos/issues/22
-[i23]: https://github.com/verrchu/time-tracker-macos/issues/23
-[i21]: https://github.com/verrchu/time-tracker-macos/issues/21
-[i4]: https://github.com/verrchu/time-tracker-macos/issues/4
+[s33]: https://github.com/verrchu/stopwatch/tree/737f7337abe41df09581f59cd931564f1a5f6705
+[s29]: https://github.com/verrchu/stopwatch/tree/868cd72675f8c8a612700131abff5412ad38acc7
+[s22]: https://github.com/verrchu/stopwatch/tree/4b0393104c1d9f3927dcb7bee99746c1a22b2268
+[s23]: https://github.com/verrchu/stopwatch/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
+[s21]: https://github.com/verrchu/stopwatch/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
+[s18]: https://github.com/verrchu/stopwatch/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
+[s17]: https://github.com/verrchu/stopwatch/tree/547a14d7652861c8184dac133946425047db6644
+[s14]: https://github.com/verrchu/stopwatch/tree/5ffeba7b1ec7ded1f85c9bf0a842cad3576804a2
+[s6]: https://github.com/verrchu/stopwatch/tree/b89bd2a93c47ddcbe87cf376262fe8893363a03a
+[s0]: https://github.com/verrchu/stopwatch/tree/be7548a79a35be08b987f9dabc0bb8f481c2c21d
+[p18]: https://github.com/verrchu/stopwatch/pull/18
+[p17]: https://github.com/verrchu/stopwatch/pull/17
+[p14]: https://github.com/verrchu/stopwatch/pull/14
+[p6]: https://github.com/verrchu/stopwatch/pull/6
+[i33]: https://github.com/verrchu/stopwatch/issues/33
+[i29]: https://github.com/verrchu/stopwatch/issues/29
+[i22]: https://github.com/verrchu/stopwatch/issues/22
+[i23]: https://github.com/verrchu/stopwatch/issues/23
+[i21]: https://github.com/verrchu/stopwatch/issues/21
+[i4]: https://github.com/verrchu/stopwatch/issues/4

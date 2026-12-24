@@ -141,7 +141,7 @@ groups nearby glass shapes. A single capsule needs no group or [second glass lay
    typing in that app, the quit menu and the [Spaces round trip][spaces]. If adding outer padding,
    preserve the visible 16-point inset and check clicks just outside the capsule.
 
-[rollout]: https://github.com/verrchu/time-tracker-macos/issues/10
+[rollout]: https://github.com/verrchu/stopwatch/issues/10
 [guide]: https://support.apple.com/en-euro/guide/mac-help/mchl50f94f8f/27/mac/27
 [mac27]: https://ipcdn-web.apple.com/assets/v2/web/d12db0a5-2451-4a5c-a90e-ce558e67a172
 [mac26]: https://www.apple.com/newsroom/images/2025/06/macos-tahoe-26-makes-the-mac-more-capable-productive-and-intelligent-than-ever/article/Apple-WWDC25-macOS-Tahoe-26-Control-Center-250609_big.jpg.large.jpg
@@ -150,8 +150,8 @@ groups nearby glass shapes. A single capsule needs no group or [second glass lay
 [hud-beta]: https://www.macrumors.com/2026/09/21/macos-27-2-slider-design/
 [hud-full]: https://images.macrumors.com/article-new/2026/09/macos-27-2-new-sliders.jpg
 [ratio]: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
-[view]: https://github.com/verrchu/time-tracker-macos/blob/b89bd2a93c47ddcbe87cf376262fe8893363a03a/Sources/TimeTracker/TimerView.swift#L17-L49
-[panel]: https://github.com/verrchu/time-tracker-macos/blob/b89bd2a93c47ddcbe87cf376262fe8893363a03a/Sources/TimeTracker/TimerPanel.swift#L7-L33
+[view]: https://github.com/verrchu/stopwatch/blob/b89bd2a93c47ddcbe87cf376262fe8893363a03a/Sources/TimeTracker/TimerView.swift#L17-L49
+[panel]: https://github.com/verrchu/stopwatch/blob/b89bd2a93c47ddcbe87cf376262fe8893363a03a/Sources/TimeTracker/TimerPanel.swift#L7-L33
 [shadow]: https://developer.apple.com/documentation/appkit/nswindow/hasshadow
 [shadows]: https://developer.apple.com/videos/play/wwdc2025/219/?time=698
 [changes]: https://developer.apple.com/videos/play/wwdc2026/102/?time=1363

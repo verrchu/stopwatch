@@ -2,14 +2,14 @@ import AppKit
 
 @main
 @MainActor
-final class TimeTrackerApp: NSObject, NSApplicationDelegate {
+final class StopwatchApp: NSObject, NSApplicationDelegate {
     private let session = TimerSession()
     private var panels: [DisplayID: TimerPanel] = [:]
     private var statusItem: NSStatusItem?
 
     static func main() {
         let app = NSApplication.shared
-        let delegate = TimeTrackerApp()
+        let delegate = StopwatchApp()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }

@@ -1,5 +1,5 @@
 import Testing
-@testable import TimeTracker
+@testable import Stopwatch
 
 @Test func breakFreezesBothReadingsAndNextStartResetsJustTheSession() {
     var timer = Stopwatch.ready
