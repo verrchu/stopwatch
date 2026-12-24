@@ -40,7 +40,10 @@ Use one native button labeled Start, Stop or Resume. Avoid stacking glass effect
 
 Keep digits legible with system label colors and sufficient contrast. An all-AppKit UI could use
 [`NSGlassEffectView`][appglass] if fine control of individual views outweighs declarative layout.
-Older OS support remains open and would need availability checks and an opaque fallback.
+At the time of this study, older OS support was an open question. It would have required
+availability checks and an opaque fallback. On 24 December 2026, the
+[product scope](../GUIDELINES.md#product-scope) ruled out compatibility work for older macOS
+versions.
 
 Accumulate running intervals with a [monotonic clock][clock] independent of the window. Show
 `HH:MM:SS.mmm` with [fixed-width digits][digits]. Have [`TimelineView`][timeline] read elapsed
