@@ -28,24 +28,24 @@ enum Stopwatch: Equatable {
     }
 
     func nextDisplayChange(after now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
-        guard isRunning else { return nil }
-        // Past sessions can put the total a fraction of a second ahead of the session.
-        let current = reading(at: now)
-        return now + min(current.session.untilNextSecond, current.total.untilNextSecond)
+        guard case let .running(since, _) = self else { return nil }
+        let wholeSeconds = since.duration(to: now).components.seconds
+        return since + .seconds(wholeSeconds + 1)
     }
 
     mutating func toggle(at now: ContinuousClock.Instant = .now) {
-        let current = reading(at: now)
-        self = isRunning ? .stopped(current) : .running(since: now, previous: current.total)
+        if case let .running(since, previous) = self {
+            // Round once at pause so every new session starts with a whole-second total.
+            let elapsed = since.duration(to: now)
+            let rounded = Duration.seconds((elapsed + .milliseconds(500)).components.seconds)
+            self = .stopped(Reading(session: rounded, total: previous + rounded))
+        } else {
+            self = .running(since: now, previous: reading(at: now).total)
+        }
     }
 }
 
 extension Duration {
-    fileprivate var untilNextSecond: Duration {
-        let fraction = self - .seconds(components.seconds)
-        return .seconds(1) - fraction
-    }
-
     var timerDisplay: String {
         let seconds = components.seconds
         return String(format: "%02lld:%02lld:%02lld", seconds / 3600, seconds / 60 % 60, seconds % 60)

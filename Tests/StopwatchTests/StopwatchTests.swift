@@ -35,52 +35,76 @@ import Testing
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
     timer.toggle(at: start)
-    timer.toggle(at: start + .milliseconds(101))
+    timer.toggle(at: start + .milliseconds(1101))
     let next = start + .seconds(2)
     timer.toggle(at: next)
     timer.toggle(at: next)
-    #expect(timer == .stopped(.init(session: .zero, total: .milliseconds(101))))
+    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1))))
     #expect(!timer.isRunning)
 }
 
-@Test func shortIntervalsAccumulateAcrossASecondWithoutRounding() {
+@Test(arguments: [
+    (Duration.nanoseconds(499_999_999), Duration.zero),
+    (.milliseconds(500), .seconds(1)),
+    (.nanoseconds(500_000_001), .seconds(1)),
+    (.milliseconds(59_500), .seconds(60)),
+])
+func pauseRoundsTheCompletedSessionToTheNearestSecond(elapsed: Duration, expected: Duration) {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
-    let interval = Duration.nanoseconds(333_333_334)
+    timer.toggle(at: start)
+    timer.toggle(at: start + elapsed)
+    #expect(timer == .stopped(.init(session: expected, total: expected)))
+}
+
+@Test(arguments: [
+    (Duration.milliseconds(400), Duration.zero),
+    (.milliseconds(600), .seconds(1)),
+])
+func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
+    let start = ContinuousClock.now
+    var timer = Stopwatch.ready
     for offset in 0..<3 {
         let instant = start + .seconds(offset)
         timer.toggle(at: instant)
         #expect(timer.reading(at: instant).session == .zero)
-        timer.toggle(at: instant + interval)
+        timer.toggle(at: instant + elapsed)
+        let total = rounded * (offset + 1)
+        #expect(timer == .stopped(.init(session: rounded, total: total)))
     }
-    #expect(timer == .stopped(.init(session: interval, total: .nanoseconds(1_000_000_002))))
-    #expect(timer.reading().session.timerDisplay == "00:00:00")
-    #expect(timer.reading().total.timerDisplay == "00:00:01")
 }
 
-@Test func displayUpdatesAtWhicheverReadingChangesFirst() {
+@Test func bothReadingsTickTogetherAfterRestart() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
     #expect(timer.nextDisplayChange(after: start) == nil)
 
     timer.toggle(at: start)
     #expect(timer.nextDisplayChange(after: start) == start + .seconds(1))
-    timer.toggle(at: start + .milliseconds(900))
-    #expect(timer.nextDisplayChange(after: start + .seconds(1)) == nil)
+    timer.toggle(at: start + .milliseconds(10_750))
+    #expect(timer == .stopped(.init(session: .seconds(11), total: .seconds(11))))
+    #expect(timer.nextDisplayChange(after: start + .seconds(11)) == nil)
 
-    let restart = start + .seconds(60)
+    let restart = start + .milliseconds(60_123)
     timer.toggle(at: restart)
-    let totalTick = restart + .milliseconds(100)
-    let sessionTick = restart + .seconds(1)
-    #expect(timer.nextDisplayChange(after: restart) == totalTick)
-    #expect(timer.reading(at: totalTick) == .init(session: .milliseconds(100), total: .seconds(1)))
-    #expect(timer.nextDisplayChange(after: totalTick) == sessionTick)
-    #expect(timer.reading(at: sessionTick) == .init(session: .seconds(1), total: .milliseconds(1900)))
-    #expect(timer.nextDisplayChange(after: sessionTick) == restart + .milliseconds(1100))
+    let firstTick = restart + .seconds(1)
+    for instant in [restart, restart + .milliseconds(250), firstTick - .nanoseconds(1)] {
+        let reading = timer.reading(at: instant)
+        #expect(reading.session.timerDisplay == "00:00:00")
+        #expect(reading.total.timerDisplay == "00:00:11")
+        #expect(timer.nextDisplayChange(after: instant) == firstTick)
+    }
+    #expect(timer.reading(at: firstTick) == .init(session: .seconds(1), total: .seconds(12)))
+    #expect(timer.nextDisplayChange(after: firstTick) == restart + .seconds(2))
 
-    let late = restart + .milliseconds(3250)
-    #expect(timer.reading(at: late).total.timerDisplay == "00:00:04")
-    #expect(timer.nextDisplayChange(after: late) == restart + .seconds(4))
+    // A late wake catches up and keeps the original tick schedule through a rollover.
+    let late = restart + .milliseconds(48_750)
+    #expect(timer.reading(at: late).session.timerDisplay == "00:00:48")
+    #expect(timer.reading(at: late).total.timerDisplay == "00:00:59")
+    let rollover = restart + .seconds(49)
+    #expect(timer.nextDisplayChange(after: late) == rollover)
+    #expect(timer.reading(at: rollover).session.timerDisplay == "00:00:49")
+    #expect(timer.reading(at: rollover).total.timerDisplay == "00:01:00")
 }
 
 @Test(arguments: [

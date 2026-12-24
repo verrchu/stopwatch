@@ -10,9 +10,37 @@
 | [Shared timer][shared] | [Add a Quit menu (#23)][i23] | [Menu bar icon][bar] |
 | [Menu bar icon][bar] | [Click anywhere (#22)][i22] | [Compact timer][compact] |
 | [Compact timer][compact] | [Add sessions (#29)][i29] | [Session and total][dual] |
-| [Session and total][dual] | [Rename the app (#33)][i33] | **[Stopwatch][watch] (current)** |
+| [Session and total][dual] | [Rename the app (#33)][i33] | [Stopwatch][watch] |
+| [Stopwatch][watch] | [Align the ticks (#38)][i38] | **[Synchronized readings][sync] (current)** |
 
 ## 24 December 2026
+
+### Synchronized readings
+
+[Issue #38][i38] changed how Stopwatch counts completed sessions. The [previous version][watch]
+carried fractions of a second forward, so Total could tick before Session. Both readings now
+advance at the same instant. [Source at `1f8df76`][s38]
+
+Pause after 10.75 seconds, then start again. Each pair shows **Session / Total** in seconds.
+
+| Moment | Previous | Synchronized |
+| --- | --- | --- |
+| Pause | 10 / 10 | 11 / 11 |
+| Start again | 0 / 10 | 0 / 11 |
+| After 0.25 seconds | 0 / 11 | 0 / 11 |
+| After 1 second | 1 / 11 | 1 / 12 |
+
+- **Display** — A 470 × 82 pt glass capsule shows Session and Total side by side in 40 pt
+  `HH:MM:SS` digits. A white play triangle means ready, a waveform on mint means running and
+  pause bars on amber mean paused.
+- **Position** — Each display starts with its own capsule at the top right. It floats above
+  ordinary windows across Spaces. Drag anywhere to move just that copy. Connecting or
+  disconnecting displays preserves both readings.
+- **Tracking** — Click any capsule to start or pause every copy. Pausing rounds Session to the
+  nearest second, with halves rounding up. Total adds the same rounded duration. Both readings
+  freeze during breaks. Starting again resets only Session. Both tick after one full second.
+- **Quit** — The Stopwatch menu bar icon offers **Quit**. Control-click or right-click a
+  capsule for **Quit Stopwatch**. Quitting closes all capsules and clears both times.
 
 ### Stopwatch
 
@@ -194,6 +222,7 @@ button to start, stop and resume. There was no app to run yet.
 [compact]: #compact-timer
 [dual]: #session-and-total
 [watch]: #stopwatch
+[sync]: #synchronized-readings
 [c33]: docs/changelog/issue-33-stopwatch.png
 [c29]: docs/changelog/issue-29-session-and-total.png
 [c22]: docs/changelog/issue-22-compact-timer.png
@@ -204,6 +233,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s38]: https://github.com/verrchu/stopwatch/tree/1f8df76d79637608f2fe39a11c955b056dd96491
 [s33]: https://github.com/verrchu/stopwatch/tree/737f7337abe41df09581f59cd931564f1a5f6705
 [s29]: https://github.com/verrchu/stopwatch/tree/868cd72675f8c8a612700131abff5412ad38acc7
 [s22]: https://github.com/verrchu/stopwatch/tree/4b0393104c1d9f3927dcb7bee99746c1a22b2268
@@ -218,6 +248,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i38]: https://github.com/verrchu/stopwatch/issues/38
 [i33]: https://github.com/verrchu/stopwatch/issues/33
 [i29]: https://github.com/verrchu/stopwatch/issues/29
 [i22]: https://github.com/verrchu/stopwatch/issues/22

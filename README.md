@@ -4,7 +4,7 @@ Track your time without leaving the app or desktop you’re working in. **Sessio
 how long you’ve worked since the last start. **Total** adds up every session since launch,
 including the one in progress. Both times appear side by side in large `HH:MM:SS` digits.
 
-[See the current timer](CHANGELOG.md#stopwatch) or
+[See the current timer](CHANGELOG.md#synchronized-readings) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Run the timer
@@ -30,9 +30,13 @@ every copy. The whole capsule acts as one accessible button with both times and 
 | Waveform on mint | Running | Pause both readings and keep the last session visible |
 | Pause bars on amber | Paused | Start a new session at zero and continue the total |
 
-Even a brief pause ends a session. Breaks count toward neither reading. The timer keeps fractions
-of a second, so two half-second sessions add one second to the total. Both readings include the
-time your Mac spends asleep if you leave the timer running.
+Session and Total tick together every second. Pausing ends the session and rounds its duration
+to the nearest second, with half a second rounding up. For example, pause after 10.75 seconds
+and Session shows 11 seconds. Total gains those same 11 seconds. When you start again, both
+readings wait a full second before their next tick.
+
+Breaks count toward neither reading. Both include the time your Mac spends asleep if you leave
+the timer running.
 
 - The capsule floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
@@ -70,7 +74,7 @@ then click again to start a new session.
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
-total accumulation, each reading’s second boundaries, display sharing, clicks, drags, placement
+rounding, synchronized ticks, total accumulation, display sharing, clicks, drags, placement
 and the menu bar item.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
