@@ -4,26 +4,56 @@ private final class TimerHostingView: NSHostingView<TimerView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-enum TimerPlacement {
-    case topRight, keepVisible
+enum DisplayID: Hashable {
+    case direct(CGDirectDisplayID)
+    case other(ObjectIdentifier)
 
-    func origin(for frame: NSRect, in visible: NSRect) -> NSPoint {
-        let right = visible.maxX - frame.width
-        let top = visible.maxY - frame.height
-        let inset: CGFloat = 16
-        let proposed = self == .topRight ? NSPoint(x: right - inset, y: top - inset) : frame.origin
+    @MainActor
+    static func visibleFrames() -> [DisplayID: NSRect] {
+        var frames: [DisplayID: NSRect] = [:]
+        for screen in NSScreen.screens {
+            let id = screen.cgDirectDisplayID.map(Self.direct) ?? .other(ObjectIdentifier(screen))
+            frames[id] = screen.visibleFrame
+        }
+        return frames
+    }
+}
+
+struct TimerPlacement {
+    var visibleFrame: NSRect
+    // Keep an inset in screen points so moving a display does not move its timer within it.
+    private var inset = NSPoint(x: 16, y: 16)
+
+    init(visibleFrame: NSRect) {
+        self.visibleFrame = visibleFrame
+    }
+
+    func origin(for size: NSSize) -> NSPoint {
+        let right = visibleFrame.maxX - size.width
+        let top = visibleFrame.maxY - size.height
         return NSPoint(
-            x: max(visible.minX, min(proposed.x, right)),
-            y: max(visible.minY, min(proposed.y, top))
+            x: max(visibleFrame.minX, min(right - inset.x, right)),
+            y: max(visibleFrame.minY, min(top - inset.y, top))
         )
+    }
+
+    mutating func move(to frame: NSRect) {
+        inset.x = visibleFrame.maxX - frame.maxX
+        inset.y = visibleFrame.maxY - frame.maxY
     }
 }
 
 final class TimerPanel: NSPanel, NSWindowDelegate {
-    init() {
-        let view = TimerHostingView(rootView: TimerView())
+    private let display: DisplayID
+    private var placement: TimerPlacement
+
+    init(session: TimerSession, display: DisplayID, visibleFrame: NSRect) {
+        self.display = display
+        placement = TimerPlacement(visibleFrame: visibleFrame)
+        let view = TimerHostingView(rootView: TimerView(session: session))
+        let size = view.fittingSize
         super.init(
-            contentRect: NSRect(origin: .zero, size: view.fittingSize),
+            contentRect: NSRect(origin: placement.origin(for: size), size: size),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -43,12 +73,19 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     override var canBecomeKey: Bool { false }
 
     func windowDidMove(_ notification: Notification) {
-        position(.keepVisible)
+        // AppKit can reposition a window before the application receives a display change.
+        guard DisplayID.visibleFrames()[display] == placement.visibleFrame else { return }
+        placement.move(to: frame)
+        position()
     }
 
-    func position(_ placement: TimerPlacement) {
-        guard let visible = (screen ?? NSScreen.main)?.visibleFrame else { return }
-        let origin = placement.origin(for: frame, in: visible)
+    func updateVisibleFrame(_ visibleFrame: NSRect) {
+        placement.visibleFrame = visibleFrame
+        position()
+    }
+
+    private func position() {
+        let origin = placement.origin(for: frame.size)
         if origin != frame.origin { setFrameOrigin(origin) }
     }
 }

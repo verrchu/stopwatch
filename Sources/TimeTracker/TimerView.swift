@@ -1,14 +1,10 @@
 import SwiftUI
 
-// Select the property wrapper. The standalone SDK 27 tools lack the @State macro plugin.
-private typealias ViewState<Value> = SwiftUI.State<Value>
-
 struct TimerView: View {
-    @ViewState private var timer = Stopwatch.ready
-    @ViewState private var now = ContinuousClock.now
+    @ObservedObject var session: TimerSession
 
     private var action: String {
-        switch timer {
+        switch session.timer {
         case .ready: "Start"
         case .running: "Stop"
         case .stopped: "Resume"
@@ -17,7 +13,7 @@ struct TimerView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(verbatim: timer.elapsed(at: now).timerDisplay)
+            Text(verbatim: session.elapsed.timerDisplay)
                 .font(.system(size: 44, weight: .light))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -27,22 +23,11 @@ struct TimerView: View {
                 .gesture(WindowDragGesture())
                 .allowsWindowActivationEvents()
                 .help("Drag to move the timer. Control-click to quit Time Tracker.")
-                .task(id: timer) {
-                    while let next = timer.nextDisplayChange(after: now) {
-                        do {
-                            try await Task.sleep(until: next, clock: .continuous)
-                        } catch {
-                            return
-                        }
-                        now = .now
-                    }
-                }
 
             Button {
-                now = .now
-                timer.toggle(at: now)
+                session.toggle()
             } label: {
-                Label(action, systemImage: timer.isRunning ? "stop.fill" : "play.fill")
+                Label(action, systemImage: session.timer.isRunning ? "stop.fill" : "play.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(width: 82)
             }
