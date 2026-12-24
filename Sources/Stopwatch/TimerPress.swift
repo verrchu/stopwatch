@@ -6,23 +6,31 @@ struct TimerPress {
         case forward
         case consume
         case drag(CGRect)
-        case toggle
+        case perform(Stopwatch.Action)
     }
 
-    private var grab: CGPoint?
+    private var press: (point: CGPoint, timer: Stopwatch)?
     private var dragging = false
+    private var forwardingContextClick = false
 
-    mutating func handle(_ event: NSEvent, in frame: CGRect) -> Action {
+    mutating func handle(_ event: NSEvent, in frame: CGRect, for timer: Stopwatch) -> Action {
         switch event.type {
         case .leftMouseDown:
             self = TimerPress()
-            guard !event.modifierFlags.contains(.control) else { return .forward }
+            if event.modifierFlags.contains(.control) {
+                forwardingContextClick = true
+                return .forward
+            }
             if TimerShape.contains(windowPoint: event.locationInWindow, in: frame.size) {
-                grab = event.locationInWindow
+                press = (event.locationInWindow, timer)
             }
             return .consume
         case .leftMouseDragged, .leftMouseUp:
-            guard let grab else { return .forward }
+            if forwardingContextClick {
+                if event.type == .leftMouseUp { self = TimerPress() }
+                return .forward
+            }
+            guard let (grab, original) = press else { return .consume }
             let point = event.locationInWindow
             let dx = point.x - grab.x
             let dy = point.y - grab.y
@@ -32,9 +40,12 @@ struct TimerPress {
                 return dragging ? .drag(frame.offsetBy(dx: dx, dy: dy)) : .consume
             }
             defer { self = TimerPress() }
-            guard !dragging, !event.modifierFlags.contains(.control),
-                  TimerShape.contains(windowPoint: point, in: frame.size) else { return .consume }
-            return .toggle
+            guard !dragging, !event.modifierFlags.contains(.control), timer == original,
+                  let action = TimerShape.action(at: grab, in: frame.size, for: timer),
+                  action == TimerShape.action(at: point, in: frame.size, for: timer) else {
+                return .consume
+            }
+            return .perform(action)
         case .rightMouseDown:
             self = TimerPress()
             return .forward

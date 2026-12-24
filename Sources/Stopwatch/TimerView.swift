@@ -4,7 +4,7 @@ struct TimerStatus {
     let name: String
     let action: String
     let symbol: String
-    let background: Color
+    let foreground: Color
     let sessionLabel: String
 
     func description(session: String, total: String, breakTime: String?) -> String {
@@ -13,19 +13,21 @@ struct TimerStatus {
         return "\(work), Break \(breakTime)"
     }
 
+    static let mint = Color(red: 0.45, green: 0.99, blue: 0.85)
+
     init(_ timer: Stopwatch) {
+        symbol = timer.isRunning ? "pause.fill" : "play.fill"
+        foreground = timer.isRunning ? Self.mint : .white
         switch timer {
         case .ready:
-            (name, action, symbol) = ("Ready", "Start timer", "play.fill")
-            background = .white.opacity(0.17)
+            (name, action) = ("Ready", "Start timer")
             sessionLabel = "Session"
         case .running:
-            (name, action, symbol) = ("Running", "Pause timer", "waveform")
-            background = .mint
+            (name, action) = ("Running", "Choose Break or Pause")
             sessionLabel = "Session"
-        case .stopped:
-            (name, action, symbol) = ("Paused", "Start a new session", "pause.fill")
-            background = .orange
+        case .paused, .onBreak:
+            name = timer.breakStart == nil ? "Paused" : "On break"
+            action = "Start a new session"
             sessionLabel = "Last session"
         }
     }
@@ -58,6 +60,47 @@ struct TimerGlass: ViewModifier {
     }
 }
 
+struct ButtonLight {
+    let fill: [Double]
+    let rim: [Double]
+    let animation: Animation?
+
+    init(hovered: Bool, reduceMotion: Bool) {
+        fill = hovered ? [0.15, 0.09] : [0.09, 0.03]
+        rim = hovered ? [0.47, 0.09, 0.03, 0.065, 0.34] : [0.32, 0.05, 0.015, 0.04, 0.20]
+        animation = reduceMotion ? nil : .easeInOut(duration: 0.14)
+    }
+}
+
+private struct ButtonSurface: ViewModifier {
+    private final class Hover: ObservableObject {
+        @Published var active = false
+    }
+
+    // Keep hover local to each visible control on each display.
+    @StateObject private var hover = Hover()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let light = ButtonLight(hovered: hover.active, reduceMotion: reduceMotion)
+        content
+            .background {
+                Capsule()
+                    .fill(gradient(light.fill))
+                    .overlay { Capsule().strokeBorder(gradient(light.rim), lineWidth: 1) }
+                    .animation(light.animation, value: hover.active)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Capsule())
+            .onHover { hover.active = $0 }
+    }
+
+    private func gradient(_ opacity: [Double]) -> LinearGradient {
+        LinearGradient(colors: opacity.map { Color.white.opacity($0) },
+                       startPoint: .top, endPoint: .bottom)
+    }
+}
+
 struct TimerView: View {
     nonisolated static let size = CGSize(width: 470, height: 82)
     @ObservedObject var session: TimerSession
@@ -69,43 +112,112 @@ struct TimerView: View {
         let current = reading.session.timerDisplay
         let total = reading.total.timerDisplay
         let breakTime = session.breakDuration?.breakDisplay
-        let size = TimerShape.size(paused: breakTime != nil, scale: displayScale)
+        let size = TimerShape.size(onBreak: breakTime != nil, scale: displayScale)
+        let value = status.description(session: current, total: total, breakTime: breakTime)
+        Group {
+            if let action = session.timer.primaryAction {
+                readings(status, current, total, action: action, value: value)
+                    .frame(width: Self.size.width, height: Self.size.height)
+                    .modifier(TimerGlass())
+                    .frame(height: size.height, alignment: .top)
+                    .overlay(alignment: .bottomLeading) {
+                        if let breakTime {
+                            bubble(breakTime)
+                                .offset(x: TimerShape.bubbleLeft)
+                                .accessibilityHidden(true)
+                        }
+                    }
+            } else {
+                choices
+                    .frame(width: Self.size.width, height: Self.size.height)
+                    .modifier(TimerGlass())
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(status.action)
+                    .accessibilityValue(value)
+            }
+        }
+        .foregroundStyle(.white)
+        .contentShape(TimerShape())
+        // Keep the visual columns aligned with the panel's left-to-right pointer targets.
+        .environment(\.layoutDirection, .leftToRight)
+        .environment(\.appearsActive, true)
+        .help("Drag to move. Control-click to quit.")
+        .contextMenu {
+            Button("Quit Stopwatch") { NSApp.terminate(nil) }
+        }
+    }
+
+    private func readings(
+        _ status: TimerStatus, _ current: String, _ total: String,
+        action: Stopwatch.Action, value: String
+    ) -> some View {
         HStack(spacing: 0) {
-            Image(systemName: status.symbol)
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(session.timer == .ready ? Color.white : .black.opacity(0.83))
-                .frame(width: 41, height: 41)
-                .background(status.background, in: Circle())
+            Button { session.perform(action) } label: {
+                symbol(status.symbol, color: status.foreground)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(status.action)
+            .accessibilityValue(value)
+            .help(status.action)
             HStack(spacing: 0) {
                 column("Session", current)
                 column("Total", total)
             }
-            .overlay {
-                Rectangle()
-                    .fill(.white.opacity(0.24))
-                    .frame(width: 1, height: 46)
+            .overlay { divider }
+            // The button already announces the state, both readings and any timed break.
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func symbol(_ name: String, color: Color) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 20, weight: .bold))
+            .foregroundStyle(color)
+            .frame(width: TimerShape.symbolSize, height: TimerShape.symbolSize)
+            .modifier(ButtonSurface())
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(.white.opacity(0.24))
+            .frame(width: 1, height: 46)
+            .allowsHitTesting(false)
+    }
+
+    private var choices: some View {
+        HStack(spacing: 0) {
+            Button { session.perform(.back) } label: {
+                symbol("arrow.left", color: TimerStatus.mint)
             }
+            .accessibilityLabel("Back")
+            .help("Return to the running timer without stopping")
+            HStack(spacing: 0) {
+                Button { session.perform(.takeBreak) } label: {
+                    choiceLabel("Break", symbol: "cup.and.saucer.fill")
+                }
+                .help("End this session and start a timed break")
+                .frame(width: TimerShape.columnWidth)
+                Button { session.perform(.pause) } label: {
+                    choiceLabel("Pause", symbol: "pause.fill")
+                }
+                .help("End this session without timing a break")
+                .frame(width: TimerShape.columnWidth)
+            }
+            .overlay { divider }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func choiceLabel(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .accessibilityHidden(true)
+            Text(title).font(.system(size: 25, weight: .semibold))
         }
         .foregroundStyle(.white)
-        .frame(width: Self.size.width, height: Self.size.height)
-        .modifier(TimerGlass())
-        .frame(height: size.height, alignment: .top)
-        .overlay(alignment: .bottomLeading) {
-            if let breakTime {
-                bubble(breakTime).offset(x: TimerShape.bubbleLeft)
-            }
-        }
-        .contentShape(TimerShape())
-        .environment(\.appearsActive, true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(status.action)
-        .accessibilityValue(status.description(session: current, total: total, breakTime: breakTime))
-        .accessibilityAction { session.toggle() }
-        .help("\(status.name). Click to \(status.action.lowercased()). Drag to move. Control-click to quit.")
-        .contextMenu {
-            Button("Quit Stopwatch") { NSApp.terminate(nil) }
-        }
+        .frame(width: TimerShape.choiceSize.width, height: TimerShape.choiceSize.height)
+        .modifier(ButtonSurface())
     }
 
     private func bubble(_ time: String) -> some View {
@@ -138,7 +250,7 @@ struct TimerView: View {
                 .minimumScaleFactor(0.35)
                 .frame(width: 181, height: 48)
         }
-        .frame(width: 198)
+        .frame(width: TimerShape.columnWidth)
         .padding(.bottom, 2)
     }
 }

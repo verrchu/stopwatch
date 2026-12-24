@@ -4,26 +4,31 @@ import Combine
 @MainActor
 final class TimerSession: ObservableObject {
     @Published private var sample = (timer: Stopwatch.ready, now: ContinuousClock.now)
-    private let didToggle = PassthroughSubject<Bool, Never>()
+    private let didChangeBreak = PassthroughSubject<Bool, Never>()
     private var updates: Task<Void, Never>?
 
     var timer: Stopwatch { sample.timer }
     var reading: Stopwatch.Reading { timer.reading(at: sample.now) }
-    var breakDuration: Duration? { timer.pausedAt?.duration(to: sample.now) }
+    var breakDuration: Duration? { timer.breakStart?.duration(to: sample.now) }
 
-    var pauseChanges: some Publisher<Bool, Never> {
-        didToggle.prepend(timer.pausedAt != nil).removeDuplicates()
+    var breakChanges: some Publisher<Bool, Never> {
+        didChangeBreak.prepend(timer.breakStart != nil).removeDuplicates()
     }
 
-    func toggle(at now: ContinuousClock.Instant = .now) {
-        updates?.cancel()
+    func perform(_ action: Stopwatch.Action, at now: ContinuousClock.Instant = .now) {
         var next = timer
-        next.toggle(at: now)
+        next.perform(action, at: now)
+        guard next != timer else { return }
         sample = (next, now)
+        // The same work clock continues through the choice and Back.
+        if action == .choose || action == .back { return }
+
+        updates?.cancel()
         // A panel resize lays out SwiftUI synchronously. @Published sends before the
         // assignment, so notify panels separately once the new reading is available.
-        didToggle.send(next.pausedAt != nil)
+        didChangeBreak.send(next.breakStart != nil)
 
+        guard next.nextDisplayChange(after: now) != nil else { return }
         updates = Task { [weak self] in
             var tick = now
             while let deadline = self?.timer.nextDisplayChange(after: tick) {
