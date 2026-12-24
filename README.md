@@ -27,6 +27,10 @@ The timer and break bubble share the same dark glass and white text in both Ligh
 and Dark Mode. A thin highlight follows the top and bottom edges of each capsule.
 The glass picks up colors from the window underneath. The menu bar icon follows macOS.
 
+Play, Pause and Back sit on small translucent circles. Break and Pause use the same
+subtle edge highlights on wider buttons. Hovering brightens just that control. With
+**Reduce Motion** enabled, the highlight changes immediately.
+
 White text can be harder to read over a bright document. Drag the timer over a darker
 area, or use **Increase Contrast** in macOS for a darker backing. **Reduce Transparency**
 makes the backing opaque. Both settings apply to the main timer and the break bubble.
@@ -41,7 +45,7 @@ finish on another.
 | Control | Position | What happens |
 | --- | --- | --- |
 | Back | Mint arrow at the far left | Return to the same running session |
-| Break | Amber cup in place of Session | Freeze both readings and start a break at `00:00` |
+| Break | White cup in place of Session | Freeze both readings and start a break at `00:00` |
 | Pause | White bars in place of Total | Freeze both readings without a break timer |
 
 Both **Break** and **Pause** end the session and bring back the white play triangle.
@@ -98,7 +102,7 @@ Wait five seconds before choosing Break. All ten minutes count toward work.
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
 rounding, synchronized ticks, totals, delayed choices, pauses, breaks, display sharing, clicks, drags,
-placement, the menu bar item and accessibility settings for the glass.
+placement, the menu bar item, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for

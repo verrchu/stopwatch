@@ -22,8 +22,8 @@
 
 [Issue #44][i44] added a choice to the [dark glass timer][dark]. Previously, clicking a
 running timer always started a break. Now you can finish a session without timing your
-break, or go back to work without ending the session. Plain play and pause symbols
-replace the colored circles. [Source at `540b08c`][s44]
+break, or go back to work without ending the session. The controls have translucent
+backgrounds with fine highlights along the edges. [Source at `c8192d2`][s44]
 
 ![Ready, running, choosing, back to work, on a timed break and paused without a bubble][c44]
 
@@ -37,8 +37,9 @@ cup bubble at `05:12`. We staged these times on a synthetic background on macOS 
   main capsule and the 120 × 40 pt break bubble keep the same dark glass and thin highlight
   in both system appearances. White text has less contrast over bright windows.
 - **Controls** — Click the running capsule to replace the readings with a mint Back arrow,
-  **Break** with an amber cup on the left and **Pause** on the right. Work keeps counting
-  until you choose Break or Pause. Back restores the readings without changing the clock.
+  **Break** with a white cup on the left and **Pause** on the right. Only the button under
+  the pointer brightens. Reduce Motion makes that change instant. Work keeps counting until
+  you choose Break or Pause. Back restores the readings without changing the clock.
 - **Tracking** — Both choices round Session to the nearest second, with halves rounding up.
   Total adds that same duration. Both readings freeze. A break counts up from zero in
   `MM:SS`, then `HH:MM:SS` after an hour. A pause has no clock. Click either capsule to
@@ -335,7 +336,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
-[s44]: https://github.com/verrchu/stopwatch/tree/540b08cd1b1c7dde4a898f47b2cf0bbc274ce115
+[s44]: https://github.com/verrchu/stopwatch/tree/c8192d2f6726bad6dd6985ec960666c26e8a97e9
 [s41]: https://github.com/verrchu/stopwatch/tree/2580ee242d79e874d76cf474ce3f2f5e1a4bc48e
 [s36]: https://github.com/verrchu/stopwatch/tree/d59a5deb076053277957d4c73931c62b9f1d4516
 [s38]: https://github.com/verrchu/stopwatch/tree/1f8df76d79637608f2fe39a11c955b056dd96491
