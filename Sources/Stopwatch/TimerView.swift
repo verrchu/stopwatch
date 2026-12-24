@@ -60,6 +60,47 @@ struct TimerGlass: ViewModifier {
     }
 }
 
+struct ButtonLight {
+    let fill: [Double]
+    let rim: [Double]
+    let animation: Animation?
+
+    init(hovered: Bool, reduceMotion: Bool) {
+        fill = hovered ? [0.15, 0.09] : [0.09, 0.03]
+        rim = hovered ? [0.47, 0.09, 0.03, 0.065, 0.34] : [0.32, 0.05, 0.015, 0.04, 0.20]
+        animation = reduceMotion ? nil : .easeInOut(duration: 0.14)
+    }
+}
+
+private struct ButtonSurface: ViewModifier {
+    private final class Hover: ObservableObject {
+        @Published var active = false
+    }
+
+    // Keep hover local to each visible control on each display.
+    @StateObject private var hover = Hover()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let light = ButtonLight(hovered: hover.active, reduceMotion: reduceMotion)
+        content
+            .background {
+                Capsule()
+                    .fill(gradient(light.fill))
+                    .overlay { Capsule().strokeBorder(gradient(light.rim), lineWidth: 1) }
+                    .animation(light.animation, value: hover.active)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Capsule())
+            .onHover { hover.active = $0 }
+    }
+
+    private func gradient(_ opacity: [Double]) -> LinearGradient {
+        LinearGradient(colors: opacity.map { Color.white.opacity($0) },
+                       startPoint: .top, endPoint: .bottom)
+    }
+}
+
 struct TimerView: View {
     nonisolated static let size = CGSize(width: 470, height: 82)
     @ObservedObject var session: TimerSession
@@ -101,6 +142,8 @@ struct TimerView: View {
         }
         .foregroundStyle(.white)
         .contentShape(TimerShape())
+        // Keep the visual columns aligned with the panel's left-to-right pointer targets.
+        .environment(\.layoutDirection, .leftToRight)
         .environment(\.appearsActive, true)
         .contextMenu {
             Button("Quit Stopwatch") { NSApp.terminate(nil) }
@@ -113,6 +156,7 @@ struct TimerView: View {
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(status.foreground)
                 .frame(width: TimerShape.symbolSize, height: TimerShape.symbolSize)
+                .modifier(ButtonSurface())
             HStack(spacing: 0) {
                 column("Session", current)
                 column("Total", total)
@@ -135,6 +179,7 @@ struct TimerView: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(TimerStatus.mint)
                     .frame(width: TimerShape.symbolSize, height: TimerShape.symbolSize)
+                    .modifier(ButtonSurface())
                     .padding(.leading, TimerShape.inset)
                     .frame(height: Self.size.height)
                     .contentShape(Rectangle())
@@ -143,12 +188,11 @@ struct TimerView: View {
             .help("Return to the running timer without stopping")
             HStack(spacing: 0) {
                 Button { session.perform(.takeBreak) } label: {
-                    ChoiceLabel(title: "Break", symbol: "cup.and.saucer.fill",
-                                tint: Color(red: 1, green: 0.78, blue: 0.39))
+                    choiceLabel("Break", symbol: "cup.and.saucer.fill")
                 }
                 .help("End this session and start a timed break")
                 Button { session.perform(.pause) } label: {
-                    ChoiceLabel(title: "Pause", symbol: "pause.fill", tint: .white)
+                    choiceLabel("Pause", symbol: "pause.fill")
                 }
                 .help("End this session without timing a break")
             }
@@ -156,6 +200,20 @@ struct TimerView: View {
             .padding(.trailing, TimerShape.inset)
         }
         .buttonStyle(.plain)
+    }
+
+    private func choiceLabel(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .accessibilityHidden(true)
+            Text(title).font(.system(size: 25, weight: .semibold))
+        }
+        .foregroundStyle(.white)
+        .frame(width: 186, height: 68)
+        .modifier(ButtonSurface())
+        .frame(width: TimerShape.columnWidth, height: TimerView.size.height)
+        .contentShape(Rectangle())
     }
 
     private func bubble(_ time: String) -> some View {
@@ -190,31 +248,5 @@ struct TimerView: View {
         }
         .frame(width: TimerShape.columnWidth)
         .padding(.bottom, 2)
-    }
-}
-
-private struct ChoiceLabel: View {
-    private final class Hover: ObservableObject {
-        @Published var active = false
-    }
-
-    let title: String
-    let symbol: String
-    let tint: Color
-    @StateObject private var hover = Hover()
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(tint)
-                .accessibilityHidden(true)
-            Text(title).font(.system(size: 25, weight: .semibold))
-        }
-        .frame(width: 186, height: 68)
-        .background(.white.opacity(hover.active ? 0.12 : 0), in: Capsule())
-        .frame(width: TimerShape.columnWidth, height: TimerView.size.height)
-        .contentShape(Rectangle())
-        .onHover { hover.active = $0 }
     }
 }
