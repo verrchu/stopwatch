@@ -6,9 +6,27 @@
 | [Floating capsule][fixed] | [Remove the window shadow (#14)][p14] | [No window shadow][flat] |
 | [No window shadow][flat] | [Allow dragging (#17)][p17] | [Movable capsule][move] |
 | [Movable capsule][move] | [Enlarge the digits (#18)][p18] | [Stacked timer][stack] |
-| [Stacked timer][stack] | [Add displays (#21)][i21] | **[Shared timer][shared] (current)** |
+| [Stacked timer][stack] | [Add displays (#21)][i21] | [Shared timer][shared] |
+| [Shared timer][shared] | [Add a Quit menu (#23)][i23] | **[Menu bar icon][bar] (current)** |
 
 ## 24 December 2026
+
+### Menu bar icon
+
+[Issue #23][i23] added a timer icon to the macOS menu bar. You can now quit the
+[shared timer][shared] without finding a floating panel. [Source at `8c24fd2`][s23]
+
+![Time Tracker’s menu shows only Quit and its ⌘Q shortcut][quit]
+
+- **Display** — A rounded glass panel on each display shows large, light `HH:MM:SS` digits
+  above one button. The menu bar icon opens a menu with a single command, **Quit**.
+- **Position** — Each panel starts at the top right of its screen. Drag the time to move
+  that panel independently. It stays above ordinary windows across apps and Spaces.
+- **Tracking** — **Start**, **Stop** and **Resume** control one session from any display.
+  The timer keeps fractions of a second across pauses. Connecting or disconnecting screens
+  and opening or dismissing the menu leave the session intact.
+- **Quit** — Choose **Quit** in the menu bar or Control-click the time and choose
+  **Quit Time Tracker**. Either command closes all panels and clears the session.
 
 ### Shared timer
 
@@ -102,12 +120,15 @@ button to start, stop and resume. There was no app to run yet.
 [move]: #movable-capsule
 [stack]: #stacked-timer
 [shared]: #shared-timer
+[bar]: #menu-bar-icon
+[quit]: docs/changelog/issue-23-quit-menu.png
 [screens]: docs/changelog/issue-21-multiple-displays.png
 [stacked]: docs/changelog/pr-18-stacked-timer.png
 [dragging]: docs/changelog/pr-17-dragging.png
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s23]: https://github.com/verrchu/time-tracker-macos/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
 [s21]: https://github.com/verrchu/time-tracker-macos/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
 [s18]: https://github.com/verrchu/time-tracker-macos/tree/03432da4a99f9eaf215c1af9b13feb507ba62192
 [s17]: https://github.com/verrchu/time-tracker-macos/tree/547a14d7652861c8184dac133946425047db6644
@@ -118,5 +139,6 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/time-tracker-macos/pull/17
 [p14]: https://github.com/verrchu/time-tracker-macos/pull/14
 [p6]: https://github.com/verrchu/time-tracker-macos/pull/6
+[i23]: https://github.com/verrchu/time-tracker-macos/issues/23
 [i21]: https://github.com/verrchu/time-tracker-macos/issues/21
 [i4]: https://github.com/verrchu/time-tracker-macos/issues/4

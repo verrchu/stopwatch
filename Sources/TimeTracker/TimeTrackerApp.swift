@@ -5,6 +5,7 @@ import AppKit
 final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     private let session = TimerSession()
     private var panels: [DisplayID: TimerPanel] = [:]
+    private var statusItem: NSStatusItem?
 
     static func main() {
         let app = NSApplication.shared
@@ -15,6 +16,7 @@ final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = TimerMenu().install()
         updatePanels()
     }
 
