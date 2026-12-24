@@ -80,8 +80,9 @@ and the menu bar item.
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
 alternatives, macOS support and parallel development. The
-[Control Center comparison](research/control-center-glass.md) covers the timer’s glass, edge
-and legibility over other apps.
+[Control Center comparison](research/control-center-glass.md) covers the original capsule.
+The [volume bubble study](research/volume-bubble.md) compares the two-reading timer with
+macOS and BetterDisplay.
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the
