@@ -6,23 +6,24 @@ struct TimerPress {
         case forward
         case consume
         case drag(CGRect)
-        case toggle
+        case perform(Stopwatch.Action)
     }
 
-    private var grab: CGPoint?
+    private var press: (point: CGPoint, action: Stopwatch.Action)?
     private var dragging = false
 
-    mutating func handle(_ event: NSEvent, in frame: CGRect) -> Action {
+    mutating func handle(_ event: NSEvent, in frame: CGRect, for timer: Stopwatch) -> Action {
         switch event.type {
         case .leftMouseDown:
             self = TimerPress()
             guard !event.modifierFlags.contains(.control) else { return .forward }
             if TimerShape.contains(windowPoint: event.locationInWindow, in: frame.size) {
-                grab = event.locationInWindow
+                let point = event.locationInWindow
+                press = (point, TimerShape.action(at: point.x, for: timer))
             }
             return .consume
         case .leftMouseDragged, .leftMouseUp:
-            guard let grab else { return .forward }
+            guard let (grab, action) = press else { return .forward }
             let point = event.locationInWindow
             let dx = point.x - grab.x
             let dy = point.y - grab.y
@@ -33,8 +34,9 @@ struct TimerPress {
             }
             defer { self = TimerPress() }
             guard !dragging, !event.modifierFlags.contains(.control),
-                  TimerShape.contains(windowPoint: point, in: frame.size) else { return .consume }
-            return .toggle
+                  TimerShape.contains(windowPoint: point, in: frame.size),
+                  action == TimerShape.action(at: point.x, for: timer) else { return .consume }
+            return .perform(action)
         case .rightMouseDown:
             self = TimerPress()
             return .forward

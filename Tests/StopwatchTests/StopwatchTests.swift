@@ -7,40 +7,45 @@ import Testing
     #expect(!timer.isRunning)
     #expect(timer.reading(at: start) == .init(session: .zero, total: .zero))
 
-    timer.toggle(at: start)
+    timer.perform(.start, at: start)
     #expect(timer.isRunning)
     let first = Stopwatch.Reading(session: .seconds(600), total: .seconds(600))
     #expect(timer.reading(at: start + .seconds(600)) == first)
-    timer.toggle(at: start + .seconds(600))
-    #expect(timer == .stopped(first, since: start + .seconds(600)))
+    timer.perform(.choose, at: start + .seconds(600))
+    timer.perform(.takeBreak, at: start + .seconds(600))
+    #expect(timer == .onBreak(first, since: start + .seconds(600)))
 
     let restart = start + .seconds(900)
     #expect(timer.reading(at: restart) == first)
-    timer.toggle(at: restart)
+    timer.perform(.start, at: restart)
     #expect(timer.reading(at: restart) == .init(session: .zero, total: .seconds(600)))
     let second = Stopwatch.Reading(session: .seconds(120), total: .seconds(720))
     #expect(timer.reading(at: restart + .seconds(120)) == second)
-    timer.toggle(at: restart + .seconds(120))
-    #expect(timer == .stopped(second, since: restart + .seconds(120)))
+    timer.perform(.choose, at: restart + .seconds(120))
+    timer.perform(.takeBreak, at: restart + .seconds(120))
+    #expect(timer == .onBreak(second, since: restart + .seconds(120)))
 
-    // Even a very short pause ends the session.
+    // Even a very short break ends the session.
     let third = restart + .seconds(120) + .nanoseconds(1)
-    timer.toggle(at: third)
+    timer.perform(.start, at: third)
     #expect(timer.reading(at: third) == .init(session: .zero, total: .seconds(720)))
-    timer.toggle(at: third + .seconds(1))
+    timer.perform(.choose, at: third + .seconds(1))
+    timer.perform(.takeBreak, at: third + .seconds(1))
     #expect(timer.reading() == .init(session: .seconds(1), total: .seconds(721)))
-    #expect(timer.pausedAt == third + .seconds(1))
+    #expect(timer.breakStart == third + .seconds(1))
 }
 
 @Test func stoppingImmediatelyPreservesThePreviousTotal() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
-    timer.toggle(at: start)
-    timer.toggle(at: start + .milliseconds(1101))
+    timer.perform(.start, at: start)
+    timer.perform(.choose, at: start + .milliseconds(1101))
+    timer.perform(.takeBreak, at: start + .milliseconds(1101))
     let next = start + .seconds(2)
-    timer.toggle(at: next)
-    timer.toggle(at: next)
-    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1)), since: next))
+    timer.perform(.start, at: next)
+    timer.perform(.choose, at: next)
+    timer.perform(.takeBreak, at: next)
+    #expect(timer == .onBreak(.init(session: .zero, total: .seconds(1)), since: next))
     #expect(!timer.isRunning)
 }
 
@@ -50,12 +55,13 @@ import Testing
     (.nanoseconds(500_000_001), .seconds(1)),
     (.milliseconds(59_500), .seconds(60)),
 ])
-func pauseRoundsTheCompletedSessionToTheNearestSecond(elapsed: Duration, expected: Duration) {
+func breakRoundsTheCompletedSessionToTheNearestSecond(elapsed: Duration, expected: Duration) {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
-    timer.toggle(at: start)
-    timer.toggle(at: start + elapsed)
-    #expect(timer == .stopped(.init(session: expected, total: expected), since: start + elapsed))
+    timer.perform(.start, at: start)
+    timer.perform(.choose, at: start + elapsed)
+    timer.perform(.takeBreak, at: start + elapsed)
+    #expect(timer == .onBreak(.init(session: expected, total: expected), since: start + elapsed))
 }
 
 @Test(arguments: [
@@ -67,11 +73,12 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
     var timer = Stopwatch.ready
     for offset in 0..<3 {
         let instant = start + .seconds(offset)
-        timer.toggle(at: instant)
+        timer.perform(.start, at: instant)
         #expect(timer.reading(at: instant).session == .zero)
-        timer.toggle(at: instant + elapsed)
+        timer.perform(.choose, at: instant + elapsed)
+        timer.perform(.takeBreak, at: instant + elapsed)
         let total = rounded * (offset + 1)
-        #expect(timer == .stopped(.init(session: rounded, total: total), since: instant + elapsed))
+        #expect(timer == .onBreak(.init(session: rounded, total: total), since: instant + elapsed))
     }
 }
 
@@ -80,14 +87,15 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
     var timer = Stopwatch.ready
     #expect(timer.nextDisplayChange(after: start) == nil)
 
-    timer.toggle(at: start)
+    timer.perform(.start, at: start)
     #expect(timer.nextDisplayChange(after: start) == start + .seconds(1))
-    timer.toggle(at: start + .milliseconds(10_750))
+    timer.perform(.choose, at: start + .milliseconds(10_750))
+    timer.perform(.takeBreak, at: start + .milliseconds(10_750))
     #expect(timer.reading() == .init(session: .seconds(11), total: .seconds(11)))
     #expect(timer.nextDisplayChange(after: start + .seconds(11)) == start + .milliseconds(11_750))
 
     let restart = start + .milliseconds(60_123)
-    timer.toggle(at: restart)
+    timer.perform(.start, at: restart)
     let firstTick = restart + .seconds(1)
     for instant in [restart, restart + .milliseconds(250), firstTick - .nanoseconds(1)] {
         let reading = timer.reading(at: instant)
@@ -138,16 +146,17 @@ func formatsBreakTime(duration: Duration, expected: String) {
     #expect(duration.breakDisplay == expected)
 }
 
-@Test func breakTicksFromThePrecisePauseInstantAndStartsFreshEachTime() {
+@Test func breakTicksFromThePreciseDecisionInstantAndStartsFreshEachTime() {
     var timer = Stopwatch.ready
     let start = ContinuousClock.now
-    #expect(timer.pausedAt == nil)
-    timer.toggle(at: start)
-    #expect(timer.pausedAt == nil)
+    #expect(timer.breakStart == nil)
+    timer.perform(.start, at: start)
+    #expect(timer.breakStart == nil)
 
     let stop = start + .milliseconds(2_720_450)
-    timer.toggle(at: stop)
-    #expect(timer.pausedAt == stop)
+    timer.perform(.choose, at: stop)
+    timer.perform(.takeBreak, at: stop)
+    #expect(timer.breakStart == stop)
     let firstTick = stop + .seconds(1)
     #expect(timer.nextDisplayChange(after: stop) == firstTick)
     #expect(timer.nextDisplayChange(after: firstTick - .nanoseconds(1)) == firstTick)
@@ -158,15 +167,79 @@ func formatsBreakTime(duration: Duration, expected: String) {
     #expect(timer.nextDisplayChange(after: wake) == stop + .seconds(86_401))
     #expect(timer.reading(at: wake).session.timerDisplay == "00:45:20")
     #expect(timer.reading(at: wake).total.timerDisplay == "00:45:20")
-    timer.toggle(at: wake)
-    #expect(timer.pausedAt == nil)
+    timer.perform(.start, at: wake)
+    #expect(timer.breakStart == nil)
     #expect(timer.reading(at: wake).session == .zero)
     #expect(timer.nextDisplayChange(after: wake) == wake + .seconds(1))
 
     let nextStop = wake + .milliseconds(1_500)
-    timer.toggle(at: nextStop)
-    #expect(timer.pausedAt == nextStop)
+    timer.perform(.choose, at: nextStop)
+    timer.perform(.takeBreak, at: nextStop)
+    #expect(timer.breakStart == nextStop)
     #expect(timer.nextDisplayChange(after: nextStop) == nextStop + .seconds(1))
     #expect(timer.reading(at: nextStop).session == .seconds(2))
     #expect(timer.reading(at: nextStop).total == .seconds(2722))
+}
+
+@Test func backKeepsTheOriginalWorkClockAndFractionalSeconds() {
+    let start = ContinuousClock.now
+    var timer = Stopwatch.ready
+    timer.perform(.start, at: start)
+    let running = timer
+    timer.perform(.choose, at: start + .milliseconds(813))
+    #expect(timer.isRunning)
+    #expect(timer.isChoosing)
+    #expect(timer.primaryAction == nil)
+    #expect(timer.breakStart == nil)
+    let decision = start + .milliseconds(81_250)
+    #expect(timer.reading(at: decision) == running.reading(at: decision))
+    #expect(timer.nextDisplayChange(after: decision) == start + .seconds(82))
+    timer.perform(.back, at: decision)
+    #expect(timer == running)
+    #expect(timer.reading(at: decision).session == .milliseconds(81_250))
+    #expect(timer.nextDisplayChange(after: decision) == start + .seconds(82))
+}
+
+@Test(arguments: [Stopwatch.Action.takeBreak, .pause])
+func confirmationFreezesOnlyAtDecisionAndExcludesTimeAway(action: Stopwatch.Action) {
+    let start = ContinuousClock.now
+    var timer = Stopwatch.running(since: start, previous: .seconds(5400), choosing: false)
+    timer.perform(.choose, at: start + .seconds(2715))
+    let stop = start + .milliseconds(2_719_500)
+    timer.perform(action, at: stop)
+    let frozen = Stopwatch.Reading(session: .seconds(2720), total: .seconds(8120))
+    let restart = stop + .seconds(86_400)
+    #expect(timer.reading(at: restart) == frozen)
+    #expect(!timer.isRunning)
+    #expect(!timer.isChoosing)
+    if action == .pause {
+        #expect(timer == .paused(frozen))
+        #expect(timer.breakStart == nil)
+        #expect(timer.nextDisplayChange(after: stop) == nil)
+    } else {
+        #expect(timer == .onBreak(frozen, since: stop))
+        #expect(timer.nextDisplayChange(after: stop) == stop + .seconds(1))
+    }
+    timer.perform(.start, at: restart)
+    #expect(timer.reading(at: restart) == .init(session: .zero, total: frozen.total))
+    let tick = restart + .seconds(1)
+    #expect(timer.nextDisplayChange(after: restart) == tick)
+    #expect(timer.reading(at: tick) == .init(session: .seconds(1), total: .seconds(8121)))
+}
+
+@Test func staleActionsCannotSkipConfirmationOrRestartAStoppedTimer() {
+    let start = ContinuousClock.now
+    var timer = Stopwatch.ready
+    timer.perform(.start, at: start)
+    let running = timer
+    timer.perform(.takeBreak)
+    timer.perform(.pause)
+    timer.perform(.start)
+    #expect(timer == running)
+    timer.perform(.choose, at: start)
+    timer.perform(.pause, at: start)
+    timer.perform(.choose)
+    timer.perform(.takeBreak)
+    timer.perform(.back)
+    #expect(timer == .paused(.init(session: .zero, total: .zero)))
 }

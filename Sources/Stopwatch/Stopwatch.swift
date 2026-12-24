@@ -6,12 +6,17 @@ enum Stopwatch: Equatable {
         let total: Duration
     }
 
-    case ready
-    case running(since: ContinuousClock.Instant, previous: Duration)
-    case stopped(Reading, since: ContinuousClock.Instant)
+    enum Action {
+        case start, choose, back, takeBreak, pause
+    }
 
-    var pausedAt: ContinuousClock.Instant? {
-        guard case let .stopped(_, since) = self else { return nil }
+    case ready
+    case running(since: ContinuousClock.Instant, previous: Duration, choosing: Bool)
+    case paused(Reading)
+    case onBreak(Reading, since: ContinuousClock.Instant)
+
+    var breakStart: ContinuousClock.Instant? {
+        guard case let .onBreak(_, since) = self else { return nil }
         return since
     }
 
@@ -20,14 +25,24 @@ enum Stopwatch: Equatable {
         return false
     }
 
+    var isChoosing: Bool {
+        if case .running(_, _, true) = self { return true }
+        return false
+    }
+
+    var primaryAction: Action? {
+        if isChoosing { return nil }
+        return isRunning ? .choose : .start
+    }
+
     func reading(at now: ContinuousClock.Instant = .now) -> Reading {
         switch self {
         case .ready:
             return Reading(session: .zero, total: .zero)
-        case let .running(since, previous):
+        case let .running(since, previous, _):
             let session = since.duration(to: now)
             return Reading(session: session, total: previous + session)
-        case let .stopped(last, _):
+        case let .paused(last), let .onBreak(last, _):
             return last
         }
     }
@@ -35,21 +50,31 @@ enum Stopwatch: Equatable {
     func nextDisplayChange(after now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
         let since: ContinuousClock.Instant
         switch self {
-        case .ready: return nil
-        case let .running(start, _), let .stopped(_, start): since = start
+        case .ready, .paused: return nil
+        case let .running(start, _, _), let .onBreak(_, start): since = start
         }
         let wholeSeconds = since.duration(to: now).components.seconds
         return since + .seconds(wholeSeconds + 1)
     }
 
-    mutating func toggle(at now: ContinuousClock.Instant = .now) {
-        if case let .running(since, previous) = self {
-            // Round once at pause so every new session starts with a whole-second total.
+    mutating func perform(_ action: Action, at now: ContinuousClock.Instant = .now) {
+        switch (self, action) {
+        case (.ready, .start), (.paused, .start), (.onBreak, .start):
+            self = .running(since: now, previous: reading(at: now).total, choosing: false)
+        case let (.running(since, previous, false), .choose),
+             let (.running(since, previous, true), .back):
+            // The confirmation changes the controls only. Keep the original tick schedule.
+            self = .running(since: since, previous: previous, choosing: action == .choose)
+        case let (.running(since, previous, true), .pause),
+             let (.running(since, previous, true), .takeBreak):
+            // Round once at the decision so the next session starts with a whole-second total.
             let elapsed = since.duration(to: now)
             let rounded = Duration.seconds((elapsed + .milliseconds(500)).components.seconds)
-            self = .stopped(Reading(session: rounded, total: previous + rounded), since: now)
-        } else {
-            self = .running(since: now, previous: reading(at: now).total)
+            let last = Reading(session: rounded, total: previous + rounded)
+            self = action == .pause ? .paused(last) : .onBreak(last, since: now)
+        default:
+            // An action on another display may already have changed the controls.
+            return
         }
     }
 }

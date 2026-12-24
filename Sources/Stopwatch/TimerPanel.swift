@@ -57,7 +57,7 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     private var placement: TimerPlacement
     private let session: TimerSession
     private var press = TimerPress()
-    private var pauseChanges: AnyCancellable?
+    private var breakChanges: AnyCancellable?
 
     init(session: TimerSession, display: DisplayID, visibleFrame: NSRect) {
         self.display = display
@@ -84,21 +84,21 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         becomesKeyOnlyIfNeeded = true
         collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications]
         delegate = self
-        pauseChanges = session.pauseChanges.sink { [weak self] paused in
-            self?.position(paused: paused)
+        breakChanges = session.breakChanges.sink { [weak self] onBreak in
+            self?.position(onBreak: onBreak)
         }
     }
 
     override var canBecomeKey: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
-        switch press.handle(event, in: frame) {
+        switch press.handle(event, in: frame, for: session.timer) {
         case .forward: super.sendEvent(event)
         case .consume: break
         case .drag(let proposed):
             placement.move(to: proposed)
             position()
-        case .toggle: session.toggle()
+        case .perform(let action): session.perform(action)
         }
     }
 
@@ -120,8 +120,8 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         position()
     }
 
-    private func position(paused: Bool? = nil) {
-        let size = TimerShape.size(paused: paused ?? (session.breakDuration != nil),
+    private func position(onBreak: Bool? = nil) {
+        let size = TimerShape.size(onBreak: onBreak ?? (session.breakDuration != nil),
                                    scale: backingScaleFactor)
         let target = NSRect(origin: placement.origin(for: size), size: size)
         guard target != frame else { return }
