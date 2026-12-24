@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 private final class TimerHostingView: NSHostingView<TimerView> {
@@ -29,17 +30,25 @@ struct TimerPlacement {
     }
 
     func origin(for size: NSSize) -> NSPoint {
-        let right = visibleFrame.maxX - size.width
-        let top = visibleFrame.maxY - size.height
-        return NSPoint(
-            x: max(visibleFrame.minX, min(right - inset.x, right)),
-            y: max(visibleFrame.minY, min(top - inset.y, top))
+        let proposed = NSPoint(
+            x: visibleFrame.maxX - size.width - inset.x,
+            y: visibleFrame.maxY - size.height - inset.y
         )
+        return clamped(proposed, for: size)
     }
 
     mutating func move(to frame: NSRect) {
-        inset.x = visibleFrame.maxX - frame.maxX
-        inset.y = visibleFrame.maxY - frame.maxY
+        // Remember the visible position after a drag, even if the pointer went past the Dock.
+        let origin = clamped(frame.origin, for: frame.size)
+        inset.x = visibleFrame.maxX - (origin.x + frame.width)
+        inset.y = visibleFrame.maxY - (origin.y + frame.height)
+    }
+
+    private func clamped(_ origin: NSPoint, for size: NSSize) -> NSPoint {
+        NSPoint(
+            x: max(visibleFrame.minX, min(origin.x, visibleFrame.maxX - size.width)),
+            y: max(visibleFrame.minY, min(origin.y, visibleFrame.maxY - size.height))
+        )
     }
 }
 
@@ -48,13 +57,15 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     private var placement: TimerPlacement
     private let session: TimerSession
     private var press = TimerPress()
+    private var pauseChanges: AnyCancellable?
 
     init(session: TimerSession, display: DisplayID, visibleFrame: NSRect) {
         self.display = display
         self.session = session
         placement = TimerPlacement(visibleFrame: visibleFrame)
         let view = TimerHostingView(rootView: TimerView(session: session))
-        let size = view.fittingSize
+        view.sizingOptions = []
+        let size = TimerView.size
         super.init(
             contentRect: NSRect(origin: placement.origin(for: size), size: size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -71,6 +82,9 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         becomesKeyOnlyIfNeeded = true
         collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications]
         delegate = self
+        pauseChanges = session.pauseChanges.sink { [weak self] paused in
+            self?.position(paused: paused)
+        }
     }
 
     override var canBecomeKey: Bool { false }
@@ -87,9 +101,15 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     }
 
     func windowDidMove(_ notification: Notification) {
+        // Keep the intended inset when a break temporarily lifts the panel above a screen edge.
+        guard frame.origin != placement.origin(for: frame.size) else { return }
         // AppKit can reposition a window before the application receives a display change.
         guard DisplayID.visibleFrames()[display] == placement.visibleFrame else { return }
         placement.move(to: frame)
+        position()
+    }
+
+    func windowDidChangeBackingProperties(_ notification: Notification) {
         position()
     }
 
@@ -98,8 +118,12 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         position()
     }
 
-    private func position() {
-        let origin = placement.origin(for: frame.size)
-        if origin != frame.origin { setFrameOrigin(origin) }
+    private func position(paused: Bool? = nil) {
+        let size = TimerShape.size(paused: paused ?? (session.breakDuration != nil),
+                                   scale: backingScaleFactor)
+        let target = NSRect(origin: placement.origin(for: size), size: size)
+        guard target != frame else { return }
+        if frame.size != size { press = TimerPress() }
+        setFrame(target, display: false)
     }
 }

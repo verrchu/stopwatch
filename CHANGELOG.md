@@ -11,9 +11,37 @@
 | [Menu bar icon][bar] | [Click anywhere (#22)][i22] | [Compact timer][compact] |
 | [Compact timer][compact] | [Add sessions (#29)][i29] | [Session and total][dual] |
 | [Session and total][dual] | [Rename the app (#33)][i33] | [Stopwatch][watch] |
-| [Stopwatch][watch] | [Align the ticks (#38)][i38] | **[Synchronized readings][sync] (current)** |
+| [Stopwatch][watch] | [Align the ticks (#38)][i38] | [Synchronized readings][sync] |
+| [Synchronized readings][sync] | [Time breaks (#36)][i36] | **[Break timer][breaks] (current)** |
 
 ## 24 December 2026
+
+### Break timer
+
+[Issue #36][i36] added a clear glass bubble to the [synchronized timer][sync]. When work
+pauses, a cup and elapsed time appear under Session. The bubble overlaps the lower edge and
+disappears as soon as the next session starts. [Source at `d59a5de`][s36]
+
+![Running at 00:45:20, paused with a cup at 00:00 and 05:12, then a new session at zero][c36]
+
+The top row shows a session at 45 minutes 20 seconds and the start of a break. The bottom
+row shows the same session 5 minutes 12 seconds into the break, then a new session at zero.
+Total stays at `02:15:20` throughout. We staged these times on a synthetic background in
+Dark Aqua on macOS 27.3.1 at 2×.
+
+- **Display** — The 470 × 82 pt glass capsule shows Session and Total in 40 pt `HH:MM:SS`
+  digits. A white play triangle means ready, a waveform on mint means running and pause
+  bars on amber mark a break. The 120 × 40 pt bubble shows `MM:SS` for the first hour of
+  a break, then `HH:MM:SS`.
+- **Position** — Each display starts with its own capsule at the top right. It floats above
+  ordinary windows and follows the active Space. Drag either piece to move just that copy
+  within its screen. At the bottom edge, the capsule lifts as needed to fit the bubble.
+- **Tracking** — Click either piece on any display to control all copies. Pausing rounds
+  Session to the nearest second, with halves rounding up. Total includes the same rounded
+  session. Both work times stay fixed while the break counts up from zero. Starting again
+  resets Session and continues Total. They tick together. Changing displays preserves the times.
+- **Quit** — Choose **Quit** from the Stopwatch menu bar icon, or Control-click or right-click
+  the timer and choose **Quit Stopwatch**. Quitting closes every copy and clears all times.
 
 ### Synchronized readings
 
@@ -223,6 +251,8 @@ button to start, stop and resume. There was no app to run yet.
 [dual]: #session-and-total
 [watch]: #stopwatch
 [sync]: #synchronized-readings
+[breaks]: #break-timer
+[c36]: docs/changelog/issue-36-break-timer.png
 [c33]: docs/changelog/issue-33-stopwatch.png
 [c29]: docs/changelog/issue-29-session-and-total.png
 [c22]: docs/changelog/issue-22-compact-timer.png
@@ -233,6 +263,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s36]: https://github.com/verrchu/stopwatch/tree/d59a5deb076053277957d4c73931c62b9f1d4516
 [s38]: https://github.com/verrchu/stopwatch/tree/1f8df76d79637608f2fe39a11c955b056dd96491
 [s33]: https://github.com/verrchu/stopwatch/tree/737f7337abe41df09581f59cd931564f1a5f6705
 [s29]: https://github.com/verrchu/stopwatch/tree/868cd72675f8c8a612700131abff5412ad38acc7
@@ -248,6 +279,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i36]: https://github.com/verrchu/stopwatch/issues/36
 [i38]: https://github.com/verrchu/stopwatch/issues/38
 [i33]: https://github.com/verrchu/stopwatch/issues/33
 [i29]: https://github.com/verrchu/stopwatch/issues/29

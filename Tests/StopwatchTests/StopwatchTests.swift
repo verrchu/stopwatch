@@ -12,7 +12,7 @@ import Testing
     let first = Stopwatch.Reading(session: .seconds(600), total: .seconds(600))
     #expect(timer.reading(at: start + .seconds(600)) == first)
     timer.toggle(at: start + .seconds(600))
-    #expect(timer == .stopped(first))
+    #expect(timer == .stopped(first, since: start + .seconds(600)))
 
     let restart = start + .seconds(900)
     #expect(timer.reading(at: restart) == first)
@@ -21,14 +21,15 @@ import Testing
     let second = Stopwatch.Reading(session: .seconds(120), total: .seconds(720))
     #expect(timer.reading(at: restart + .seconds(120)) == second)
     timer.toggle(at: restart + .seconds(120))
-    #expect(timer == .stopped(second))
+    #expect(timer == .stopped(second, since: restart + .seconds(120)))
 
     // Even a very short pause ends the session.
     let third = restart + .seconds(120) + .nanoseconds(1)
     timer.toggle(at: third)
     #expect(timer.reading(at: third) == .init(session: .zero, total: .seconds(720)))
     timer.toggle(at: third + .seconds(1))
-    #expect(timer == .stopped(.init(session: .seconds(1), total: .seconds(721))))
+    #expect(timer.reading() == .init(session: .seconds(1), total: .seconds(721)))
+    #expect(timer.pausedAt == third + .seconds(1))
 }
 
 @Test func stoppingImmediatelyPreservesThePreviousTotal() {
@@ -39,7 +40,7 @@ import Testing
     let next = start + .seconds(2)
     timer.toggle(at: next)
     timer.toggle(at: next)
-    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1))))
+    #expect(timer == .stopped(.init(session: .zero, total: .seconds(1)), since: next))
     #expect(!timer.isRunning)
 }
 
@@ -54,7 +55,7 @@ func pauseRoundsTheCompletedSessionToTheNearestSecond(elapsed: Duration, expecte
     var timer = Stopwatch.ready
     timer.toggle(at: start)
     timer.toggle(at: start + elapsed)
-    #expect(timer == .stopped(.init(session: expected, total: expected)))
+    #expect(timer == .stopped(.init(session: expected, total: expected), since: start + elapsed))
 }
 
 @Test(arguments: [
@@ -70,7 +71,7 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
         #expect(timer.reading(at: instant).session == .zero)
         timer.toggle(at: instant + elapsed)
         let total = rounded * (offset + 1)
-        #expect(timer == .stopped(.init(session: rounded, total: total)))
+        #expect(timer == .stopped(.init(session: rounded, total: total), since: instant + elapsed))
     }
 }
 
@@ -82,8 +83,8 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
     timer.toggle(at: start)
     #expect(timer.nextDisplayChange(after: start) == start + .seconds(1))
     timer.toggle(at: start + .milliseconds(10_750))
-    #expect(timer == .stopped(.init(session: .seconds(11), total: .seconds(11))))
-    #expect(timer.nextDisplayChange(after: start + .seconds(11)) == nil)
+    #expect(timer.reading() == .init(session: .seconds(11), total: .seconds(11)))
+    #expect(timer.nextDisplayChange(after: start + .seconds(11)) == start + .milliseconds(11_750))
 
     let restart = start + .milliseconds(60_123)
     timer.toggle(at: restart)
@@ -122,4 +123,50 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
 ])
 func formatsElapsedTime(duration: Duration, expected: String) {
     #expect(duration.timerDisplay == expected)
+}
+
+@Test(arguments: [
+    (Duration.zero, "00:00"),
+    (.nanoseconds(999_999_999), "00:00"),
+    (.seconds(60), "01:00"),
+    (.seconds(312), "05:12"),
+    (.milliseconds(3_599_999), "59:59"),
+    (.seconds(3600), "01:00:00"),
+    (.seconds(360_001), "100:00:01")
+])
+func formatsBreakTime(duration: Duration, expected: String) {
+    #expect(duration.breakDisplay == expected)
+}
+
+@Test func breakTicksFromThePrecisePauseInstantAndStartsFreshEachTime() {
+    var timer = Stopwatch.ready
+    let start = ContinuousClock.now
+    #expect(timer.pausedAt == nil)
+    timer.toggle(at: start)
+    #expect(timer.pausedAt == nil)
+
+    let stop = start + .milliseconds(2_720_450)
+    timer.toggle(at: stop)
+    #expect(timer.pausedAt == stop)
+    let firstTick = stop + .seconds(1)
+    #expect(timer.nextDisplayChange(after: stop) == firstTick)
+    #expect(timer.nextDisplayChange(after: firstTick - .nanoseconds(1)) == firstTick)
+    #expect(timer.nextDisplayChange(after: firstTick) == stop + .seconds(2))
+
+    // A long sleep during a break skips missed ticks and leaves both work times untouched.
+    let wake = stop + .milliseconds(86_400_925)
+    #expect(timer.nextDisplayChange(after: wake) == stop + .seconds(86_401))
+    #expect(timer.reading(at: wake).session.timerDisplay == "00:45:20")
+    #expect(timer.reading(at: wake).total.timerDisplay == "00:45:20")
+    timer.toggle(at: wake)
+    #expect(timer.pausedAt == nil)
+    #expect(timer.reading(at: wake).session == .zero)
+    #expect(timer.nextDisplayChange(after: wake) == wake + .seconds(1))
+
+    let nextStop = wake + .milliseconds(1_500)
+    timer.toggle(at: nextStop)
+    #expect(timer.pausedAt == nextStop)
+    #expect(timer.nextDisplayChange(after: nextStop) == nextStop + .seconds(1))
+    #expect(timer.reading(at: nextStop).session == .seconds(2))
+    #expect(timer.reading(at: nextStop).total == .seconds(2722))
 }
