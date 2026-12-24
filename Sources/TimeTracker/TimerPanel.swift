@@ -46,9 +46,12 @@ struct TimerPlacement {
 final class TimerPanel: NSPanel, NSWindowDelegate {
     private let display: DisplayID
     private var placement: TimerPlacement
+    private let session: TimerSession
+    private var press = TimerPress()
 
     init(session: TimerSession, display: DisplayID, visibleFrame: NSRect) {
         self.display = display
+        self.session = session
         placement = TimerPlacement(visibleFrame: visibleFrame)
         let view = TimerHostingView(rootView: TimerView(session: session))
         let size = view.fittingSize
@@ -71,6 +74,15 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     }
 
     override var canBecomeKey: Bool { false }
+
+    override func sendEvent(_ event: NSEvent) {
+        switch press.handle(event, in: NSRect(origin: .zero, size: frame.size)) {
+        case .forward: super.sendEvent(event)
+        case .consume: break
+        case .drag(let start): performDrag(with: start)
+        case .toggle: session.toggle()
+        }
+    }
 
     func windowDidMove(_ notification: Notification) {
         // AppKit can reposition a window before the application receives a display change.
