@@ -3,7 +3,8 @@ import AppKit
 @main
 @MainActor
 final class TimeTrackerApp: NSObject, NSApplicationDelegate {
-    private lazy var panel = TimerPanel()
+    private let session = TimerSession()
+    private var panels: [DisplayID: TimerPanel] = [:]
 
     static func main() {
         let app = NSApplication.shared
@@ -14,11 +15,26 @@ final class TimeTrackerApp: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        panel.position(.topRight)
-        panel.orderFront(nil)
+        updatePanels()
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
-        panel.position(.keepVisible)
+        updatePanels()
+    }
+
+    private func updatePanels() {
+        let displays = DisplayID.visibleFrames()
+        for id in panels.keys where displays[id] == nil {
+            panels.removeValue(forKey: id)?.close()
+        }
+        for (id, visibleFrame) in displays {
+            if let panel = panels[id] {
+                panel.updateVisibleFrame(visibleFrame)
+            } else {
+                let panel = TimerPanel(session: session, display: id, visibleFrame: visibleFrame)
+                panels[id] = panel
+                panel.orderFront(nil)
+            }
+        }
     }
 }
