@@ -35,7 +35,27 @@ struct TimerView: View {
     nonisolated static let size = CGSize(width: 470, height: 82)
     @ObservedObject var session: TimerSession
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.displayScale) private var displayScale
+
+    nonisolated static func backingOpacity(
+        contrast: ColorSchemeContrast, reduceTransparency: Bool
+    ) -> Double {
+        if reduceTransparency { return 1 }
+        return contrast == .increased ? 0.5 : 0
+    }
+
+    private var backing: Color {
+        .black.opacity(Self.backingOpacity(contrast: contrast, reduceTransparency: reduceTransparency))
+    }
+
+    private var rim: LinearGradient {
+        LinearGradient(
+            colors: [0.82, 0.13, 0.025, 0.09, 0.70].map { Color.white.opacity($0) },
+            startPoint: .top, endPoint: .bottom
+        )
+    }
 
     var body: some View {
         let status = TimerStatus(session.timer)
@@ -62,8 +82,12 @@ struct TimerView: View {
         }
         .foregroundStyle(.white)
         .frame(width: Self.size.width, height: Self.size.height)
-        .background(.black.opacity(colorScheme == .light ? 0.50 : 0.33), in: Capsule())
+        .background(backing, in: Capsule())
         .glassEffect(.regular, in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(rim, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
         .frame(height: size.height, alignment: .top)
         .overlay(alignment: .bottomLeading) {
             if let breakTime {
@@ -98,6 +122,7 @@ struct TimerView: View {
         .shadow(color: colorScheme == .dark ? .black : .white, radius: 1)
         .padding(.horizontal, 12)
         .frame(width: TimerShape.bubbleSize.width, height: TimerShape.bubbleSize.height)
+        .background(backing, in: Capsule())
         .glassEffect(.clear, in: Capsule())
     }
 

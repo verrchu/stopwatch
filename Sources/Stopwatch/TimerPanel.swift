@@ -72,6 +72,8 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
+        // Only the overlay uses Dark Aqua. The menu bar still follows the system.
+        appearance = NSAppearance(named: .darkAqua)
         contentView = view
         backgroundColor = .clear
         isOpaque = false
