@@ -1,47 +1,56 @@
 import SwiftUI
 
-struct TimerView: View {
-    @ObservedObject var session: TimerSession
+struct TimerStatus {
+    let name: String
+    let action: String
+    let symbol: String
+    let background: Color
 
-    private var action: String {
-        switch session.timer {
-        case .ready: "Start"
-        case .running: "Stop"
-        case .stopped: "Resume"
+    init(_ timer: Stopwatch) {
+        switch timer {
+        case .ready:
+            (name, action, symbol, background) = ("Ready", "Start", "play.fill", .white.opacity(0.17))
+        case .running:
+            (name, action, symbol, background) = ("Running", "Pause", "waveform", .mint)
+        case .stopped:
+            (name, action, symbol, background) = ("Paused", "Resume", "pause.fill", .orange)
         }
     }
+}
+
+struct TimerView: View {
+    @ObservedObject var session: TimerSession
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text(verbatim: session.elapsed.timerDisplay)
-                .font(.system(size: 44, weight: .light))
+        let status = TimerStatus(session.timer)
+        let elapsed = session.elapsed.timerDisplay
+        HStack(spacing: 10) {
+            Image(systemName: status.symbol)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(session.timer == .ready ? Color.white : .black.opacity(0.83))
+                .frame(width: 41, height: 41)
+                .background(status.background, in: Circle())
+            Text(verbatim: elapsed)
+                .font(.system(size: 40, weight: .light))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
-                .frame(width: 212, height: 54)
-                .contentShape(Rectangle())
-                .gesture(WindowDragGesture())
-                .allowsWindowActivationEvents()
-                .help("Drag to move the timer. Control-click to quit Time Tracker.")
-
-            Button {
-                session.toggle()
-            } label: {
-                Label(action, systemImage: session.timer.isRunning ? "stop.fill" : "play.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 82)
-            }
-            .accessibilityLabel(action)
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(.accentColor)
+                .frame(width: 181, height: 52)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 16)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .foregroundStyle(.white)
+        .padding(.trailing, 6)
+        .frame(width: 264, height: 67)
+        .background(.black.opacity(colorScheme == .light ? 0.50 : 0.33), in: Capsule())
+        .glassEffect(.regular, in: Capsule())
+        .contentShape(Capsule())
         .environment(\.appearsActive, true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("\(status.action) timer")
+        .accessibilityValue("\(status.name), \(elapsed)")
+        .accessibilityAction { session.toggle() }
+        .help("\(status.name). Click to \(status.action.lowercased()). Drag to move. Control-click to quit.")
         .contextMenu {
             Button("Quit Time Tracker") { NSApp.terminate(nil) }
         }
