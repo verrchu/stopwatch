@@ -13,9 +13,42 @@
 | [Session and total][dual] | [Rename the app (#33)][i33] | [Stopwatch][watch] |
 | [Stopwatch][watch] | [Align the ticks (#38)][i38] | [Synchronized readings][sync] |
 | [Synchronized readings][sync] | [Time breaks (#36)][i36] | [Break timer][breaks] |
-| [Break timer][breaks] | [Keep the overlay dark (#41)][i41] | **[Dark glass][dark] (current)** |
+| [Break timer][breaks] | [Keep the overlay dark (#41)][i41] | [Dark glass][dark] |
+| [Dark glass][dark] | [Choose how to stop (#44)][i44] | **[Break or Pause][choice] (current)** |
 
 ## 24 December 2026
+
+### Break or Pause
+
+[Issue #44][i44] added a choice to the [dark glass timer][dark]. Previously, clicking a
+running timer always started a break. Now you can finish a session without timing your
+break, or go back to work without ending the session. Plain play and pause symbols
+replace the colored circles. [Source at `540b08c`][s44]
+
+![Ready, running, choosing, back to work, on a timed break and paused without a bubble][c44]
+
+Opening the choice at `00:45:15` and clicking **Back** five seconds later reveals that
+Session has advanced to `00:45:20`. The bottom row compares stopping at that moment
+with **Break** and **Pause**. Total holds at `02:15:20` in both. Only Break shows the
+cup bubble at `05:12`. We staged these times on a synthetic background on macOS 27.3.1 at 2×.
+
+- **Display** — The 470 × 82 pt capsule shows Session and Total in 40 pt `HH:MM:SS` digits.
+  A white play triangle means ready to start. Mint pause bars mean work is running. The
+  main capsule and the 120 × 40 pt break bubble keep the same dark glass and thin highlight
+  in both system appearances. White text has less contrast over bright windows.
+- **Controls** — Click the running capsule to replace the readings with a mint Back arrow,
+  **Break** with an amber cup on the left and **Pause** on the right. Work keeps counting
+  until you choose Break or Pause. Back restores the readings without changing the clock.
+- **Tracking** — Both choices round Session to the nearest second, with halves rounding up.
+  Total adds that same duration. Both readings freeze. A break counts up from zero in
+  `MM:SS`, then `HH:MM:SS` after an hour. A pause has no clock. Click either capsule to
+  start a new session at zero and continue Total. The work readings tick together.
+- **Position** — Each display starts with its own timer at the top right. It floats above
+  ordinary windows and follows the active Space. All displays share the readings and
+  controls. Drag the timer or bubble to move that copy independently. Near the bottom
+  edge, the timer lifts just enough to fit the bubble.
+- **Quit** — Choose **Quit** from the Stopwatch menu bar icon, or Control-click or right-click
+  the timer and choose **Quit Stopwatch**. Quitting closes all copies and clears all times.
 
 ### Dark glass
 
@@ -287,7 +320,9 @@ button to start, stop and resume. There was no app to run yet.
 [sync]: #synchronized-readings
 [breaks]: #break-timer
 [dark]: #dark-glass
+[choice]: #break-or-pause
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c44]: docs/changelog/issue-44-break-or-pause.png
 [c41]: docs/changelog/issue-41-dark-glass.png
 [c36]: docs/changelog/issue-36-break-timer.png
 [c33]: docs/changelog/issue-33-stopwatch.png
@@ -300,6 +335,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s44]: https://github.com/verrchu/stopwatch/tree/540b08cd1b1c7dde4a898f47b2cf0bbc274ce115
 [s41]: https://github.com/verrchu/stopwatch/tree/2580ee242d79e874d76cf474ce3f2f5e1a4bc48e
 [s36]: https://github.com/verrchu/stopwatch/tree/d59a5deb076053277957d4c73931c62b9f1d4516
 [s38]: https://github.com/verrchu/stopwatch/tree/1f8df76d79637608f2fe39a11c955b056dd96491
@@ -317,6 +353,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i44]: https://github.com/verrchu/stopwatch/issues/44
 [i41]: https://github.com/verrchu/stopwatch/issues/41
 [i36]: https://github.com/verrchu/stopwatch/issues/36
 [i38]: https://github.com/verrchu/stopwatch/issues/38

@@ -7,6 +7,7 @@ The [comparison](#comparing-c-in-light-mode) shows the trade-off on bright windo
 C3 measured 2.95:1 on a white document, below the targets for digits and labels.
 We used the [two-reading Stopwatch][watch] as our baseline. [Issue #41][implementation]
 applied [the same glass](../CHANGELOG.md#dark-glass) to the main timer and break bubble.
+The samples predate the [current playback controls](../CHANGELOG.md#break-or-pause).
 
 ## What BetterDisplay actually draws
 
@@ -160,8 +161,9 @@ for the label. Add 232 to y per row and 1056 to x per column.
 3. Record the OS, display scale, appearance, system Liquid Glass preference and focus state.
    Repeat in light and dark mode, with Reduce Transparency, Increase Contrast, Reduce Motion
    and, on macOS 27, [Show Borders][borders]. Respect stronger edges and opaque fills.
-4. Check all three timer states, the first click while typing in another app, the context menu
-   and the accessible button. Drag each display’s copy independently. Check both readings stay
+4. Test the [current controls](../README.md#start-take-a-break-or-pause), including Back,
+   Break and Pause. Check the first click while typing in another app, the context menu and
+   the accessible buttons. Drag each display’s copy independently. Check both readings stay
    in sync, then change Spaces and return. [Disable hit testing][hits] on the decorative rim.
 
 BetterDisplay documents a [display-only volume preview][preview] for future comparisons.

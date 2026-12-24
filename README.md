@@ -3,9 +3,10 @@
 Track your time without leaving the app or desktop you’re working in. **Session** shows
 how long you’ve worked since the last start. **Total** adds up every session since launch,
 including the one in progress. Both times appear side by side in large `HH:MM:SS` digits.
-When you pause, a small glass bubble below Session shows a cup and the length of your break.
+Choose **Break** to time a break in a small glass bubble, or **Pause** to stop without
+tracking time away. Both keep your last session and total visible.
 
-[See the current timer](CHANGELOG.md#dark-glass) or
+[See the current timer](CHANGELOG.md#break-or-pause) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Run the timer
@@ -30,36 +31,41 @@ White text can be harder to read over a bright document. Drag the timer over a d
 area, or use **Increase Contrast** in macOS for a darker backing. **Reduce Transparency**
 makes the backing opaque. Both settings apply to the main timer and the break bubble.
 
-## Confirmed requirements
+## Start, take a break or pause
 
-Click the symbol, a reading or the surrounding glass on any display. Each click updates every
-copy. The capsule and break bubble act as one accessible button with all visible times and the
-next action.
+Click anywhere on the capsule to start. The white play triangle changes to mint pause
+bars. Click again to replace the readings with three controls.
+**Work keeps counting while you decide.** You can open the choice on one display and
+finish on another.
 
-| Symbol | State | What a click does |
+| Control | Position | What happens |
 | --- | --- | --- |
-| White play triangle | Ready | Start the first session and the total at zero |
-| Waveform on mint | Running | Freeze the work readings and start a break |
-| Pause bars on amber | Paused | Hide the bubble, start a new session and continue Total |
+| Back | Mint arrow at the far left | Return to the same running session |
+| Break | Amber cup in place of Session | Freeze both readings and start a break at `00:00` |
+| Pause | White bars in place of Total | Freeze both readings without a break timer |
 
-Session and Total tick together every second. Pausing ends the session and rounds its duration
-to the nearest second, with half a second rounding up. For example, pause after 10.75 seconds
-and Session shows 11 seconds. Total gains those same 11 seconds. When you start again, both
-readings wait a full second before their next tick.
+Both **Break** and **Pause** end the session and bring back the white play triangle.
+Only **Break** adds a cup bubble below Session. It counts up in `MM:SS` for the first
+hour, then `HH:MM:SS`. Click the capsule or bubble to start a **new session** at zero.
+The bubble disappears and Total continues from its frozen value.
 
-Each pause starts a fresh break at `00:00`. Session keeps the duration of your last work
-period and Total stays fixed. Only the bubble counts up. It shows `MM:SS` for the first
-hour, then switches to `HH:MM:SS`. Starting again resets Session to zero and hides the
-bubble. Time your Mac spends asleep counts toward work while running and toward the break
-while paused.
+Session and Total tick together. Stopwatch rounds each completed session to the nearest
+second, with half a second rounding up. Choose Pause after 10.75 seconds and Session
+shows 11 seconds. Total gains those same 11 seconds. Both readings wait one full second
+after a new start before their next tick. If your Mac sleeps, the active work or break
+clock includes that time. During a pause all readings stay fixed.
+
+## Displays and controls
 
 - The capsule floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the capsule or its bubble to move just that copy within its screen. Each copy keeps
   its own position across apps and Spaces. Near the bottom edge it moves up just enough to
-  show the bubble. Dragging leaves the timer running or paused as before.
+  show the bubble. Dragging a control leaves the choice open.
 - Connect another display in extended mode to add a capsule showing the same readings.
   Disconnecting it removes only that copy. New capsules start at the top right.
+- VoiceOver presents the timer and any break bubble as one button with the current state,
+  readings and next action. When choosing, Back, Break and Pause are separate buttons.
 - To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click any capsule and choose **Quit Stopwatch**.
 
@@ -69,17 +75,17 @@ timer intact. Quit first to try a changed build.
 ## Example workflow
 
 Start the timer in your editor on Desktop 1. Switch to a browser on Desktop 2 and back again.
-The timer follows you and keeps counting. Pause from either display, take a five-minute break,
-then click again to start a new session.
+The timer follows you and keeps counting. Open the choice after 9 minutes 55 seconds.
+Wait five seconds before choosing Break. All ten minutes count toward work.
 
 | Moment | Session | Total | Break bubble |
 | --- | --- | --- | --- |
 | Before starting | `00:00:00` | `00:00:00` | Hidden |
-| Pause after ten minutes | `00:10:00` | `00:10:00` | `00:00` |
+| Choose Break after ten minutes | `00:10:00` | `00:10:00` | `00:00` |
 | Five minutes into the break | `00:10:00` | `00:10:00` | `05:00` |
 | Start the next session | `00:00:00` | `00:10:00` | Hidden |
-| Work for two more minutes | `00:02:00` | `00:12:00` | Hidden |
-| Pause again | `00:02:00` | `00:12:00` | `00:00` |
+| Choose Pause after two more minutes | `00:02:00` | `00:12:00` | Hidden |
+| Start again after the pause | `00:00:00` | `00:12:00` | Hidden |
 
 ## Open questions
 
@@ -91,7 +97,7 @@ then click again to start a new session.
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
-rounding, synchronized ticks, total accumulation, breaks, display sharing, clicks, drags,
+rounding, synchronized ticks, totals, delayed choices, pauses, breaks, display sharing, clicks, drags,
 placement, the menu bar item and accessibility settings for the glass.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
