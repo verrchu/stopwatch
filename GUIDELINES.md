@@ -1,5 +1,39 @@
 # Development guidelines
 
+## Treat all project activity as public
+
+Even in a private repository, treat everything people, agents, bots and workflows write, name,
+generate, upload or expose in Git, on GitHub or in connected project tools as public. This covers
+all files, history and current or future features. The examples below are not exhaustive.
+
+Leave out credentials and other secrets, private links such as signed URLs, personal or customer
+data and unrelated context such as private chats. Omit local account paths and machine or display
+identifiers such as hostnames and serial numbers. Use project-relative paths, placeholders,
+synthetic data and minimal sanitized log excerpts.
+
+- **Before posting or editing**, check titles, headings, descriptions, links, comments and reviews
+  on every issue and pull request. Do the same for repository About text, URLs, topics, labels,
+  milestones, projects, Discussions, wikis, Pages and releases.
+- **Before a commit or upload**, inspect filenames, contents and embedded metadata. Include code,
+  tests, data, docs, configuration, [screenshots](#app-history), recordings, logs, attachments
+  and packages.
+- **Before automation runs**, check what workflows and integrations will expose in CI logs,
+  artifacts, caches and other output. Read credentials from a secret store. Keep their values
+  out of configuration and output.
+- **Before each commit**, review the staged diff (`git diff --cached`), message and trailers.
+  Check both local author and committer fields. Use a public name and a GitHub no-reply or
+  deliberately public email address.
+- **Before pushing**, check branch and tag names, tag messages and tagger identities. Inspect
+  **every outgoing commit**, even if a later commit removed the data. For an issue branch, use
+  `git log --no-use-mailmap --format=fuller -p -m origin/main..HEAD`.
+- **During [independent review](#from-request-to-merge)**, recheck the PR and every commit.
+- **Before merging**, check the squash or merge commit message, trailers and identities. GitHub
+  selects the author email separately from local Git. Pass an approved address with
+  `gh pr merge --author-email`.
+
+If you suspect a leak, stop sharing the material and tell the owner privately where to look without
+repeating the data. These checks do not authorize publication, history rewrites or force-pushes.
+
 ## Track all project changes in Git
 
 Commit every project change, including requirements, guidelines, research, code, tests and
