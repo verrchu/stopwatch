@@ -16,9 +16,33 @@
 | [Break timer][breaks] | [Keep the overlay dark (#41)][i41] | [Dark glass][dark] |
 | [Dark glass][dark] | [Choose how to stop (#44)][i44] | [Break or Pause][choice] |
 | [Break or Pause][choice] | [Add a local clock (#50)][i50] | [Local time][clock] |
-| [Local time][clock] | [Add install.sh (#54)][i54] | **[Local installation][install] (current)** |
+| [Local time][clock] | [Add install.sh (#54)][i54] | [Local installation][install] |
+| [Local installation][install] | [Add the app icon (#56)][i56] | **[App icon][icon] (current)** |
 
 ## 24 December 2026
+
+### App icon
+
+[Issue #56][i56] gave the [locally installed app][install] its own icon in Finder and on
+any Dock shortcut you add. The mint segments represent individual sessions. A beam crosses
+the last segment and reaches the outer edge of the blue ring for Total. [Source at `6d80e29`][s56]
+
+![Stopwatch app icon with a mint beam crossing a segmented mint ring and a continuous blue ring][c56]
+
+- **Install** — Run `./install.sh` to build or update `~/Applications/Stopwatch.app`.
+  It leaves a running copy alone. Open Stopwatch in Finder. Launching it doesn’t add it
+  to the Dock. The menu bar still shows a small timer symbol.
+- **Display** — A dark glass capsule near the top right of every display shows Session and
+  Total in `HH:MM:SS`. A separate clock above it shows local time in 24-hour `HH:mm`.
+  Toggle **Show Clock** in the menu bar. Stopwatch remembers the setting.
+- **Tracking** — Click **Play** to start a new session and add its time to Total. Click
+  **Pause** to reveal Back, Break and Pause. Work keeps counting until you choose.
+  Back continues the session. Break and Pause round Session to the nearest second and freeze
+  both readings. Break also shows time away in a cup bubble until the next Play.
+- **Position** — All displays share the readings across Spaces. Drag any capsule to move
+  the group on that display.
+- **Quit** — Choose **Quit** in the menu bar or right-click a capsule and choose
+  **Quit Stopwatch**. Quitting clears Session, Total and any timed break.
 
 ### Local installation
 
@@ -380,7 +404,9 @@ button to start, stop and resume. There was no app to run yet.
 [choice]: #break-or-pause
 [clock]: #local-time
 [install]: #local-installation
+[icon]: #app-icon
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c56]: docs/changelog/issue-56-app-icon.png
 [c50]: docs/changelog/issue-50-local-time.png
 [c44]: docs/changelog/issue-44-break-or-pause.png
 [c41]: docs/changelog/issue-41-dark-glass.png
@@ -395,6 +421,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s56]: https://github.com/verrchu/stopwatch/tree/6d80e29a52a18798765aa7350d7bee389bb3b7bb
 [s54]: https://github.com/verrchu/stopwatch/tree/08932f192135b5e63e89eadb23fa64680c3dfaac
 [s50]: https://github.com/verrchu/stopwatch/tree/add1c7ad6bdb358fc1c56289ca846fd560306785
 [s44]: https://github.com/verrchu/stopwatch/tree/ecf1add06167b2d0536b3b9578dd7f5957f02524
@@ -415,6 +442,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i56]: https://github.com/verrchu/stopwatch/issues/56
 [i54]: https://github.com/verrchu/stopwatch/issues/54
 [i50]: https://github.com/verrchu/stopwatch/issues/50
 [i44]: https://github.com/verrchu/stopwatch/issues/44
