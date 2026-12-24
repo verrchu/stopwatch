@@ -8,9 +8,34 @@
 | [Movable capsule][move] | [Enlarge the digits (#18)][p18] | [Stacked timer][stack] |
 | [Stacked timer][stack] | [Add displays (#21)][i21] | [Shared timer][shared] |
 | [Shared timer][shared] | [Add a Quit menu (#23)][i23] | [Menu bar icon][bar] |
-| [Menu bar icon][bar] | [Click anywhere (#22)][i22] | **[Compact timer][compact] (current)** |
+| [Menu bar icon][bar] | [Click anywhere (#22)][i22] | [Compact timer][compact] |
+| [Compact timer][compact] | [Add sessions (#29)][i29] | **[Session and total][dual] (current)** |
 
 ## 24 December 2026
+
+### Session and total
+
+[Issue #29][i29] added **Session** alongside the [compact timer’s][compact] accumulated
+**Total**. The glass capsule grew from 264 × 67 to 470 × 82 pt so both readings could keep
+the original 40 pt digits. [Source at `868cd72`][s29]
+
+![Ready, paused at ten minutes, restarted at zero, then two minutes with twelve in total][c29]
+
+The top row shows the timer at launch and paused after ten minutes. The bottom row shows
+the next start after a five-minute break and the same session two minutes later. We staged
+these times on a synthetic background in Dark Aqua on macOS 27.3.1 at 1×.
+
+- **Display** — One glass capsule shows the current session on the left and the total since
+  launch on the right, both in `HH:MM:SS`. A white play triangle means ready, a waveform on
+  mint means running and pause bars on amber mean paused.
+- **Position** — Each display starts with one capsule at the top right. It floats above
+  ordinary windows across apps and Spaces. Drag anywhere to move just that copy.
+- **Tracking** — Click anywhere on any capsule to control every display. Pausing holds both
+  readings. Each start resets the session to zero and continues the total, including fractions
+  of a second. Connecting or disconnecting displays leaves both readings intact.
+- **Quit** — Choose **Quit** from the timer icon in the menu bar. You can also Control-click or
+  right-click any capsule and choose **Quit Time Tracker**. Quitting clears both readings and
+  closes every capsule.
 
 ### Compact timer
 
@@ -143,6 +168,8 @@ button to start, stop and resume. There was no app to run yet.
 [shared]: #shared-timer
 [bar]: #menu-bar-icon
 [compact]: #compact-timer
+[dual]: #session-and-total
+[c29]: docs/changelog/issue-29-session-and-total.png
 [c22]: docs/changelog/issue-22-compact-timer.png
 [quit]: docs/changelog/issue-23-quit-menu.png
 [screens]: docs/changelog/issue-21-multiple-displays.png
@@ -151,6 +178,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s29]: https://github.com/verrchu/time-tracker-macos/tree/868cd72675f8c8a612700131abff5412ad38acc7
 [s22]: https://github.com/verrchu/time-tracker-macos/tree/4b0393104c1d9f3927dcb7bee99746c1a22b2268
 [s23]: https://github.com/verrchu/time-tracker-macos/tree/8c24fd21811c10441465614e62f9753e5bab3f0c
 [s21]: https://github.com/verrchu/time-tracker-macos/tree/94cca3c5b469df63e49c14a6a862dcf5afca8228
@@ -163,6 +191,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/time-tracker-macos/pull/17
 [p14]: https://github.com/verrchu/time-tracker-macos/pull/14
 [p6]: https://github.com/verrchu/time-tracker-macos/pull/6
+[i29]: https://github.com/verrchu/time-tracker-macos/issues/29
 [i22]: https://github.com/verrchu/time-tracker-macos/issues/22
 [i23]: https://github.com/verrchu/time-tracker-macos/issues/23
 [i21]: https://github.com/verrchu/time-tracker-macos/issues/21

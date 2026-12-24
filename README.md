@@ -1,33 +1,11 @@
-# Time tracker for macOS
+# Time Tracker for macOS
 
-Time Tracker shows one shared timer in a floating glass capsule on each display. Click anywhere
-on a capsule to start, pause or resume. Drag it to move just that copy.
+Track your time without leaving the app or desktop you’re working in. **Session** shows
+how long you’ve worked since the last start. **Total** adds up every session since launch,
+including the one in progress. Both times appear side by side in large `HH:MM:SS` digits.
 
-[Browse the app’s history](CHANGELOG.md) to compare screenshots, controls and behavior over time.
-
-I want to keep track of my time without leaving the app or desktop where I’m working.
-
-## Confirmed requirements
-
-- I can track time on macOS and see it in an overlay.
-- The overlay stays visible above other apps, even when I switch apps or bring another window to
-  the front.
-- The overlay follows the active macOS desktop (Space) automatically. I don’t have to reopen it on
-  each desktop.
-- Each screen in an extended desktop shows the same timer. I can control the shared session
-  from any display and position the panels independently.
-- I can tell whether the timer is ready, running or paused from the symbol beside the time.
-- I can quit the app from the macOS menu bar.
-
-## Example workflow
-
-Start with the overlay visible on Desktop 1 while tracking time.
-
-1. Switch from a text editor to a browser whose window covers the same area. The overlay stays
-   visible above the browser.
-2. Switch to Desktop 2. The overlay appears there automatically and continues showing the same
-   tracking session.
-3. Switch back to Desktop 1. The overlay is still visible and the tracked time hasn’t reset.
+[See the current timer](CHANGELOG.md#session-and-total) or
+[browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 ## Run the timer
 
@@ -38,34 +16,51 @@ From the repository root, run
 ./run.sh
 ```
 
-The script builds as needed and opens `dist/Time Tracker.app`. A Liquid Glass capsule appears near
-the top-right corner of each display. It shows a status symbol and `HH:MM:SS` on one line.
-The app has no Dock icon or main window.
+The script builds as needed and opens `dist/Time Tracker.app`. A Liquid Glass capsule appears
+near the top-right corner of each display. The app has no Dock icon or main window.
 
-Click the symbol, digits or surrounding glass on any display. Each click updates every copy.
+## Confirmed requirements
 
-| Symbol | Current state | What a click does |
+Click the symbol, either reading or the surrounding glass on any display. Each click updates
+every copy. The whole capsule acts as one accessible button with both times and the next action.
+
+| Symbol | State | What a click does |
 | --- | --- | --- |
-| White play triangle | Ready | Start at `00:00:00` |
-| Waveform on mint | Running | Pause and keep the elapsed time |
-| Pause bars on amber | Paused | Resume where you left off |
+| White play triangle | Ready | Start the first session and the total at zero |
+| Waveform on mint | Running | Pause both readings and keep the last session visible |
+| Pause bars on amber | Paused | Start a new session at zero and continue the total |
 
-- Drag anywhere on a capsule to move it within its screen. Dragging leaves the session intact.
-  Each capsule keeps its own position across apps and Spaces.
-- Connect a display to add a capsule showing the current session. Disconnect it to remove just
-  that copy. New capsules and each fresh launch start at the top right.
+Even a brief pause ends a session. Breaks count toward neither reading. The timer keeps fractions
+of a second, so two half-second sessions add one second to the total. Both readings include the
+time your Mac spends asleep if you leave the timer running.
+
+- The capsule floats above ordinary windows and follows the active Space as you switch desktops.
+  Full-screen apps and higher-level windows may affect visibility.
+- Drag anywhere on a capsule to move just that copy within its screen. Each capsule keeps its
+  own position across apps and Spaces. Dragging leaves both readings intact.
+- Connect another display in extended mode to add a capsule showing the same readings.
+  Disconnecting it removes only that copy. New capsules start at the top right.
 - To quit, click the timer icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click any capsule and choose **Quit Time Tracker**.
 
-The timer keeps fractions of a second across pauses and counts time during sleep while running.
-Quitting closes every capsule and discards the session.
-Running the script again leaves an open session intact. Quit first to try a changed build.
-The overlay targets ordinary windows and Spaces. Full-screen apps and higher-level windows may
-affect visibility.
+Quitting closes all capsules and clears both times. Running the script again leaves an open
+timer intact. Quit first to try a changed build.
+
+## Example workflow
+
+Start the timer in your editor on Desktop 1. Switch to a browser on Desktop 2 and back again.
+The timer follows you and keeps counting. Pause from either display, take a five-minute break,
+then click again to start a new session.
+
+| Moment | Session | Total |
+| --- | --- | --- |
+| Before starting | `00:00:00` | `00:00:00` |
+| Pause after ten minutes | `00:10:00` | `00:10:00` |
+| Five minutes into the break | `00:10:00` | `00:10:00` |
+| Start the next session | `00:00:00` | `00:10:00` |
+| Work for two more minutes | `00:02:00` | `00:12:00` |
 
 ## Open questions
-
-Beyond [Step 1](https://github.com/verrchu/time-tracker-macos/issues/4), these choices remain open.
 
 - **Drawing the overlay** — Should I also be able to resize the timer or draw freely on the screen?
 - **Tracking time** — Should I be able to assign time to a task or project?
@@ -74,15 +69,17 @@ Beyond [Step 1](https://github.com/verrchu/time-tracker-macos/issues/4), these c
 ## Development
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
-Package Manager and an ad hoc signature for this Mac. Run `swift test` to check interval
-accumulation, shared controls, clicks and drags, display rollovers, placement and the menu bar item.
+Package Manager and an ad hoc signature for this Mac. Run `swift test` to check session resets,
+total accumulation, each reading’s second boundaries, display sharing, clicks, drags, placement
+and the menu bar item.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
-floating panel across Spaces. See [the technology decision](research/macos-stack.md) for
+floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
 alternatives, macOS support and parallel development. The
 [Control Center comparison](research/control-center-glass.md) covers the timer’s glass, edge
 and legibility over other apps.
 
 The project owner directs the product. AI agents turn specifications, feature requests and bug
 reports into GitHub issues, reviewed pull requests and merged changes. See the
-[development guidelines](GUIDELINES.md) for the workflow.
+[development guidelines](GUIDELINES.md) for the workflow and
+[Computer Use approvals](research/computer-use-approvals.md) for desktop testing.

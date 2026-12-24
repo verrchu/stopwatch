@@ -1,13 +1,13 @@
 import Combine
 
-/// One stopwatch and one display update per second, shared by every panel.
+/// One shared sample for both readings on every panel.
 @MainActor
 final class TimerSession: ObservableObject {
     @Published private var sample = (timer: Stopwatch.ready, now: ContinuousClock.now)
     private var updates: Task<Void, Never>?
 
     var timer: Stopwatch { sample.timer }
-    var elapsed: Duration { timer.elapsed(at: sample.now) }
+    var reading: Stopwatch.Reading { timer.reading(at: sample.now) }
 
     func toggle(at now: ContinuousClock.Instant = .now) {
         updates?.cancel()

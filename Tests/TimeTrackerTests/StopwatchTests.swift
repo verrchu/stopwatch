@@ -1,50 +1,64 @@
 import Testing
 @testable import TimeTracker
 
-@Test func startStopAndResume() {
-    let start = ContinuousClock.now
+@Test func breakFreezesBothReadingsAndNextStartResetsJustTheSession() {
     var timer = Stopwatch.ready
+    let start = ContinuousClock.now
     #expect(!timer.isRunning)
-    #expect(timer.elapsed(at: start) == .zero)
+    #expect(timer.reading(at: start) == .init(session: .zero, total: .zero))
 
     timer.toggle(at: start)
     #expect(timer.isRunning)
-    #expect(timer.elapsed(at: start + .milliseconds(101)) == .milliseconds(101))
+    let first = Stopwatch.Reading(session: .seconds(600), total: .seconds(600))
+    #expect(timer.reading(at: start + .seconds(600)) == first)
+    timer.toggle(at: start + .seconds(600))
+    #expect(timer == .stopped(first))
 
-    timer.toggle(at: start + .milliseconds(1250))
-    #expect(timer == .stopped(.milliseconds(1250)))
-    #expect(timer.elapsed(at: start + .seconds(60)) == .milliseconds(1250))
+    let restart = start + .seconds(900)
+    #expect(timer.reading(at: restart) == first)
+    timer.toggle(at: restart)
+    #expect(timer.reading(at: restart) == .init(session: .zero, total: .seconds(600)))
+    let second = Stopwatch.Reading(session: .seconds(120), total: .seconds(720))
+    #expect(timer.reading(at: restart + .seconds(120)) == second)
+    timer.toggle(at: restart + .seconds(120))
+    #expect(timer == .stopped(second))
 
-    timer.toggle(at: start + .seconds(60))
-    #expect(timer.elapsed(at: start + .seconds(61)) == .milliseconds(2250))
-    timer.toggle(at: start + .seconds(64))
-    timer.toggle(at: start + .seconds(120))
-    timer.toggle(at: start + .seconds(121))
-    #expect(timer == .stopped(.milliseconds(6250)))
+    // Even a very short pause ends the session.
+    let third = restart + .seconds(120) + .nanoseconds(1)
+    timer.toggle(at: third)
+    #expect(timer.reading(at: third) == .init(session: .zero, total: .seconds(720)))
+    timer.toggle(at: third + .seconds(1))
+    #expect(timer == .stopped(.init(session: .seconds(1), total: .seconds(721))))
 }
 
-@Test func stoppingImmediatelyStillOffersResume() {
+@Test func stoppingImmediatelyPreservesThePreviousTotal() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
     timer.toggle(at: start)
-    timer.toggle(at: start)
-    #expect(timer == .stopped(.zero))
+    timer.toggle(at: start + .milliseconds(101))
+    let next = start + .seconds(2)
+    timer.toggle(at: next)
+    timer.toggle(at: next)
+    #expect(timer == .stopped(.init(session: .zero, total: .milliseconds(101))))
     #expect(!timer.isRunning)
 }
 
 @Test func shortIntervalsAccumulateAcrossASecondWithoutRounding() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
+    let interval = Duration.nanoseconds(333_333_334)
     for offset in 0..<3 {
         let instant = start + .seconds(offset)
         timer.toggle(at: instant)
-        timer.toggle(at: instant + .nanoseconds(333_333_334))
+        #expect(timer.reading(at: instant).session == .zero)
+        timer.toggle(at: instant + interval)
     }
-    #expect(timer == .stopped(.nanoseconds(1_000_000_002)))
-    #expect(timer.elapsed().timerDisplay == "00:00:01")
+    #expect(timer == .stopped(.init(session: interval, total: .nanoseconds(1_000_000_002))))
+    #expect(timer.reading().session.timerDisplay == "00:00:00")
+    #expect(timer.reading().total.timerDisplay == "00:00:01")
 }
 
-@Test func displayChangesAtElapsedSecondBoundariesOnlyWhileRunning() {
+@Test func displayUpdatesAtWhicheverReadingChangesFirst() {
     let start = ContinuousClock.now
     var timer = Stopwatch.ready
     #expect(timer.nextDisplayChange(after: start) == nil)
@@ -54,12 +68,19 @@ import Testing
     timer.toggle(at: start + .milliseconds(900))
     #expect(timer.nextDisplayChange(after: start + .seconds(1)) == nil)
 
-    let resume = start + .seconds(60)
-    timer.toggle(at: resume)
-    #expect(timer.nextDisplayChange(after: resume) == resume + .milliseconds(100))
-    let late = resume + .milliseconds(3250)
-    #expect(timer.elapsed(at: late).timerDisplay == "00:00:04")
-    #expect(timer.nextDisplayChange(after: late) == resume + .milliseconds(4100))
+    let restart = start + .seconds(60)
+    timer.toggle(at: restart)
+    let totalTick = restart + .milliseconds(100)
+    let sessionTick = restart + .seconds(1)
+    #expect(timer.nextDisplayChange(after: restart) == totalTick)
+    #expect(timer.reading(at: totalTick) == .init(session: .milliseconds(100), total: .seconds(1)))
+    #expect(timer.nextDisplayChange(after: totalTick) == sessionTick)
+    #expect(timer.reading(at: sessionTick) == .init(session: .seconds(1), total: .milliseconds(1900)))
+    #expect(timer.nextDisplayChange(after: sessionTick) == restart + .milliseconds(1100))
+
+    let late = restart + .milliseconds(3250)
+    #expect(timer.reading(at: late).total.timerDisplay == "00:00:04")
+    #expect(timer.nextDisplayChange(after: late) == restart + .seconds(4))
 }
 
 @Test(arguments: [

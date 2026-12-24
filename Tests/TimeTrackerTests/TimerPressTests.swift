@@ -2,7 +2,7 @@ import AppKit
 import Testing
 @testable import TimeTracker
 
-private let bounds = NSRect(x: 0, y: 0, width: 264, height: 67)
+private let bounds = NSRect(origin: .zero, size: TimerView.size)
 
 private func mouse(
     _ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat = 33,
@@ -14,11 +14,13 @@ private func mouse(
     ))
 }
 
-@Test(arguments: [3, 33, 60, 137, 259])
-func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int) throws {
+@Test(arguments: [
+    (3, 41), (37, 41), (156, 65), (156, 32), (255, 41), (354, 65), (354, 32), (467, 41)
+])
+func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int, y: Int) throws {
     var press = TimerPress()
-    let down = try mouse(.leftMouseDown, CGFloat(x))
-    let up = try mouse(.leftMouseUp, CGFloat(x))
+    let down = try mouse(.leftMouseDown, CGFloat(x), CGFloat(y))
+    let up = try mouse(.leftMouseUp, CGFloat(x), CGFloat(y))
     #expect(press.handle(down, in: bounds) == .consume)
     #expect(press.handle(up, in: bounds) == .toggle)
     #expect(press.handle(up, in: bounds) == .forward)
@@ -60,12 +62,12 @@ func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int) throws {
 @Test func incrementalDragFollowsThePointerAndStaysOnItsDisplay() throws {
     let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
     var placement = TimerPlacement(visibleFrame: screen)
-    var frame = bounds.offsetBy(dx: -300, dy: 200)
+    var frame = bounds.offsetBy(dx: -506, dy: 200)
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, 33)
     #expect(press.handle(down, in: frame) == .consume)
     // Two steps to the right, a step past the display edge, then a small move back.
-    for (x, expected) in [(43, -290), (53, -270), (83, -264), (31, -266)] {
+    for (x, expected) in [(43, -496), (53, -476), (83, -470), (31, -472)] {
         let drag = try mouse(.leftMouseDragged, CGFloat(x))
         guard case .drag(let proposed) = press.handle(drag, in: frame) else {
             Issue.record("Lost drag before release")
@@ -109,14 +111,16 @@ func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int) throws {
 @Test func currentStateAndNextActionDifferEvenAtZeroSeconds() {
     let session = TimerSession()
     let start = ContinuousClock.now
-    for (name, action, symbol) in [
-        ("Ready", "Start", "play.fill"),
-        ("Running", "Pause", "waveform"),
-        ("Paused", "Resume", "pause.fill"),
-        ("Running", "Pause", "waveform")
+    for (name, action, symbol, label) in [
+        ("Ready", "Start timer", "play.fill", "Session"),
+        ("Running", "Pause timer", "waveform", "Session"),
+        ("Paused", "Start a new session", "pause.fill", "Last session"),
+        ("Running", "Pause timer", "waveform", "Session")
     ] {
         let status = TimerStatus(session.timer)
-        #expect(session.elapsed.timerDisplay == "00:00:00")
+        #expect(session.reading.session.timerDisplay == "00:00:00")
+        #expect(session.reading.total.timerDisplay == "00:00:00")
+        #expect(status.sessionLabel == label)
         #expect(status.name == name)
         #expect(status.action == action)
         #expect(status.symbol == symbol)
