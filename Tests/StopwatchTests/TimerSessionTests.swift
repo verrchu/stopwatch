@@ -1,3 +1,4 @@
+import Combine
 import Testing
 @testable import Stopwatch
 
@@ -44,4 +45,36 @@ import Testing
     newDisplay.session.toggle(at: start + .seconds(47))
     #expect(session.reading == .init(session: .seconds(37), total: .seconds(39)))
     #expect(TimerView(session: session).session.timer.pausedAt == start + .seconds(47))
+}
+
+@MainActor
+@Test func aDisplayJoiningDuringABreakSharesTheElapsedTimeAndNextStart() async throws {
+    let session = TimerSession()
+    let laptop = TimerView(session: session)
+    var pauses = [Bool]()
+    let observation = session.pauseChanges.sink { pauses.append($0) }
+    defer { observation.cancel() }
+    #expect(session.breakDuration == nil)
+
+    // Use a past pause so the real update task has a missed deadline to catch up on.
+    let pause = ContinuousClock.now - .seconds(312)
+    laptop.session.toggle(at: pause - .seconds(2720))
+    laptop.session.toggle(at: pause)
+    #expect(session.breakDuration == .zero)
+    let timeout = ContinuousClock.now + .seconds(2)
+    while session.breakDuration == .zero && ContinuousClock.now < timeout {
+        try await Task.sleep(for: .milliseconds(1))
+    }
+
+    let external = TimerView(session: session)
+    let elapsed = try #require(external.session.breakDuration)
+    #expect(elapsed >= .seconds(312))
+    #expect(laptop.session.breakDuration == elapsed)
+    #expect(external.session.reading == .init(session: .seconds(2720), total: .seconds(2720)))
+    #expect(pauses == [false, true])
+
+    external.session.toggle()
+    #expect(laptop.session.breakDuration == nil)
+    #expect(laptop.session.reading == .init(session: .zero, total: .seconds(2720)))
+    #expect(pauses == [false, true, false])
 }

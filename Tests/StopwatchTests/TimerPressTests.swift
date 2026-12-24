@@ -127,3 +127,51 @@ func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int, y: Int) throws {
         session.toggle(at: start)
     }
 }
+
+@Test(arguments: [CGFloat(1), CGFloat(2)])
+func oneClickTargetCoversBothCapsulesAndTheirOverlap(scale: CGFloat) throws {
+    let frame = CGRect(origin: .zero, size: TimerShape.size(paused: true, scale: scale))
+    // AppKit coordinates from the bottom of the expanded panel.
+    for (x, y, inside) in [
+        (156, 1, true), (113, 20, true), (156, 35, true), (353, 70, true),
+        (97, 1, false), (156, -1, false), (256, 20, false), (400, 28, false), (2, 108, false)
+    ] {
+        var press = TimerPress()
+        let down = try mouse(.leftMouseDown, CGFloat(x), CGFloat(y))
+        let up = try mouse(.leftMouseUp, CGFloat(x), CGFloat(y))
+        #expect(press.handle(down, in: frame) == .consume)
+        #expect(press.handle(up, in: frame) == (inside ? .toggle : .forward))
+    }
+}
+
+@Test func draggingOrContextClickingTheBreakBubbleDoesNotStartANewSession() throws {
+    let frame = CGRect(origin: .zero, size: TimerShape.size(paused: true, scale: 2))
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 156, 10)
+    let drag = try mouse(.leftMouseDragged, 180, 15)
+    let up = try mouse(.leftMouseUp, 156, 10)
+    let moved = frame.offsetBy(dx: 24, dy: 5)
+    #expect(press.handle(down, in: frame) == .consume)
+    #expect(press.handle(drag, in: frame) == .drag(moved))
+    #expect(press.handle(up, in: moved) == .consume)
+    let right = try mouse(.rightMouseDown, 156, 10)
+    let control = try mouse(.leftMouseDown, 156, 10, flags: .control)
+    #expect(press.handle(right, in: moved) == .forward)
+    #expect(press.handle(control, in: moved) == .forward)
+    #expect(press.handle(up, in: moved) == .forward)
+}
+
+@Test func accessibilityIncludesTheBreakOnlyWhilePaused() {
+    var timer = Stopwatch.ready
+    let start = ContinuousClock.now
+    timer.toggle(at: start)
+    timer.toggle(at: start + .seconds(2720))
+    let paused = TimerStatus(timer)
+    let last = paused.description(session: "00:45:20", total: "02:15:20", breakTime: "05:12")
+    #expect(last == "Paused, Last session 00:45:20, Total 02:15:20, Break 05:12")
+
+    timer.toggle(at: start + .seconds(3032))
+    let running = TimerStatus(timer)
+    let next = running.description(session: "00:00:00", total: "02:15:20", breakTime: nil)
+    #expect(next == "Running, Session 00:00:00, Total 02:15:20")
+}

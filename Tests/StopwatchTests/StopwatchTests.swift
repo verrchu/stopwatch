@@ -124,3 +124,49 @@ func eachShortSessionRoundsIndependently(elapsed: Duration, rounded: Duration) {
 func formatsElapsedTime(duration: Duration, expected: String) {
     #expect(duration.timerDisplay == expected)
 }
+
+@Test(arguments: [
+    (Duration.zero, "00:00"),
+    (.nanoseconds(999_999_999), "00:00"),
+    (.seconds(60), "01:00"),
+    (.seconds(312), "05:12"),
+    (.milliseconds(3_599_999), "59:59"),
+    (.seconds(3600), "01:00:00"),
+    (.seconds(360_001), "100:00:01")
+])
+func formatsBreakTime(duration: Duration, expected: String) {
+    #expect(duration.breakDisplay == expected)
+}
+
+@Test func breakTicksFromThePrecisePauseInstantAndStartsFreshEachTime() {
+    var timer = Stopwatch.ready
+    let start = ContinuousClock.now
+    #expect(timer.pausedAt == nil)
+    timer.toggle(at: start)
+    #expect(timer.pausedAt == nil)
+
+    let stop = start + .milliseconds(2_720_450)
+    timer.toggle(at: stop)
+    #expect(timer.pausedAt == stop)
+    let firstTick = stop + .seconds(1)
+    #expect(timer.nextDisplayChange(after: stop) == firstTick)
+    #expect(timer.nextDisplayChange(after: firstTick - .nanoseconds(1)) == firstTick)
+    #expect(timer.nextDisplayChange(after: firstTick) == stop + .seconds(2))
+
+    // A long sleep during a break skips missed ticks and leaves both work times untouched.
+    let wake = stop + .milliseconds(86_400_925)
+    #expect(timer.nextDisplayChange(after: wake) == stop + .seconds(86_401))
+    #expect(timer.reading(at: wake).session.timerDisplay == "00:45:20")
+    #expect(timer.reading(at: wake).total.timerDisplay == "00:45:20")
+    timer.toggle(at: wake)
+    #expect(timer.pausedAt == nil)
+    #expect(timer.reading(at: wake).session == .zero)
+    #expect(timer.nextDisplayChange(after: wake) == wake + .seconds(1))
+
+    let nextStop = wake + .milliseconds(1_500)
+    timer.toggle(at: nextStop)
+    #expect(timer.pausedAt == nextStop)
+    #expect(timer.nextDisplayChange(after: nextStop) == nextStop + .seconds(1))
+    #expect(timer.reading(at: nextStop).session == .seconds(2))
+    #expect(timer.reading(at: nextStop).total == .seconds(2722))
+}
