@@ -1,12 +1,12 @@
 # Matching the macOS volume bubble
 
-**24 December 2026 · [Issue #37][issue].** The owner [preferred C][feedback] in the
-[first comparison](#comparison-on-macos-2731) except in Light Mode, where the white text
-washed out. We recommend [C1](#making-c-readable-in-light-mode) for the next prototype.
-It keeps C’s color and thin rim while letting SwiftUI pick the text color. On a white
-document in Light Mode, contrast rose from 1.16:1 to 18.12:1. Dark Mode still falls short
-over bright windows. The owner hasn’t selected a variant for implementation.
-This study leaves the [two-reading Stopwatch][watch] unchanged.
+**24 December 2026 · [Issue #37][issue].** The owner [chose C3][decision] for the main
+timer in both Light Mode and Dark Mode. Keep the overlay in Dark Aqua with regular glass,
+white text, a thin inner highlight and no extra black backing.
+The [comparison](#comparing-c-in-light-mode) shows the trade-off on bright windows.
+C3 measured 2.95:1 on a white document, below the targets for digits and labels.
+[Issue #41][implementation] tracks implementation. This study leaves the
+[two-reading Stopwatch][watch] unchanged.
 
 ## What BetterDisplay actually draws
 
@@ -79,7 +79,7 @@ The ratios below compare white text to its immediate background on the light doc
 
 | Row | SwiftUI glass | Black backing | Added rim | Dark Aqua | Aqua |
 | --- | --- | --- | --- | ---: | ---: |
-| A · Current | Regular | 33% dark, 50% light | No | 5.82:1 | 4.47:1 |
+| A · Baseline | Regular | 33% dark, 50% light | No | 5.82:1 | 4.47:1 |
 | B | Regular | 33% dark, 50% light | Yes | 5.82:1 | 4.47:1 |
 | C | Regular | None | Yes | 2.95:1 | 1.16:1 |
 | D | Clear | 35% | No | 3.74:1 | 2.74:1 |
@@ -98,7 +98,7 @@ text in Aqua. D and E lose contrast on the light document too. Both the material
 differ from A.
 
 **Capture.** At 2×, an inactive test app staged one column at a time. Each used five non-key
-470 × 82 pt panels over one synthetic background window. Row A used the [current panel][panel]
+470 × 82 pt panels over one synthetic background window. Row A used the [baseline panel][panel]
 with test placement, level and mouse handling. B–E used matching nonactivating test panels.
 ScreenCaptureKit included only those six windows and excluded shadows. Reduce Transparency
 and Increase Contrast were off. Other system glass and accessibility settings were unrecorded.
@@ -110,7 +110,10 @@ compare the first Session zero’s left stroke and center at x = 1296 and 1314, 
 For the label’s “i”, use x = 1467 and 1470, y = 140. Add 232 to y per row. In the Aqua
 image subtract 1056 from x. The two samples agree within each row and appearance.
 
-## Making C readable in Light Mode
+## Comparing C in Light Mode
+
+The owner [preferred C][feedback] in the first comparison except in Light Mode, where the
+white text washed out. We tested changes to the text color, the backing and the panel appearance.
 
 ![C, C1, C2 and C3 in Light Mode over a white document, color bands and a dark editor][c-light]
 
@@ -123,18 +126,23 @@ Aqua. The table shows text contrast on the white document.
 | C | White text without a black backing | 1.16:1 |
 | C1 | [`Color.primary`][primary] for both readings, labels and the 24% divider | 18.12:1 |
 | C2 | White text with 52% black backing in Light Mode only | 4.81:1 |
-| C3 | White text with the panel always in Dark Aqua | 2.95:1 |
+| **C3 · Selected** | White text with the panel always in Dark Aqua | 2.95:1 |
 
-**Why C1.** The text turned black in Aqua and the color bands stayed visible. Over the bands
-we measured 11.08:1 for the digit and 9.30:1 for the label. Over the dark editor both measured
-6.46:1. C2 also cleared the text targets in these samples, but darkened the whole capsule.
-C3 missed both targets on white. The static rim in every version still lacks the volume
-bubble’s changing reflections.
+**C3 keeps the same appearance.** In the Dark Mode pass all four treatments looked like C.
+C3 preserved that appearance in Light Mode too. Its white text measured 14.18:1 over the
+dark editor. Over the bands the digit measured 4.55:1 and the label 6.31:1. On the white
+document both measured 2.95:1 in each mode. The static rim still lacks the volume bubble’s
+changing reflections.
 
-**Remaining risk.** In a second pass in Dark Aqua all four treatments looked like C, with
-white text. Over the white document they all measured 2.95:1, below the 3:1 digit and 4.5:1
-label targets. Try a soft shadow or localized dimming behind the text in Dark Mode. Measure
-both readings and labels again, checking whether the rim and the bands retain their color.
+**Alternatives.** C1 gave the strongest contrast on the white document in Light Mode. Its
+text turned black in Aqua and the color bands stayed visible. Over the bands we measured
+11.08:1 for the digit and 9.30:1 for the label. Over the dark editor both measured 6.46:1.
+C2 also cleared the text targets in these Light Mode samples, but darkened the whole capsule.
+In Dark Mode all four scored 2.95:1 on white.
+
+**Future contrast test.** To improve C3 over bright windows, try a soft shadow or localized
+dimming behind the text. Measure both readings and labels again, checking whether the rim
+and bands retain their color. These adjustments were outside the tested C3 design.
 
 **Repeat the checks.** Use the same sRGB method as above. In the first row of the white
 column, compare x = 240 and 258 at y = 204 for the digit and x = 411 and 414 at y = 140
@@ -161,6 +169,8 @@ We used published references and left volume, brightness and display settings un
 
 [issue]: https://github.com/verrchu/stopwatch/issues/37
 [feedback]: https://github.com/verrchu/stopwatch/pull/40#issuecomment-8031256662
+[decision]: https://github.com/verrchu/stopwatch/pull/40#issuecomment-8031371300
+[implementation]: https://github.com/verrchu/stopwatch/issues/41
 [watch]: ../CHANGELOG.md#stopwatch
 [author]: https://github.com/MonitorControl/MonitorControl/issues/1778#issuecomment-3538475972
 [private]: https://github.com/waydabber/BetterDisplay/discussions/4837#discussioncomment-14980598
