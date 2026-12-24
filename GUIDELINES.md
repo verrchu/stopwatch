@@ -36,6 +36,16 @@ When both agents use one GitHub account, identify each role in PR comments. If G
 formal self-approval, the independent reviewer records the decision in a comment on the reviewed
 SHA. Respect branch protection and any required approvals.
 
+## Desktop testing
+
+Use command-line checks such as `swift test`, `./build.sh` and `gh` for routine work. Send the
+coordinator any checks that need the desktop. The coordinator batches them in one Computer Use
+session where practical, using the Time Tracker build for the revision under test. Avoid opening
+new helper apps for each check. Protect the owner’s live timer and share results and screenshots
+with the reviewer. Repeat specific checks when needed. See [Computer Use approvals][approvals].
+
+[approvals]: research/computer-use-approvals.md
+
 ## App history
 
 For each user-facing change, update the [app history](CHANGELOG.md) in the same PR. Add a dated
