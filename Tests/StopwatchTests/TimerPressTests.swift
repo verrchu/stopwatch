@@ -263,6 +263,22 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
     }
 }
 
+@Test func fractionalPixelCentersFollowTheCurvesAtBothScales() throws {
+    // Along each arc, move a single physical pixel toward the top of the panel.
+    for (x, y, step, expected) in [
+        (20.5, 52.5, 1.0, Stopwatch.Action.back),
+        (19.75, 51.75, 0.5, .back),
+        (89.5, 73.5, 1.0, .takeBreak),
+        (90.75, 74.25, 0.5, .takeBreak),
+        (288.75, 74.25, 0.5, .pause)
+    ] {
+        let inside = try click(x, y, timer: choosing)
+        let outside = try click(x, y + step, timer: choosing)
+        #expect(inside == .perform(expected))
+        #expect(outside == .consume)
+    }
+}
+
 @Test func aNewSessionOnAnotherDisplayCancelsAnOldPressEvenOnTheSameButton() throws {
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, 37, 41)

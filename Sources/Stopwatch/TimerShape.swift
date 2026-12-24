@@ -23,16 +23,24 @@ struct TimerShape: Shape {
         let point = viewPoint(windowPoint, in: size)
         let midY = TimerView.size.height / 2
         let symbol = CGRect(x: inset, y: midY - symbolSize / 2, width: symbolSize, height: symbolSize)
-        if Capsule().path(in: symbol).contains(point) { return timer.primaryAction ?? .back }
+        if contains(point, inCapsule: symbol) { return timer.primaryAction ?? .back }
         guard timer.isChoosing else { return nil }
         let left = CGRect(
             x: symbol.maxX + (columnWidth - choiceSize.width) / 2,
             y: midY - choiceSize.height / 2,
             width: choiceSize.width, height: choiceSize.height
         )
-        if Capsule().path(in: left).contains(point) { return .takeBreak }
-        if Capsule().path(in: left.offsetBy(dx: columnWidth, dy: 0)).contains(point) { return .pause }
+        if contains(point, inCapsule: left) { return .takeBreak }
+        if contains(point, inCapsule: left.offsetBy(dx: columnWidth, dy: 0)) { return .pause }
         return nil
+    }
+
+    // Path.contains flattens curves and can miss the outer pixel of a button at 2×.
+    // A horizontal capsule is a circle swept along the segment between its two end centers.
+    private static func contains(_ point: CGPoint, inCapsule rect: CGRect) -> Bool {
+        let radius = rect.height / 2
+        let closestX = min(max(point.x, rect.minX + radius), rect.maxX - radius)
+        return hypot(point.x - closestX, point.y - rect.midY) <= radius
     }
 
     func path(in rect: CGRect) -> Path {
