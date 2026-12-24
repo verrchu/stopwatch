@@ -30,20 +30,20 @@ func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
     var laptop = TimerPlacement(visibleFrame: NSRect(x: 0, y: 62, width: 1512, height: 887))
     var external = TimerPlacement(visibleFrame: NSRect(x: 1512, y: -458, width: 2560, height: 1440))
     let size = TimerView.size
-    #expect(laptop.origin(for: size) == NSPoint(x: 1232, y: 851))
-    #expect(external.origin(for: size) == NSPoint(x: 3792, y: 884))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1026, y: 851))
+    #expect(external.origin(for: size) == NSPoint(x: 3586, y: 884))
 
     external.move(to: NSRect(origin: NSPoint(x: 1600, y: -400), size: size))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1232, y: 851))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1026, y: 851))
     #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
 
     laptop.move(to: NSRect(origin: NSPoint(x: 2400, y: 300), size: size))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1248, y: 300))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1042, y: 300))
     #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
 
     external.move(to: NSRect(origin: NSPoint(x: 700, y: 450), size: size))
     #expect(external.origin(for: size) == NSPoint(x: 1512, y: 450))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1248, y: 300))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1042, y: 300))
 }
 
 @Test func rearrangingAndResizingDisplaysRetainsAVisiblePosition() {

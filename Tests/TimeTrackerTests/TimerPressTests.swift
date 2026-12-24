@@ -15,7 +15,7 @@ private func mouse(
 }
 
 @Test(arguments: [
-    (3, 41), (42, 41), (154, 52), (120, 23), (170, 23), (259, 41)
+    (3, 41), (37, 41), (156, 65), (156, 32), (255, 41), (354, 65), (354, 32), (467, 41)
 ])
 func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int, y: Int) throws {
     var press = TimerPress()
@@ -62,12 +62,12 @@ func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int, y: Int) throws {
 @Test func incrementalDragFollowsThePointerAndStaysOnItsDisplay() throws {
     let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
     var placement = TimerPlacement(visibleFrame: screen)
-    var frame = bounds.offsetBy(dx: -300, dy: 200)
+    var frame = bounds.offsetBy(dx: -506, dy: 200)
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, 33)
     #expect(press.handle(down, in: frame) == .consume)
     // Two steps to the right, a step past the display edge, then a small move back.
-    for (x, expected) in [(43, -290), (53, -270), (83, -264), (31, -266)] {
+    for (x, expected) in [(43, -496), (53, -476), (83, -470), (31, -472)] {
         let drag = try mouse(.leftMouseDragged, CGFloat(x))
         guard case .drag(let proposed) = press.handle(drag, in: frame) else {
             Issue.record("Lost drag before release")

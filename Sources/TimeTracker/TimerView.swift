@@ -26,41 +26,32 @@ struct TimerStatus {
 }
 
 struct TimerView: View {
-    nonisolated static let size = CGSize(width: 264, height: 82)
+    nonisolated static let size = CGSize(width: 470, height: 82)
     @ObservedObject var session: TimerSession
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let status = TimerStatus(session.timer)
         let reading = session.reading
-        let elapsed = reading.session.timerDisplay
+        let current = reading.session.timerDisplay
         let total = reading.total.timerDisplay
-        HStack(spacing: 10) {
+        HStack(spacing: 0) {
             Image(systemName: status.symbol)
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(session.timer == .ready ? Color.white : .black.opacity(0.83))
                 .frame(width: 41, height: 41)
                 .background(status.background, in: Circle())
-            VStack(spacing: 0) {
-                Text(verbatim: elapsed)
-                    .font(.system(size: 36, weight: .light))
-                    .frame(height: 40)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("Total")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                    Text(verbatim: total)
-                        .font(.system(size: 16))
-                }
+            HStack(spacing: 0) {
+                column("Session", current)
+                column("Total", total)
             }
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.35)
-            .frame(width: 164)
-            .padding(.bottom, 2)
+            .overlay {
+                Rectangle()
+                    .fill(.white.opacity(0.24))
+                    .frame(width: 1, height: 46)
+            }
         }
         .foregroundStyle(.white)
-        .padding(.trailing, 6)
         .frame(width: Self.size.width, height: Self.size.height)
         .background(.black.opacity(colorScheme == .light ? 0.50 : 0.33), in: Capsule())
         .glassEffect(.regular, in: Capsule())
@@ -69,11 +60,27 @@ struct TimerView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(status.action)
-        .accessibilityValue("\(status.name), \(status.sessionLabel) \(elapsed), Total \(total)")
+        .accessibilityValue("\(status.name), \(status.sessionLabel) \(current), Total \(total)")
         .accessibilityAction { session.toggle() }
         .help("\(status.name). Click to \(status.action.lowercased()). Drag to move. Control-click to quit.")
         .contextMenu {
             Button("Quit Time Tracker") { NSApp.terminate(nil) }
         }
+    }
+
+    private func column(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: title)
+                .font(.system(size: 14, weight: .medium))
+                .frame(height: 16)
+            Text(verbatim: value)
+                .font(.system(size: 40, weight: .light))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .frame(width: 181, height: 46)
+        }
+        .frame(width: 198)
+        .padding(.bottom, 2)
     }
 }
