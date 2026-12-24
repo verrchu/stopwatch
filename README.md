@@ -16,6 +16,7 @@ I want to keep track of my time without leaving the app or desktop where I’m w
   each desktop.
 - Each screen in an extended desktop shows the same timer. I can control the shared session
   from any display and position the panels independently.
+- I can quit the app from the macOS menu bar.
 
 ## Example workflow
 
@@ -46,7 +47,8 @@ the top-right corner of each display. The app has no Dock icon or main window.
   Each panel keeps its own position across apps and Spaces.
 - Attach a display to add a panel showing the current session. Disconnect it to remove just
   that panel. New panels and each fresh launch start at the top right.
-- Control-click or right-click the time on any panel and choose **Quit Time Tracker** to quit.
+- Click the timer icon in the macOS menu bar and choose **Quit** to close all panels.
+  You can also Control-click or right-click the time on any panel and choose **Quit Time Tracker**.
 
 The timer counts elapsed time during sleep while running. Quitting discards the session.
 Running the script again leaves an open session intact. Quit first to try a changed build.
@@ -69,8 +71,7 @@ Beyond Step 1, these product choices remain open.
 
 Run `./build.sh` to build the locally signed app without launching it. The script uses Swift
 Package Manager and an ad hoc signature for this Mac. Run `swift test` to check interval
-accumulation, shared controls, display rollovers and independent placement without waiting in
-real time.
+accumulation, shared controls, display rollovers, independent placement and the menu bar item.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panel across Spaces. See [the technology decision](research/macos-stack.md) for
