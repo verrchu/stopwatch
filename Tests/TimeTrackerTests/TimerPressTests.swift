@@ -35,9 +35,48 @@ func clickAnywhereOnTheCapsuleTogglesOnlyOnce(x: Int) throws {
     #expect(press.handle(up, in: bounds) == .toggle)
 
     #expect(press.handle(down, in: bounds) == .consume)
-    #expect(press.handle(drag, in: bounds) == .drag(down))
-    #expect(press.handle(jitter, in: bounds) == .forward)
+    let moved = bounds.offsetBy(dx: 0, dy: 4)
+    let back = try mouse(.leftMouseDragged, 80, 29)
+    #expect(press.handle(drag, in: bounds) == .drag(moved))
+    #expect(press.handle(back, in: moved) == .drag(bounds))
+    #expect(press.handle(up, in: bounds) == .consume)
     #expect(press.handle(up, in: bounds) == .forward)
+}
+
+@Test func oneDragEventMovesThePanelBeforeRelease() throws {
+    var press = TimerPress()
+    let original = bounds.offsetBy(dx: 3792, dy: 869)
+    let moved = bounds.offsetBy(dx: 3673, dy: 845)
+    let down = try mouse(.leftMouseDown, 174, 37)
+    let drag = try mouse(.leftMouseDragged, 55, 13)
+    let up = try mouse(.leftMouseUp, 174, 37)
+    #expect(press.handle(down, in: original) == .consume)
+    #expect(press.handle(drag, in: original) == .drag(moved))
+    #expect(press.handle(up, in: moved) == .consume)
+    #expect(press.handle(down, in: moved) == .consume)
+    #expect(press.handle(up, in: moved) == .toggle)
+}
+
+@Test func incrementalDragFollowsThePointerAndStaysOnItsDisplay() throws {
+    let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
+    var placement = TimerPlacement(visibleFrame: screen)
+    var frame = bounds.offsetBy(dx: -300, dy: 200)
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 33)
+    #expect(press.handle(down, in: frame) == .consume)
+    // Two steps to the right, a step past the display edge, then a small move back.
+    for (x, expected) in [(43, -290), (53, -270), (83, -264), (31, -266)] {
+        let drag = try mouse(.leftMouseDragged, CGFloat(x))
+        guard case .drag(let proposed) = press.handle(drag, in: frame) else {
+            Issue.record("Lost drag before release")
+            return
+        }
+        placement.move(to: proposed)
+        frame.origin = placement.origin(for: frame.size)
+        #expect(frame.origin == NSPoint(x: CGFloat(expected), y: 200))
+    }
+    let up = try mouse(.leftMouseUp, 33)
+    #expect(press.handle(up, in: frame) == .consume)
 }
 
 @Test func ignoreTransparentCornersAndReleasesOutsideTheCapsule() throws {

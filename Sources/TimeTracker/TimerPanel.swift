@@ -76,10 +76,12 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     override var canBecomeKey: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
-        switch press.handle(event, in: NSRect(origin: .zero, size: frame.size)) {
+        switch press.handle(event, in: frame) {
         case .forward: super.sendEvent(event)
         case .consume: break
-        case .drag(let start): performDrag(with: start)
+        case .drag(let proposed):
+            placement.move(to: proposed)
+            position()
         case .toggle: session.toggle()
         }
     }
