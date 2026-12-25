@@ -10,10 +10,10 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#task-switching) or
+[See the current app](CHANGELOG.md#task-menu-contrast) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
-[tasks]: docs/changelog/issue-71-tasks.png
+[tasks]: docs/changelog/issue-78-tasks.png
 
 ## Product commitments
 
@@ -89,16 +89,17 @@ the name and keeps the timer in place.
 ## Appearance
 
 The timer, task menu and break bubble use dark glass and white text in both Light Mode
-and Dark Mode. A thin highlight follows the top and bottom edges of the timer.
-The glass picks up colors from the window underneath. The menu bar icon follows macOS.
+and Dark Mode. The glass picks up colors from the window underneath. A translucent dark
+backing keeps the task list readable over bright documents. A thin highlight follows
+the top and bottom edges of the timer. The menu bar icon follows macOS.
 
 Play, Pause and Back sit on small translucent circles. Break and Pause use the same
 subtle edge highlights on wider buttons. Hovering brightens just that control. With
 **Reduce Motion** enabled, the highlight changes immediately.
 
-White text can be harder to read over a bright document. Drag the timer over a darker
-area, or use **Increase Contrast** in macOS for a darker backing. **Reduce Transparency**
-makes the backing opaque.
+If the timer is hard to read over a bright document, drag it to a darker area. You can
+also enable **Increase Contrast** in macOS to darken both the timer and the task menu.
+**Reduce Transparency** makes the backing opaque.
 
 ## Start, take a break or pause
 

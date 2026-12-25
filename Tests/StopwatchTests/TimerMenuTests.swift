@@ -16,6 +16,7 @@ import Testing
     #expect(icon.accessibilityDescription == "Stopwatch")
     #expect(item.popover.behavior == .transient)
     #expect(item.popover.appearance?.name == .darkAqua)
+    #expect(item.popover.hasFullSizeContent)
     #expect(clock.isVisible)
     #expect(clock.time != nil)
 
@@ -38,6 +39,17 @@ import Testing
     #expect(closes == 2)
     #expect(clock.time != nil)
     #expect(WallClock(defaults: defaults).isVisible)
+}
+
+@Test func taskMenuDarkensBrightWindowsAndRespectsTransparencySettings() {
+    let standard = TaskMenuView.backingOpacity(contrast: .standard, reduceTransparency: false)
+    let increased = TaskMenuView.backingOpacity(contrast: .increased, reduceTransparency: false)
+    #expect(standard >= 0.65)
+    #expect(increased > standard)
+    #expect(increased < 1)
+    for contrast in [ColorSchemeContrast.standard, .increased] {
+        #expect(TaskMenuView.backingOpacity(contrast: contrast, reduceTransparency: true) == 1)
+    }
 }
 
 @MainActor
