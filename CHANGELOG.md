@@ -19,9 +19,37 @@
 | [Local time][clock] | [Add install.sh (#54)][i54] | [Local installation][install] |
 | [Local installation][install] | [Add the app icon (#56)][i56] | [App icon][icon] |
 | [App icon][icon] | [Switch tasks (#71)][i71] | [Task switching][tasks] |
-| [Task switching][tasks] | [Darken menu (#78)][i78] | **[Task menu contrast][menu] (current)** |
+| [Task switching][tasks] | [Darken menu (#78)][i78] | [Task menu contrast][menu] |
+| [Task menu contrast][menu] | [Fix dragging (#79)][i79] | **[Screen edges][edges] (current)** |
 
 ## 25 December 2026
+
+### Dragging at screen edges
+
+[Issue #79][i79] fixed a delay when dragging the timer back from a screen edge. In the
+[previous version][menu], moving the pointer another 32 points after the timer reached
+the edge meant dragging it back those 32 points before the timer followed. Now the first
+point back moves the timer one point inward, even at a corner.
+[Source at `785533e`][s79]
+
+The [timer and task menu][c78color] look the same. To try the change, drag the timer to
+an edge, keep moving the pointer a little farther, then reverse without releasing.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder.
+  A dark glass timer floats near the top right of each display across Spaces. Drag any
+  part of the timer to move that copy independently. The stopwatch icon opens the menu.
+- **Start** — Each launch starts with an empty task list. Click **Play** to start
+  **Untitled**, or choose **New Task…** in the menu, enter a unique name and click
+  **Start**. The running task has a mint highlight and **Pause** bars in the menu.
+- **Track** — The task name and optional 24-hour clock sit above Session and Task total.
+  The two `HH:MM:SS` readings tick together. Choose a different task in the menu to pause
+  the old one and start a fresh session for the new one. Each task keeps its own total.
+- **Stop** — Click **Pause** in the menu or on the timer. Work continues while you decide.
+  **Back** keeps the session going. **Pause** and **Break** freeze both readings, and
+  **Break** adds a small cup bubble counting the time away. **Play** starts a new session.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, work times and breaks. Stopwatch remembers
+  the **Show Clock** setting.
 
 ### Task menu contrast
 
@@ -479,6 +507,7 @@ button to start, stop and resume. There was no app to run yet.
 [icon]: #app-icon
 [tasks]: #task-switching
 [menu]: #task-menu-contrast
+[edges]: #dragging-at-screen-edges
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
 [c78]: docs/changelog/issue-78-light.png
 [c78color]: docs/changelog/issue-78-tasks.png
@@ -498,6 +527,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s79]: https://github.com/verrchu/stopwatch/tree/785533e1a8e3f74b1fa8b6896eaf7ff99a05f7b6
 [s78]: https://github.com/verrchu/stopwatch/tree/f6dd9855eaa7727ceb02b82feeaaa9027c006291
 [s71]: https://github.com/verrchu/stopwatch/tree/4787a9ddfe4a9c019fb0b9a78c309d9e23ae8e1b
 [s56]: https://github.com/verrchu/stopwatch/tree/6d80e29a52a18798765aa7350d7bee389bb3b7bb
@@ -521,6 +551,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i79]: https://github.com/verrchu/stopwatch/issues/79
 [i78]: https://github.com/verrchu/stopwatch/issues/78
 [i71]: https://github.com/verrchu/stopwatch/issues/71
 [i56]: https://github.com/verrchu/stopwatch/issues/56
