@@ -30,7 +30,7 @@
 [previous version][menu], moving the pointer another 32 points after the timer reached
 the edge meant dragging it back those 32 points before the timer followed. Now the first
 point back moves the timer one point inward, even at a corner.
-[Source at `785533e`][s79]
+[Source at `17c983e`][s79]
 
 The [timer and task menu][c78color] look the same. To try the change, drag the timer to
 an edge, keep moving the pointer a little farther, then reverse without releasing.
@@ -527,7 +527,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
-[s79]: https://github.com/verrchu/stopwatch/tree/785533e1a8e3f74b1fa8b6896eaf7ff99a05f7b6
+[s79]: https://github.com/verrchu/stopwatch/tree/17c983e209de8c0df719d97b924d621de8d2fec1
 [s78]: https://github.com/verrchu/stopwatch/tree/f6dd9855eaa7727ceb02b82feeaaa9027c006291
 [s71]: https://github.com/verrchu/stopwatch/tree/4787a9ddfe4a9c019fb0b9a78c309d9e23ae8e1b
 [s56]: https://github.com/verrchu/stopwatch/tree/6d80e29a52a18798765aa7350d7bee389bb3b7bb
