@@ -36,11 +36,8 @@ private func waitForClock(_ clock: WallClock, at date: Date) async throws {
 
 @MainActor
 @Test func updatesAtTheMinuteAndResamplesAfterClockChanges() async throws {
-    let suite = UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
     var now = Date(timeIntervalSinceReferenceDate: 59.975)
-    let clock = WallClock(defaults: defaults) { now }
+    let clock = WallClock { now }
     #expect(clock.time == WallClock.reading(at: now).text)
     // A late wakeup may have missed several minutes.
     now = now.addingTimeInterval(187)
@@ -57,32 +54,47 @@ private func waitForClock(_ clock: WallClock, at date: Date) async throws {
 }
 
 @MainActor
-@Test func sharedClockCanHideAndReappearInEveryTimerState() throws {
-    let suite = UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
+@Test func previouslyHiddenClockIsVisibleAtLaunch() {
+    // Override the test process's launch arguments without writing any preferences to disk.
+    let defaults = UserDefaults.standard
+    let domain = UserDefaults.argumentDomain
+    let original = defaults.volatileDomain(forName: domain)
+    var launch = original
+    launch["showClock"] = false
+    defaults.removeVolatileDomain(forName: domain)
+    defaults.setVolatileDomain(launch, forName: domain)
+    defer {
+        defaults.removeVolatileDomain(forName: domain)
+        defaults.setVolatileDomain(original, forName: domain)
+    }
+    #expect(defaults.object(forKey: "showClock") as? Bool == false)
+    let now = Date.now
+    let clock = WallClock { now }
+    #expect(clock.time == WallClock.reading(at: now).text)
+}
+
+@MainActor
+@Test func sharedClockTicksOnBothDisplaysInEveryTimerState() {
     var now = Date.now
-    let clock = WallClock(defaults: defaults) { now }
+    let clock = WallClock { now }
     let session = TimerSession()
-    var laptop: [String?] = []
-    var external: [String?] = []
-    let first = clock.$time.sink { laptop.append($0) }
-    let second = clock.$time.sink { external.append($0) }
+    let laptop = TimerView(session: session, clock: clock)
+    let external = TimerView(session: session, clock: clock)
+    var laptopTimes: [String] = []
+    var externalTimes: [String] = []
+    let first = laptop.clock.$time.sink { laptopTimes.append($0) }
+    let second = external.clock.$time.sink { externalTimes.append($0) }
     defer { first.cancel(); second.cancel() }
     let actions: [Stopwatch.Action?] = [nil, .start, .choose, .pause, .start, .choose, .takeBreak]
     for action in actions {
         if let action { session.perform(action) }
         let state = session.timer
-        let count = laptop.count
-        clock.isVisible = false
+        let count = laptopTimes.count
         now = now.addingTimeInterval(60)
         clock.refresh()
-        #expect(clock.time == nil)
-        clock.isVisible = true
-        #expect(clock.time == WallClock.reading(at: now).text)
+        #expect(laptopTimes.last == WallClock.reading(at: now).text)
+        #expect(laptopTimes.count == count + 1)
+        #expect(laptopTimes == externalTimes)
         #expect(session.timer == state)
-        #expect(Array(laptop.suffix(2)) == [nil, clock.time])
-        #expect(laptop.count == count + 2)
-        #expect(laptop == external)
     }
 }

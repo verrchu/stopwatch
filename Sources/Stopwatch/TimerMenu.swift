@@ -4,13 +4,11 @@ import SwiftUI
 final class TimerMenu: NSObject, NSPopoverDelegate {
     private let name = "Stopwatch"
     private let session: TimerSession
-    private let clock: WallClock
     let icon: NSImage?
     let popover = NSPopover()
 
-    init(session: TimerSession, clock: WallClock) {
+    init(session: TimerSession) {
         self.session = session
-        self.clock = clock
         icon = NSImage(systemSymbolName: "timer", accessibilityDescription: name)
         super.init()
         icon?.isTemplate = true
@@ -56,7 +54,7 @@ final class TimerMenu: NSObject, NSPopoverDelegate {
             return
         }
 
-        let menu = TaskMenuView(session: session, clock: clock) { [weak self] in
+        let menu = TaskMenuView(session: session) { [weak self] in
             self?.popover.performClose(nil)
         }
         let host = NSHostingController(rootView: menu)

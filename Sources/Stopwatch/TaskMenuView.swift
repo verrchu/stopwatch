@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TaskMenuView: View {
     @ObservedObject var session: TimerSession
-    @ObservedObject var clock: WallClock
     let dismiss: () -> Void
 
     private final class Draft: ObservableObject {
@@ -42,9 +41,6 @@ struct TaskMenuView: View {
                 command("New Task…", symbol: "plus") { draft.adding = true }
             }
             divider
-            command("Show Clock", symbol: clock.isVisible ? "checkmark" : "clock",
-                    action: toggleClock)
-                .accessibilityValue(clock.isVisible ? "On" : "Off")
             command("Quit", symbol: "power", shortcut: "⌘Q") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
@@ -213,11 +209,6 @@ struct TaskMenuView: View {
         } else {
             session.selectTask(name)
         }
-        dismiss()
-    }
-
-    func toggleClock() {
-        clock.isVisible.toggle()
         dismiss()
     }
 

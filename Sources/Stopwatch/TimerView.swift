@@ -164,16 +164,14 @@ struct TimerView: View {
     private var header: some View {
         let name = session.selectedTask ?? "No task selected"
         return HStack(spacing: 18) {
-            if let time = clock.time {
-                Text(verbatim: time)
-                    .font(.system(size: 32, weight: .regular))
-                    .monospacedDigit()
-                    .fixedSize()
-                    .accessibilityLabel("Local time")
-                    .accessibilityValue(time)
-                Rectangle().fill(.white.opacity(0.23)).frame(width: 1, height: 24)
-                    .accessibilityHidden(true)
-            }
+            Text(verbatim: clock.time)
+                .font(.system(size: 32, weight: .regular))
+                .monospacedDigit()
+                .fixedSize()
+                .accessibilityLabel("Local time")
+                .accessibilityValue(clock.time)
+            Rectangle().fill(.white.opacity(0.23)).frame(width: 1, height: 24)
+                .accessibilityHidden(true)
             Text(verbatim: name)
                 .font(.system(size: 23, weight: .medium))
                 .lineLimit(1)
@@ -181,7 +179,7 @@ struct TimerView: View {
                 .foregroundStyle(.white.opacity(session.selectedTask == nil ? 0.7 : 1))
                 .help(name)
                 .accessibilityHidden(true)
-            if clock.time != nil { Spacer(minLength: 0) }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 26)
         .frame(width: TimerShape.capsule.width, height: TimerShape.headerHeight)
