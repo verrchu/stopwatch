@@ -10,10 +10,10 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#local-time-in-every-state) or
+[See the current app](CHANGELOG.md#rings-and-beam-in-the-menu-bar) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
-[tasks]: docs/changelog/issue-84-clock.png
+[tasks]: docs/changelog/issue-72-menu-icon.png
 
 ## Product commitments
 
@@ -42,9 +42,11 @@ or quits Stopwatch.
 In Finder, choose **Go → Home** and open **Applications**. Look for **Stopwatch**, with a
 mint beam crossing two rings on a dark blue square. Double-click it to open the timer.
 
-A Liquid Glass timer appears near the top right of each display, with a stopwatch symbol
-in the menu bar. Stopwatch has no main window. Launching it doesn’t add it to the Dock.
-If you drag Stopwatch from Finder to the Dock, the shortcut uses the same icon as Finder.
+A Liquid Glass timer appears near the top right of each display. In the menu bar, look for
+the same rings and beam in one color. Click that icon to open the task menu.
+
+Stopwatch has no main window. Launching it doesn’t add it to the Dock. If you drag Stopwatch
+from Finder to the Dock, the shortcut uses the same icon as Finder.
 
 **To update**, get the latest source and run `./install.sh` again. If the installed copy is
 running, the script stops. **Quitting clears all tasks and timer readings.** When ready,
@@ -87,7 +89,8 @@ or the system time or time zone changes.
 The timer, task menu and break bubble use dark glass and white text in both Light Mode
 and Dark Mode. The glass picks up colors from the window underneath. A translucent dark
 backing keeps the task list readable over bright documents. A thin highlight follows
-the top and bottom edges of the timer. The menu bar icon follows macOS.
+the top and bottom edges of the timer. macOS chooses the color of the rings and beam
+to keep them visible on light and dark menu bars.
 
 Play, Pause and Back sit on small translucent circles. Break and Pause use the same
 subtle edge highlights on wider buttons. Hovering brightens just that control. With
@@ -172,7 +175,8 @@ updates your installed copy.
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
 folder without launching Stopwatch. Run `swift test` to check task names, switching, per-task
 totals, fresh sessions, rounding, synchronized ticks, delayed choices, breaks, clicks, drags,
-placement, local time changes, the menu bar item, hover highlights and accessibility settings.
+placement, local time changes, the menu bar icon at 1× and 2×, hover highlights and
+accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
