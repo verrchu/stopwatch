@@ -135,11 +135,14 @@ The timer follows you and keeps counting. Click the round **Pause** button after
 | Choose Pause after two more minutes | `09:17` | `00:02:00` | `00:12:00` | Hidden |
 | Click Play after a three-minute pause | `09:20` | `00:00:00` | `00:12:00` | Hidden |
 
+## Task switching design
+
+The current app has no task picker. The [task switching mockups](research/task-switching.md)
+show how to switch tasks from the menu bar and see the selected task’s own total.
+
 ## Open questions
 
 - **Drawing the overlay** — Should I also be able to resize the timer or draw freely on the screen?
-- **Tracking time** — Should I be able to assign time to a task or project?
-  The [Klokki Slim study](research/klokki-slim.md) explores task switching and a menu bar timer.
 - **Full-screen apps** — How should the overlay behave when an app enters or leaves full screen?
 
 ## Development

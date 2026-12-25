@@ -27,6 +27,11 @@ requires a detour through Pause.
 
 ### What the numbers would mean
 
+> **25 December 2026 · Design decision.** The [selected design](task-switching.md) supersedes
+> the combined Total proposed below. Each task keeps only its own total. In this example,
+> Writing ends at 13 minutes and Reading at 5. The widget shows 3 minutes for Session
+> and 13 minutes for Task total when Writing is selected.
+
 Keep **Session** for the current uninterrupted stretch and **Total** for all work since launch.
 Try starting a fresh session on each switch. Show task subtotals in the menu beside their
 names. Replacing Total with a task subtotal could make the timer appear to run backwards.

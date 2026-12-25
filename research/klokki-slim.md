@@ -60,6 +60,10 @@ without further support or updates.
 
 ## Ideas to test in Stopwatch
 
+> **25 December 2026 · Design decision.** The [selected design](task-switching.md) supersedes
+> the combined Total proposed below. Each task keeps only its own total. Switching resets
+> Session to zero and restores the chosen task’s time.
+
 - **Make tasks optional.** Let Play start unnamed work. Picking B from a recent list could end
   A and start B at one instant, resetting Session and preserving Total across all tasks. Keeping
   subtotals in the menu costs an extra click to check a task’s time.
