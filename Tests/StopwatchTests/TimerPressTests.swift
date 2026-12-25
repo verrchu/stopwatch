@@ -5,7 +5,7 @@ import Testing
 private let bounds = NSRect(origin: .zero, size: TimerView.size)
 
 private func mouse(
-    _ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat = 33,
+    _ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat = 40,
     flags: NSEvent.ModifierFlags = []
 ) throws -> NSEvent {
     try #require(NSEvent.mouseEvent(
@@ -31,8 +31,8 @@ private let choosing = Stopwatch.running(since: .now, previous: .seconds(15), ch
 private let stopped = Stopwatch.paused(.init(session: .seconds(12), total: .seconds(27)))
 
 @Test(arguments: [
-    (3, 41), (16, 41), (58, 41), (17, 21), (56, 59), (37, 20), (37, 62),
-    (156, 65), (156, 32), (255, 41), (354, 65), (354, 32), (467, 41)
+    (10, 48), (23, 48), (65, 48), (24, 28), (63, 66), (44, 27), (44, 69),
+    (163, 72), (163, 39), (262, 48), (361, 72), (361, 39), (474, 48)
 ])
 func labelsDigitsCornersAndBlankGlassNeverActivatePlayback(x: Int, y: Int) throws {
     for timer in [Stopwatch.ready, running, stopped] {
@@ -41,7 +41,7 @@ func labelsDigitsCornersAndBlankGlassNeverActivatePlayback(x: Int, y: Int) throw
     }
 }
 
-@Test(arguments: [(17, 41), (57, 41), (37, 41), (37, 21), (37, 61), (50, 54)])
+@Test(arguments: [(24, 48), (64, 48), (44, 48), (44, 28), (44, 68), (57, 61)])
 func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     for (timer, expected) in [(Stopwatch.ready, Stopwatch.Action.start), (running, .choose),
                                (stopped, .start), (choosing, .back)] {
@@ -52,17 +52,17 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
 
 @Test func tolerateJitterButNeverActAfterDraggingBack() throws {
     var press = TimerPress()
-    let down = try mouse(.leftMouseDown, 37)
-    let jitter = try mouse(.leftMouseDragged, 39, 35)
-    let drag = try mouse(.leftMouseDragged, 37, 37)
-    let up = try mouse(.leftMouseUp, 37)
+    let down = try mouse(.leftMouseDown, 44)
+    let jitter = try mouse(.leftMouseDragged, 46, 42)
+    let drag = try mouse(.leftMouseDragged, 44, 44)
+    let up = try mouse(.leftMouseUp, 44)
     #expect(press.handle(down, in: bounds, for: .ready) == .consume)
     #expect(press.handle(jitter, in: bounds, for: .ready) == .consume)
     #expect(press.handle(up, in: bounds, for: .ready) == .perform(.start))
 
     #expect(press.handle(down, in: bounds, for: .ready) == .consume)
     let moved = bounds.offsetBy(dx: 0, dy: 4)
-    let back = try mouse(.leftMouseDragged, 37, 29)
+    let back = try mouse(.leftMouseDragged, 44, 36)
     #expect(press.handle(drag, in: bounds, for: .ready) == .drag(moved))
     #expect(press.handle(back, in: moved, for: .ready) == .drag(bounds))
     #expect(press.handle(up, in: bounds, for: .ready) == .consume)
@@ -90,7 +90,7 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     let down = try mouse(.leftMouseDown, 33)
     #expect(press.handle(down, in: frame, for: .ready) == .consume)
     // Two steps to the right, a step past the display edge, then a small move back.
-    for (x, expected) in [(43, -496), (53, -476), (83, -470), (31, -472)] {
+    for (x, expected) in [(43, -496), (42, -487), (83, -484), (31, -486)] {
         let drag = try mouse(.leftMouseDragged, CGFloat(x))
         guard case .drag(let proposed) = press.handle(drag, in: frame, for: .ready) else {
             Issue.record("Lost drag before release")
@@ -108,7 +108,7 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     var press = TimerPress()
     let corner = try mouse(.leftMouseDown, 3, 3)
     let cornerUp = try mouse(.leftMouseUp, 3, 3)
-    let edge = try mouse(.leftMouseDown, 1)
+    let edge = try mouse(.leftMouseDown, 1, 70)
     let outside = try mouse(.leftMouseUp, -1)
     let distant = try mouse(.leftMouseUp, 100)
     #expect(press.handle(corner, in: bounds, for: .ready) == .consume)
@@ -132,22 +132,21 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
 
 private let onBreak = Stopwatch.onBreak(.init(session: .seconds(3), total: .seconds(6)), since: .now)
 
-@Test(arguments: [CGFloat(1), CGFloat(2)])
-func expandedPanelKeepsOnlyThePlayCircleActive(scale: CGFloat) throws {
-    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true, scale: scale))
-    let centerY: CGFloat = scale == 1 ? 70 : 71
+@Test func expandedPanelKeepsOnlyThePlayCircleActive() throws {
+    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true))
+    let centerY: CGFloat = 75
     for dy: CGFloat in [-20, 0, 20] {
-        let action = try click(37, centerY + dy, timer: onBreak, in: frame)
+        let action = try click(44, centerY + dy, timer: onBreak, in: frame)
         #expect(action == .perform(.start))
     }
     for dy: CGFloat in [-21, 21] {
-        let action = try click(37, centerY + dy, timer: onBreak, in: frame)
+        let action = try click(44, centerY + dy, timer: onBreak, in: frame)
         #expect(action == .consume)
     }
     // AppKit measures y from the bottom. Check the bubble, overlap and original circle center.
     for (x, y, inside) in [
-        (156, 1, true), (113, 20, true), (156, 35, true), (353, 70, true), (37, 41, true),
-        (97, 1, false), (156, -1, false), (256, 20, false), (400, 28, false), (2, 108, false)
+        (163, 1, true), (113, 20, true), (163, 35, true), (360, 75, true), (44, 48, true),
+        (97, 1, false), (163, -1, false), (256, 20, false), (400, 26, false), (2, 163, false)
     ] {
         let point = CGPoint(x: x, y: y)
         #expect(TimerShape.contains(windowPoint: point, in: frame.size) == inside)
@@ -157,7 +156,7 @@ func expandedPanelKeepsOnlyThePlayCircleActive(scale: CGFloat) throws {
 }
 
 @Test func draggingOrContextClickingTheBreakBubbleDoesNotStartANewSession() throws {
-    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true, scale: 2))
+    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true))
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, 156, 10)
     let drag = try mouse(.leftMouseDragged, 180, 15)
@@ -180,16 +179,18 @@ func expandedPanelKeepsOnlyThePlayCircleActive(scale: CGFloat) throws {
     timer.perform(.choose, at: start + .seconds(2720))
     timer.perform(.takeBreak, at: start + .seconds(2720))
     let paused = TimerStatus(timer)
-    let last = paused.description(session: "00:45:20", total: "02:15:20", breakTime: "05:12")
-    #expect(last == "On break, Last session 00:45:20, Total 02:15:20, Break 05:12")
+    let last = paused.description(task: "Writing", session: "00:45:20", total: "02:15:20",
+                                  breakTime: "05:12")
+    #expect(last == "On break, Writing, Last session 00:45:20, Task total 02:15:20, Break 05:12")
 
     timer.perform(.start, at: start + .seconds(3032))
     let running = TimerStatus(timer)
-    let next = running.description(session: "00:00:00", total: "02:15:20", breakTime: nil)
-    #expect(next == "Running, Session 00:00:00, Total 02:15:20")
+    let next = running.description(task: "Writing", session: "00:00:00", total: "02:15:20",
+                                   breakTime: nil)
+    #expect(next == "Running, Writing, Session 00:00:00, Task total 02:15:20")
 }
 
-@Test(arguments: [(64, 41), (156, 8), (156, 41), (156, 74), (249, 41), (76, 20)])
+@Test(arguments: [(71, 48), (163, 15), (163, 48), (163, 81), (256, 48), (83, 27)])
 func clickInsideRoundedChoicesSelectsTheVisibleButton(x: Int, y: Int) throws {
     let left = try click(CGFloat(x), CGFloat(y), timer: choosing)
     let right = try click(CGFloat(x + 198), CGFloat(y), timer: choosing)
@@ -198,9 +199,9 @@ func clickInsideRoundedChoicesSelectsTheVisibleButton(x: Int, y: Int) throws {
 }
 
 @Test(arguments: [
-    (3, 41), (17, 21), (57, 60), (60, 41), (63, 41), (64, 8), (65, 72),
-    (156, 6), (156, 76), (248, 10), (250, 41), (255, 41), (261, 41),
-    (262, 8), (354, 6), (354, 76), (446, 74), (448, 41), (467, 41)
+    (10, 48), (24, 28), (64, 67), (67, 48), (70, 48), (71, 15), (72, 79),
+    (163, 13), (163, 83), (255, 17), (257, 48), (262, 48), (268, 48),
+    (269, 15), (361, 13), (361, 83), (453, 81), (455, 48), (474, 48)
 ])
 func gapsDividerAndRoundedCutoutsCannotStopWork(x: Int, y: Int) throws {
     let action = try click(CGFloat(x), CGFloat(y), timer: choosing)
@@ -210,8 +211,8 @@ func gapsDividerAndRoundedCutoutsCannotStopWork(x: Int, y: Int) throws {
 @Test func oneReleaseCannotOpenAndSelectAChoice() throws {
     var press = TimerPress()
     var timer = running
-    let down = try mouse(.leftMouseDown, 37, 41)
-    let up = try mouse(.leftMouseUp, 37, 41)
+    let down = try mouse(.leftMouseDown, 44, 48)
+    let up = try mouse(.leftMouseUp, 44, 48)
     #expect(press.handle(down, in: bounds, for: timer) == .consume)
     #expect(press.handle(up, in: bounds, for: timer) == .perform(.choose))
     timer.perform(.choose)
@@ -220,7 +221,7 @@ func gapsDividerAndRoundedCutoutsCannotStopWork(x: Int, y: Int) throws {
     #expect(press.handle(up, in: bounds, for: timer) == .perform(.back))
 }
 
-@Test(arguments: [37, 60, 156, 255, 354, 460])
+@Test(arguments: [44, 67, 163, 262, 361, 467])
 func draggingContextClicksAndSwitchingDisplaysCannotChooseAnAction(x: Int) throws {
     var press = TimerPress()
     var timer = Stopwatch.running(since: .now, previous: .zero, choosing: true)
@@ -241,12 +242,12 @@ func draggingContextClicksAndSwitchingDisplaysCannotChooseAnAction(x: Int) throw
     #expect(press.handle(up, in: moved, for: timer) == .consume)
 }
 
-@Test(arguments: [16, 57, 63, 249, 261, 447])
+@Test(arguments: [23, 64, 70, 256, 268, 454])
 func crossingAButtonEdgeInEitherDirectionCancelsTheClick(x: Int) throws {
     for (start, end) in [(x, x + 1), (x + 1, x)] {
         var press = TimerPress()
-        let down = try mouse(.leftMouseDown, CGFloat(start), 41)
-        let up = try mouse(.leftMouseUp, CGFloat(end), 41)
+        let down = try mouse(.leftMouseDown, CGFloat(start), 48)
+        let up = try mouse(.leftMouseUp, CGFloat(end), 48)
         #expect(press.handle(down, in: bounds, for: choosing) == .consume)
         #expect(press.handle(up, in: bounds, for: choosing) == .consume)
     }
@@ -255,9 +256,9 @@ func crossingAButtonEdgeInEitherDirectionCancelsTheClick(x: Int) throws {
 @Test(arguments: [CGFloat(1), CGFloat(2)])
 func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
     let step = 1 / scale
-    for (x, expected) in [(16.5, Stopwatch.Action.back), (63.5, .takeBreak), (261.5, .pause)] {
-        let inside = try click(x + step, 41, timer: choosing)
-        let outside = try click(x - step, 41, timer: choosing)
+    for (x, expected) in [(23.5, Stopwatch.Action.back), (70.5, .takeBreak), (268.5, .pause)] {
+        let inside = try click(x + step, 48, timer: choosing)
+        let outside = try click(x - step, 48, timer: choosing)
         #expect(inside == .perform(expected))
         #expect(outside == .consume)
     }
@@ -266,11 +267,11 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
 @Test func fractionalPixelCentersFollowTheCurvesAtBothScales() throws {
     // Along each arc, move a single physical pixel toward the top of the panel.
     for (x, y, step, expected) in [
-        (20.5, 52.5, 1.0, Stopwatch.Action.back),
-        (19.75, 51.75, 0.5, .back),
-        (89.5, 73.5, 1.0, .takeBreak),
-        (90.75, 74.25, 0.5, .takeBreak),
-        (288.75, 74.25, 0.5, .pause)
+        (27.5, 59.5, 1.0, Stopwatch.Action.back),
+        (26.75, 58.75, 0.5, .back),
+        (96.5, 80.5, 1.0, .takeBreak),
+        (97.75, 81.25, 0.5, .takeBreak),
+        (295.75, 81.25, 0.5, .pause)
     ] {
         let inside = try click(x, y, timer: choosing)
         let outside = try click(x, y + step, timer: choosing)
@@ -281,8 +282,8 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
 
 @Test func aNewSessionOnAnotherDisplayCancelsAnOldPressEvenOnTheSameButton() throws {
     var press = TimerPress()
-    let down = try mouse(.leftMouseDown, 37, 41)
-    let up = try mouse(.leftMouseUp, 37, 41)
+    let down = try mouse(.leftMouseDown, 44, 48)
+    let up = try mouse(.leftMouseUp, 44, 48)
     #expect(press.handle(down, in: bounds, for: .ready) == .consume)
     #expect(press.handle(up, in: bounds, for: stopped) == .consume)
     let another = Stopwatch.running(since: .now, previous: .seconds(27), choosing: false)
@@ -290,30 +291,23 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
     #expect(press.handle(up, in: bounds, for: another) == .consume)
 }
 
-@Test func clockDragsTheMainFrameButNeverActsLikeItsButtons() throws {
-    var press = TimerPress()
-    let down = try mouse(.leftMouseDown, 37, 41)
-    let drag = try mouse(.leftMouseDragged, 49, 37)
-    let up = try mouse(.leftMouseUp, 37, 41)
-    let corner = try mouse(.leftMouseDown, 1, 1)
-    let context = try mouse(.leftMouseDown, 37, flags: .control)
+@Test(arguments: [56, 142, 320, 420])
+func clockTaskNameAndHeaderDragWithoutChangingTheTimer(x: Int) throws {
     for timer in [Stopwatch.ready, running, choosing, stopped, onBreak] {
-        let size = TimerShape.size(onBreak: timer.breakStart != nil, scale: 2)
+        let size = TimerShape.size(onBreak: timer.breakStart != nil)
         let frame = CGRect(origin: CGPoint(x: -600, y: 30), size: size)
-        func handle(_ event: NSEvent) -> TimerPress.Action {
-            press.handle(event, in: frame, for: timer, onClock: true)
-        }
-        #expect(handle(down) == .consume)
-        #expect(handle(up) == .consume)
-        #expect(handle(down) == .consume)
-        #expect(handle(drag) == .drag(frame.offsetBy(dx: 12, dy: -4)))
-        #expect(handle(up) == .consume)
-        #expect(handle(corner) == .consume)
-        #expect(handle(drag) == .consume)
-        #expect(handle(up) == .consume)
-        #expect(handle(context) == .forward)
-        #expect(handle(up) == .forward)
-        #expect(handle(down) == .consume)
+        let y = size.height - 26
+        let down = try mouse(.leftMouseDown, CGFloat(x), y)
+        let drag = try mouse(.leftMouseDragged, CGFloat(x) + 12, y - 4)
+        let up = try mouse(.leftMouseUp, CGFloat(x), y)
+        let context = try mouse(.leftMouseDown, CGFloat(x), y, flags: .control)
+        var press = TimerPress()
+        #expect(press.handle(down, in: frame, for: timer) == .consume)
         #expect(press.handle(up, in: frame, for: timer) == .consume)
+        #expect(press.handle(down, in: frame, for: timer) == .consume)
+        #expect(press.handle(drag, in: frame, for: timer) == .drag(frame.offsetBy(dx: 12, dy: -4)))
+        #expect(press.handle(up, in: frame, for: timer) == .consume)
+        #expect(press.handle(context, in: frame, for: timer) == .forward)
+        #expect(press.handle(up, in: frame, for: timer) == .forward)
     }
 }

@@ -5,8 +5,9 @@ import Testing
 @MainActor
 @Test func twoDisplaysControlBothReadingsTogether() {
     let session = TimerSession()
-    let laptop = TimerView(session: session)
-    let external = TimerView(session: session)
+    let clock = WallClock()
+    let laptop = TimerView(session: session, clock: clock)
+    let external = TimerView(session: session, clock: clock)
     let start = ContinuousClock.now
     #expect(laptop.session.timer == .ready)
     #expect(external.session.timer == .ready)
@@ -37,18 +38,19 @@ import Testing
 @MainActor
 @Test func connectingADisplayDuringARunKeepsBothReadings() {
     let session = TimerSession()
+    let clock = WallClock()
     let start = ContinuousClock.now
     session.perform(.start, at: start)
     session.perform(.choose, at: start + .seconds(2))
     session.perform(.takeBreak, at: start + .seconds(2))
     session.perform(.start, at: start + .seconds(10))
-    let newDisplay = TimerView(session: session)
+    let newDisplay = TimerView(session: session, clock: clock)
     #expect(newDisplay.session.timer.isRunning)
     #expect(newDisplay.session.reading == .init(session: .zero, total: .seconds(2)))
     newDisplay.session.perform(.choose, at: start + .seconds(47))
     newDisplay.session.perform(.takeBreak, at: start + .seconds(47))
     #expect(session.reading == .init(session: .seconds(37), total: .seconds(39)))
-    #expect(TimerView(session: session).session.timer.breakStart == start + .seconds(47))
+    #expect(TimerView(session: session, clock: clock).session.timer.breakStart == start + .seconds(47))
 }
 
 @MainActor
@@ -59,7 +61,8 @@ import Testing
         // A resize can force the hosting view to read the model synchronously.
         #expect(onBreak == (session.breakDuration != nil))
         let status = TimerStatus(session.timer)
-        states.append(status.description(session: session.reading.session.timerDisplay,
+        states.append(status.description(task: session.selectedTask,
+                                         session: session.reading.session.timerDisplay,
                                          total: session.reading.total.timerDisplay,
                                          breakTime: session.breakDuration?.breakDisplay))
     }
@@ -72,17 +75,18 @@ import Testing
     session.perform(.choose, at: start + .seconds(3033))
     session.perform(.takeBreak, at: start + .seconds(3033))
     #expect(states == [
-        "Ready, Session 00:00:00, Total 00:00:00",
-        "On break, Last session 00:45:20, Total 00:45:20, Break 00:00",
-        "Running, Session 00:00:00, Total 00:45:20",
-        "On break, Last session 00:00:01, Total 00:45:21, Break 00:00"
+        "Ready, No task selected, Session 00:00:00, Task total 00:00:00",
+        "On break, Untitled, Last session 00:45:20, Task total 00:45:20, Break 00:00",
+        "Running, Untitled, Session 00:00:00, Task total 00:45:20",
+        "On break, Untitled, Last session 00:00:01, Task total 00:45:21, Break 00:00"
     ])
 }
 
 @MainActor
 @Test func aDisplayJoiningDuringABreakSharesTheElapsedTimeAndNextStart() async throws {
     let session = TimerSession()
-    let laptop = TimerView(session: session)
+    let clock = WallClock()
+    let laptop = TimerView(session: session, clock: clock)
     var breaks = [Bool]()
     let observation = session.breakChanges.sink { breaks.append($0) }
     defer { observation.cancel() }
@@ -99,7 +103,7 @@ import Testing
         try await Task.sleep(for: .milliseconds(1))
     }
 
-    let external = TimerView(session: session)
+    let external = TimerView(session: session, clock: clock)
     let elapsed = try #require(external.session.breakDuration)
     #expect(elapsed >= .seconds(312))
     #expect(laptop.session.breakDuration == elapsed)
@@ -115,6 +119,7 @@ import Testing
 @MainActor
 @Test func confirmationSharesTheRunningClockAndPauseAcrossDisplays() async throws {
     let session = TimerSession()
+    let clock = WallClock()
     var changes = [Bool]()
     let subscription = session.breakChanges.sink { changes.append($0) }
     defer { subscription.cancel() }
@@ -122,7 +127,7 @@ import Testing
     let start = ContinuousClock.now - .seconds(20)
     session.perform(.start, at: start)
     session.perform(.choose, at: start + .seconds(10))
-    let joined = TimerView(session: session)
+    let joined = TimerView(session: session, clock: clock)
     #expect(joined.session.timer.isChoosing)
     let timeout = ContinuousClock.now + .seconds(2)
     while session.reading.session < .seconds(20) && ContinuousClock.now < timeout {
@@ -138,7 +143,7 @@ import Testing
     joined.session.perform(.pause)
     let frozen = session.reading
     #expect(frozen.session >= .seconds(20))
-    let another = TimerView(session: session)
+    let another = TimerView(session: session, clock: clock)
     #expect(another.session.timer == .paused(frozen))
     #expect(another.session.breakDuration == nil)
     another.session.perform(.start)

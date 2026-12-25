@@ -31,8 +31,10 @@ session paired with today’s time on this task or across all tasks. They also m
 seconds. We did not verify defaults. The [1.3.1 release notes][store] also list a task’s total.
 
 Two small readings can be hard to distinguish. [Apple][status] warns that a crowded menu bar
-can hide a status item. Stopwatch already keeps two large readings in its [floating timer][watch].
-Its Total counts work since launch, which can span midnight or start halfway through a day.
+can hide a status item. Stopwatch keeps two large readings in its [floating timer][watch].
+At the time of this study Total counted all work since launch, which could span midnight
+or start halfway through a day. The [current app](../README.md#start-or-switch-tasks) counts
+each task separately.
 
 ## Returning to a task
 

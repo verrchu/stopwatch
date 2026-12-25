@@ -1,11 +1,11 @@
 # Switching tasks from the menu bar
 
-**25 December 2026 · [Issue #69][issue] · Design only**
+**25 December 2026 · [Design #69][issue] · [Implemented in #71][build]**
 
-The [current app](../README.md#start-take-a-break-or-pause) has no task picker. In the
-[chosen design][readings], **Session** measures the latest stretch of work on the selected task.
-**Task total** adds up that task’s sessions, including the current one. Stopwatch won’t
-track, calculate or display a combined total across tasks.
+These mockups illustrate the [current controls](../README.md#start-or-switch-tasks).
+In the [chosen design][readings], **Session** measures the latest stretch of work on the
+selected task. **Task total** adds up that task’s sessions, including the current one.
+Stopwatch doesn’t track, calculate or display a combined total across tasks.
 
 ## Selected layout
 
@@ -44,22 +44,23 @@ Both choices freeze Writing at a 3-minute session and a 13-minute task total. On
 shows a bubble counting time away. Choosing Reading from either state starts a new session
 at zero with 5 minutes already on Reading.
 
-## Preview assumptions
+## Details in the app
 
-These interactions make the mockups testable and remain open for discussion.
-
-- With no selection, Play starts **Untitled**. Its time stays separate from named tasks.
+- With no selection, Play adds **Untitled** to the list and starts it. You can return to it.
   **New Task** accepts a unique, nonblank name. **Start** adds the task and starts timing it.
 - Selecting the running task’s name leaves the session alone. Its Pause button opens the
   same Break or Pause choice as the widget. Timing continues until a choice is made.
   Back keeps the current session. Play after a pause or break starts a new one.
 - Long names shorten in the middle so similar names retain their distinguishing endings.
   A menu row can wrap to two lines. Hovering reveals the full name.
+- All tasks and times live in memory. Relaunching starts with an empty list and zero readings.
+  The Show Clock preference survives a relaunch.
 
 The [Klokki Slim study](klokki-slim.md) and [Mac timer comparison](macos-timer-comparison.md)
-informed the menu design. Whether tasks or times survive a relaunch remains open.
+informed the menu design. The [app history](../CHANGELOG.md#task-switching) shows the result.
 
 [issue]: https://github.com/verrchu/stopwatch/issues/69
+[build]: https://github.com/verrchu/stopwatch/issues/71
 [layout]: https://github.com/verrchu/stopwatch/issues/69#issuecomment-8074999284
 [readings]: https://github.com/verrchu/stopwatch/issues/69#issuecomment-8075026836
 [tasks]: images/issue-69-tasks.png

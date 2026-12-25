@@ -39,7 +39,7 @@ if [ -L "$target" ] || [ -e "$target" ]; then
     is_stopwatch "$target" || fail "Refusing to overwrite an unrelated item or link at $target."
     # Match the mapped executable, even when another copy has the same process name.
     if report=$(/usr/sbin/lsof -a -d txt -- "$target/Contents/MacOS/Stopwatch" 2>&1); then
-        fail "Stopwatch is running. Quitting clears all timer readings.
+        fail "Stopwatch is running. Quitting clears all tasks and timer readings.
 When ready, choose Quit in the Stopwatch menu and run ./install.sh again."
     else
         # No matches is exit 1 with no output. Stop on any diagnostic.
