@@ -10,8 +10,16 @@ struct TimerPress {
     }
 
     private var press: (point: CGPoint, timer: Stopwatch)?
-    private var lastDragPoint: CGPoint?
+    private var dragging = false
     private var forwardingContextClick = false
+
+    mutating func applyDrag(_ proposed: CGRect, to placement: inout TimerPlacement) {
+        // Shift the grab only by the distance past each edge. Use the clamped target
+        // before AppKit rounds the window frame so fractional pointer travel survives.
+        let target = placement.move(to: proposed)
+        press?.point.x += proposed.minX - target.x
+        press?.point.y += proposed.minY - target.y
+    }
 
     mutating func handle(
         _ event: NSEvent, in frame: CGRect, for timer: Stopwatch
@@ -36,18 +44,12 @@ struct TimerPress {
                 return .consume
             }
             let point = event.locationInWindow
-            // Once dragging, measure each step on screen. Movement past an edge should
-            // stop there, so the first step back moves the panel from its clamped position.
-            let toScreen = CGAffineTransform(translationX: frame.minX, y: frame.minY)
-            let pointer = point.applying(toScreen)
-            let previous = lastDragPoint ?? grab.applying(toScreen)
-            let dx = pointer.x - previous.x
-            let dy = pointer.y - previous.y
-            let dragging = lastDragPoint != nil || hypot(dx, dy) >= 4
+            let dx = point.x - grab.x
+            let dy = point.y - grab.y
+            // After moving the window, the pointer can be back at the local grab point.
+            if hypot(dx, dy) >= 4 { dragging = true }
             if event.type == .leftMouseDragged {
-                guard dragging else { return .consume }
-                lastDragPoint = pointer
-                return .drag(frame.offsetBy(dx: dx, dy: dy))
+                return dragging ? .drag(frame.offsetBy(dx: dx, dy: dy)) : .consume
             }
             defer { self = TimerPress() }
             guard !dragging, !event.modifierFlags.contains(.control), timer == original,
