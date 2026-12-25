@@ -196,9 +196,14 @@ and the GitHub labels together through a reviewed change.
 
 ## Worktree pool
 
-Keep the primary checkout on `main` for coordination. Reuse exactly four linked worktrees under
-`.worktrees/`, one per active issue through review and merge. Only the coordinator assigns slots,
-one assignment at a time. Queue additional issues on GitHub when all four are busy.
+Keep the primary checkout on `main` for coordination. Only the coordinator assigns the four
+reusable worktrees under `.worktrees/`. Limit parallel work to **four active issues**. Each
+issue keeps one slot through review and merge. Queue additional issues on GitHub until a
+slot is free.
+
+The project sets no separate limit on the number of agents. The implementer and independent
+reviewer share the issue’s worktree. The reviewer checks the exact PR revision read-only while
+the implementer pauses edits. Runtime limits may affect how many agents can run at once.
 
 Run these commands from the primary checkout. On a fresh clone, create the pool once.
 
