@@ -5,7 +5,7 @@ import AppKit
 final class StopwatchApp: NSObject, NSApplicationDelegate {
     private let session = TimerSession()
     private let clock = WallClock()
-    private lazy var menu = TimerMenu(session: session, clock: clock)
+    private lazy var menu = TimerMenu(session: session)
     private var panels: [DisplayID: TimerPanel] = [:]
     private var statusItem: NSStatusItem?
 

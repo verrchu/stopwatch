@@ -20,9 +20,41 @@
 | [Local installation][install] | [Add the app icon (#56)][i56] | [App icon][icon] |
 | [App icon][icon] | [Switch tasks (#71)][i71] | [Task switching][tasks] |
 | [Task switching][tasks] | [Darken menu (#78)][i78] | [Task menu contrast][menu] |
-| [Task menu contrast][menu] | [Fix dragging (#79)][i79] | **[Screen edges][edges] (current)** |
+| [Task menu contrast][menu] | [Fix dragging (#79)][i79] | [Screen edges][edges] |
+| [Screen edges][edges] | [Remove Show Clock (#84)][i84] | **[Permanent clock][always] (current)** |
 
 ## 25 December 2026
+
+### Local time in every state
+
+[Issue #84][i84] removed **Show Clock** from the [previous task menu][edges]. The clock
+now stays beside the task name on every display, even if you hid it in an earlier version.
+It shows 24-hour local time in `HH:mm` and updates each minute, on wake and when the system
+time or time zone changes. [Source at `23a7044`][s84]
+
+![09:18 beside Writing in the header, with New Task and Quit below the task list][c84]
+
+This 2× capture shows the native views with sample tasks on a synthetic background. At
+`09:18`, the Writing session has reached three minutes. Writing has 13 minutes in total
+and Reading has five.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder.
+  A dark glass timer floats near the top right of each display across Spaces. The stopwatch
+  icon opens the menu. Drag the header, controls or break bubble to move a timer. It follows
+  the pointer as soon as you drag back from a screen edge.
+- **Start** — Each launch starts with an empty task list and two zero readings. Click
+  **Play** to start **Untitled**, or choose **New Task…** in the menu, enter a unique
+  name and click **Start**. A mint highlight and **Pause** bars mark the running task.
+- **Track** — Session and Task total tick together in large `HH:MM:SS` digits below the
+  clock and task name. Choose another task to pause the old one and start a fresh session
+  at zero. Each task keeps its own total. Completed sessions round to the nearest second,
+  with halves rounding up.
+- **Stop** — Click **Pause** in the menu or on the timer. The clock stays visible and
+  work continues while you choose. **Back** keeps the session going. **Pause** and
+  **Break** freeze both readings. Only **Break** adds a cup bubble timing your break.
+  Click **Play** or switch tasks to start a new session.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, work readings and any timed break.
 
 ### Dragging at screen edges
 
@@ -508,7 +540,9 @@ button to start, stop and resume. There was no app to run yet.
 [tasks]: #task-switching
 [menu]: #task-menu-contrast
 [edges]: #dragging-at-screen-edges
+[always]: #local-time-in-every-state
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c84]: docs/changelog/issue-84-clock.png
 [c78]: docs/changelog/issue-78-light.png
 [c78color]: docs/changelog/issue-78-tasks.png
 [c71]: docs/changelog/issue-71-tasks.png
@@ -527,6 +561,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s84]: https://github.com/verrchu/stopwatch/tree/23a7044c4ec81488957d3f8544b480683cebe523
 [s79]: https://github.com/verrchu/stopwatch/tree/17c983e209de8c0df719d97b924d621de8d2fec1
 [s78]: https://github.com/verrchu/stopwatch/tree/f6dd9855eaa7727ceb02b82feeaaa9027c006291
 [s71]: https://github.com/verrchu/stopwatch/tree/4787a9ddfe4a9c019fb0b9a78c309d9e23ae8e1b
@@ -551,6 +586,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i84]: https://github.com/verrchu/stopwatch/issues/84
 [i79]: https://github.com/verrchu/stopwatch/issues/79
 [i78]: https://github.com/verrchu/stopwatch/issues/78
 [i71]: https://github.com/verrchu/stopwatch/issues/71

@@ -1,27 +1,16 @@
 import AppKit
 import Combine
 
-/// One local clock for every display. Hiding it stops minute updates, never elapsed time.
+/// One local clock for every display, independent of elapsed time.
 @MainActor
 final class WallClock: ObservableObject {
-    @Published private(set) var time: String?
-    private let defaults: UserDefaults
+    @Published private(set) var time = ""
     private let now: () -> Date
     private var changes: AnyCancellable?
     private var update: Task<Void, Never>?
 
-    var isVisible: Bool {
-        didSet {
-            guard isVisible != oldValue else { return }
-            defaults.set(isVisible, forKey: "showClock")
-            refresh()
-        }
-    }
-
-    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
-        self.defaults = defaults
+    init(now: @escaping () -> Date = Date.init) {
         self.now = now
-        isVisible = defaults.object(forKey: "showClock") as? Bool ?? true
         let system = NotificationCenter.default
         let workspace = NSWorkspace.shared.notificationCenter
         changes = system.publisher(for: .NSSystemClockDidChange)
@@ -34,11 +23,6 @@ final class WallClock: ObservableObject {
 
     func refresh() {
         update?.cancel()
-        guard isVisible else {
-            if time != nil { time = nil }
-            return
-        }
-
         let sample = Self.reading(at: now())
         let deadline = ContinuousClock.now + .seconds(sample.delay)
         if time != sample.text { time = sample.text }

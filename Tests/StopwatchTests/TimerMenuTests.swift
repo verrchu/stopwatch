@@ -4,41 +4,18 @@ import Testing
 @testable import Stopwatch
 
 @MainActor
-@Test func openingTheMenuPreservesAnEmptySessionAndOnlyClockVisibilityPersists() throws {
-    let suite = UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
-    let clock = WallClock(defaults: defaults)
+@Test func taskMenuUsesATransientPopoverAndStartsWithAnEmptySession() throws {
     let session = TimerSession()
-    let item = TimerMenu(session: session, clock: clock)
+    let item = TimerMenu(session: session)
     let icon = try #require(item.icon)
     #expect(icon.isTemplate)
     #expect(icon.accessibilityDescription == "Stopwatch")
     #expect(item.popover.behavior == .transient)
     #expect(item.popover.appearance?.name == .darkAqua)
     #expect(item.popover.hasFullSizeContent)
-    #expect(clock.isVisible)
-    #expect(clock.time != nil)
-
-    var closes = 0
-    let menu = TaskMenuView(session: session, clock: clock) { closes += 1 }
     #expect(session.tasks.isEmpty)
     #expect(session.selectedTask == nil)
     #expect(session.timer == .ready)
-    session.addTask("Writing")
-    session.addTask("Reading")
-    let timer = session.timer
-    menu.toggleClock()
-    #expect(closes == 1)
-    #expect(session.timer == timer)
-    #expect(clock.time == nil)
-    let relaunched = WallClock(defaults: try #require(UserDefaults(suiteName: suite)))
-    #expect(!relaunched.isVisible)
-    #expect(defaults.persistentDomain(forName: suite)?.keys.sorted() == ["showClock"])
-    menu.toggleClock()
-    #expect(closes == 2)
-    #expect(clock.time != nil)
-    #expect(WallClock(defaults: defaults).isVisible)
 }
 
 @Test func taskMenuDarkensBrightWindowsAndRespectsTransparencySettings() {
@@ -73,7 +50,7 @@ import Testing
     let clock = WallClock()
     let panel = TimerView(session: session, clock: clock)
     var closes = 0
-    let menu = TaskMenuView(session: session, clock: clock) { closes += 1 }
+    let menu = TaskMenuView(session: session) { closes += 1 }
     session.addTask("Writing")
     session.addTask("Reading")
     let running = session.timer
@@ -101,14 +78,11 @@ import Testing
 }
 
 @MainActor
-@Test func longNamesAndLargeListsKeepTheMenuAndOverlayInBounds() throws {
-    let suite = UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
-    let clock = WallClock(defaults: defaults)
+@Test func longNamesAndLargeListsKeepTheMenuAndOverlayInBounds() {
+    let clock = WallClock()
     let session = TimerSession()
     func menuSize() -> CGSize {
-        NSHostingView(rootView: TaskMenuView(session: session, clock: clock) {}).fittingSize
+        NSHostingView(rootView: TaskMenuView(session: session) {}).fittingSize
     }
     let empty = menuSize()
     #expect(empty.width == 356)
@@ -120,13 +94,10 @@ import Testing
     #expect(five.height > empty.height)
     session.addTask(String(repeating: "paragraph ", count: 40) + "Draft")
     #expect(menuSize() == five)
-    for showClock in [true, false] {
-        clock.isVisible = showClock
-        let host = NSHostingView(rootView: TimerView(session: session, clock: clock))
-        #expect(host.fittingSize == TimerShape.size(onBreak: false))
-    }
+    let running = NSHostingView(rootView: TimerView(session: session, clock: clock))
+    #expect(running.fittingSize == TimerShape.size(onBreak: false))
     session.perform(.choose)
     session.perform(.takeBreak)
-    let host = NSHostingView(rootView: TimerView(session: session, clock: clock))
-    #expect(host.fittingSize == TimerShape.size(onBreak: true))
+    let onBreak = NSHostingView(rootView: TimerView(session: session, clock: clock))
+    #expect(onBreak.fittingSize == TimerShape.size(onBreak: true))
 }
