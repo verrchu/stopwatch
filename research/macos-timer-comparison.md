@@ -13,6 +13,9 @@ of charge and without sign-in, sync or telemetry.
 
 ## What to try first
 
+> **25 December 2026 · Design decision.** The [current app](../README.md#start-or-switch-tasks)
+> requires a name for the first task. The unnamed starts below were an earlier proposal.
+
 | Decision | Candidate interaction | Trade-off |
 | --- | --- | --- |
 | Start | [Toggl](#toggl) lets you fill in details later. | Unnamed entries look alike. |

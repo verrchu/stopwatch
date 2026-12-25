@@ -32,7 +32,7 @@ func reduceMotionKeepsBothButtonTreatmentsWithoutAnimation(hovered: Bool) {
     var timer = Stopwatch.ready
     let now = ContinuousClock.now
     for (name, action, symbol, label, next) in [
-        ("Ready", "Start timer", "play.fill", "Session", Stopwatch.Action.start),
+        ("Ready", "Play", "play.fill", "Session", Stopwatch.Action.start),
         ("Running", "Choose Break or Pause", "pause.fill", "Session", .pause),
         ("Paused", "Start a new session", "play.fill", "Last session", .start),
         ("Running", "Choose Break or Pause", "pause.fill", "Session", .takeBreak),
@@ -40,6 +40,7 @@ func reduceMotionKeepsBothButtonTreatmentsWithoutAnimation(hovered: Bool) {
     ] {
         let status = TimerStatus(timer)
         #expect(timer.reading(at: now) == .init(session: .zero, total: .zero))
+        #expect(status.display(.zero) == (timer == .ready ? "--:--:--" : "00:00:00"))
         #expect(status.name == name)
         #expect(status.action == action)
         #expect(status.symbol == symbol)

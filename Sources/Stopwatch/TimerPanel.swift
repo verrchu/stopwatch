@@ -58,16 +58,19 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     private let display: DisplayID
     private var placement: TimerPlacement
     private let session: TimerSession
+    private let editor: FirstTaskEditor
     private var press = TimerPress()
     private var breakChanges: AnyCancellable?
 
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool { editor.isEditing }
 
     init(session: TimerSession, clock: WallClock, display: DisplayID, visibleFrame: NSRect) {
         self.display = display
         self.session = session
         placement = TimerPlacement(visibleFrame: visibleFrame)
-        let view = TimerHostingView(rootView: TimerView(session: session, clock: clock))
+        let timer = TimerView(session: session, clock: clock)
+        editor = timer.editor
+        let view = TimerHostingView(rootView: timer)
         view.sizingOptions = []
         let size = TimerView.size
         super.init(contentRect: NSRect(origin: placement.origin(for: size), size: size),
@@ -83,23 +86,42 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         becomesKeyOnlyIfNeeded = true
         collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications]
         delegate = self
+        editor.editingChanged = { [weak self] in self?.updateKeyboardFocus() }
         breakChanges = session.breakChanges.sink { [weak self] onBreak in
             self?.position(onBreak: onBreak)
         }
     }
 
     func windowWillClose(_ notification: Notification) {
+        editor.editingChanged = nil
+        editor.perform(.cancel)
         breakChanges = nil
     }
 
+    private func updateKeyboardFocus() {
+        press = TimerPress()
+        if editor.isEditing {
+            makeKey()
+        } else if isKeyWindow {
+            // Return keyboard input to the active app without activating Stopwatch.
+            makeFirstResponder(nil)
+            orderOut(nil)
+            orderFront(nil)
+        }
+    }
+
     override func sendEvent(_ event: NSEvent) {
-        switch press.handle(event, in: frame, for: session.timer) {
-        case .forward: super.sendEvent(event)
+        switch press.handle(event, in: frame, for: session.timer, editing: editor.isEditing) {
+        case .forward:
+            if event.type == .leftMouseDown, editor.isEditing,
+               !event.modifierFlags.contains(.control) { makeKey() }
+            super.sendEvent(event)
         case .consume: break
         case .drag(let proposed):
             press.applyDrag(proposed, to: &placement)
             position()
         case .perform(let action): session.perform(action)
+        case .edit(let action): editor.perform(action)
         }
     }
 

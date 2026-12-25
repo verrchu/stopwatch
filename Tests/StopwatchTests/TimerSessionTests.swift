@@ -12,7 +12,7 @@ import Testing
     #expect(laptop.session.timer == .ready)
     #expect(external.session.timer == .ready)
 
-    laptop.session.perform(.start, at: start)
+    laptop.session.addTask("Writing", at: start)
     #expect(external.session.timer.isRunning)
     external.session.perform(.choose, at: start + .milliseconds(1500))
     external.session.perform(.takeBreak, at: start + .milliseconds(1500))
@@ -40,7 +40,7 @@ import Testing
     let session = TimerSession()
     let clock = WallClock()
     let start = ContinuousClock.now
-    session.perform(.start, at: start)
+    session.addTask("Writing", at: start)
     session.perform(.choose, at: start + .seconds(2))
     session.perform(.takeBreak, at: start + .seconds(2))
     session.perform(.start, at: start + .seconds(10))
@@ -68,17 +68,17 @@ import Testing
     }
     defer { observation.cancel() }
     let start = ContinuousClock.now
-    session.perform(.start, at: start)
+    session.addTask("Writing", at: start)
     session.perform(.choose, at: start + .seconds(2720))
     session.perform(.takeBreak, at: start + .seconds(2720))
     session.perform(.start, at: start + .seconds(3032))
     session.perform(.choose, at: start + .seconds(3033))
     session.perform(.takeBreak, at: start + .seconds(3033))
     #expect(states == [
-        "Ready, No task selected, Session 00:00:00, Task total 00:00:00",
-        "On break, Untitled, Last session 00:45:20, Task total 00:45:20, Break 00:00",
-        "Running, Untitled, Session 00:00:00, Task total 00:45:20",
-        "On break, Untitled, Last session 00:00:01, Task total 00:45:21, Break 00:00"
+        "No task selected. Choose Create Task to start.",
+        "On break, Writing, Last session 00:45:20, Task total 00:45:20, Break 00:00",
+        "Running, Writing, Session 00:00:00, Task total 00:45:20",
+        "On break, Writing, Last session 00:00:01, Task total 00:45:21, Break 00:00"
     ])
 }
 
@@ -94,7 +94,7 @@ import Testing
 
     // Use a past break so the real update task has a missed deadline to catch up on.
     let pause = ContinuousClock.now - .seconds(312)
-    laptop.session.perform(.start, at: pause - .seconds(2720))
+    laptop.session.addTask("Writing", at: pause - .seconds(2720))
     laptop.session.perform(.choose, at: pause)
     laptop.session.perform(.takeBreak, at: pause)
     #expect(session.breakDuration == .zero)
@@ -125,7 +125,7 @@ import Testing
     defer { subscription.cancel() }
 
     let start = ContinuousClock.now - .seconds(20)
-    session.perform(.start, at: start)
+    session.addTask("Writing", at: start)
     session.perform(.choose, at: start + .seconds(10))
     let joined = TimerView(session: session, clock: clock)
     #expect(joined.session.timer.isChoosing)

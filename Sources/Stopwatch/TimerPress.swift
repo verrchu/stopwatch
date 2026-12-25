@@ -7,11 +7,12 @@ struct TimerPress {
         case consume
         case drag(CGRect)
         case perform(Stopwatch.Action)
+        case edit(FirstTaskEditor.Action)
     }
 
-    private var press: (point: CGPoint, timer: Stopwatch)?
+    private var press: (point: CGPoint, timer: Stopwatch, action: Action?)?
     private var dragging = false
-    private var forwardingContextClick = false
+    private var forwarding = false
 
     mutating func applyDrag(_ proposed: CGRect, to placement: inout TimerPlacement) {
         // Shift the grab only by the distance past each edge. Use the clamped target
@@ -22,24 +23,28 @@ struct TimerPress {
     }
 
     mutating func handle(
-        _ event: NSEvent, in frame: CGRect, for timer: Stopwatch
+        _ event: NSEvent, in frame: CGRect, for timer: Stopwatch, editing: Bool = false
     ) -> Action {
         switch event.type {
         case .leftMouseDown:
             self = TimerPress()
-            if event.modifierFlags.contains(.control) {
-                forwardingContextClick = true
+            let point = event.locationInWindow
+            let action = TimerShape.action(at: point, in: frame.size, for: timer, editing: editing)
+            // Text selection and context clicks need the entire native event sequence.
+            if event.modifierFlags.contains(.control) || action == .forward {
+                forwarding = true
                 return .forward
             }
-            let point = event.locationInWindow
-            if TimerShape.contains(windowPoint: point, in: frame.size) { press = (point, timer) }
+            if TimerShape.contains(windowPoint: point, in: frame.size) {
+                press = (point, timer, action)
+            }
             return .consume
         case .leftMouseDragged, .leftMouseUp:
-            if forwardingContextClick {
+            if forwarding {
                 if event.type == .leftMouseUp { self = TimerPress() }
                 return .forward
             }
-            guard let (grab, original) = press else {
+            guard let (grab, original, action) = press else {
                 self = TimerPress()
                 return .consume
             }
@@ -52,12 +57,12 @@ struct TimerPress {
                 return dragging ? .drag(frame.offsetBy(dx: dx, dy: dy)) : .consume
             }
             defer { self = TimerPress() }
-            guard !dragging, !event.modifierFlags.contains(.control), timer == original,
-                  let action = TimerShape.action(at: grab, in: frame.size, for: timer),
-                  action == TimerShape.action(at: point, in: frame.size, for: timer) else {
+            guard !dragging, !event.modifierFlags.contains(.control), timer == original, let action,
+                  action == TimerShape.action(at: point, in: frame.size, for: timer,
+                                              editing: editing) else {
                 return .consume
             }
-            return .perform(action)
+            return action
         case .rightMouseDown:
             self = TimerPress()
             return .forward

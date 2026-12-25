@@ -87,7 +87,11 @@ private func waitForClock(_ clock: WallClock, at date: Date) async throws {
     defer { first.cancel(); second.cancel() }
     let actions: [Stopwatch.Action?] = [nil, .start, .choose, .pause, .start, .choose, .takeBreak]
     for action in actions {
-        if let action { session.perform(action) }
+        if action == .start, session.selectedTask == nil {
+            session.addTask("Writing")
+        } else if let action {
+            session.perform(action)
+        }
         let state = session.timer
         let count = laptopTimes.count
         now = now.addingTimeInterval(60)
