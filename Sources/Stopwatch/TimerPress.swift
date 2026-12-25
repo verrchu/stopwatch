@@ -9,12 +9,12 @@ struct TimerPress {
         case perform(Stopwatch.Action)
     }
 
-    private var press: (point: CGPoint, timer: Stopwatch, onClock: Bool)?
+    private var press: (point: CGPoint, timer: Stopwatch)?
     private var dragging = false
     private var forwardingContextClick = false
 
     mutating func handle(
-        _ event: NSEvent, in frame: CGRect, for timer: Stopwatch, onClock: Bool = false
+        _ event: NSEvent, in frame: CGRect, for timer: Stopwatch
     ) -> Action {
         switch event.type {
         case .leftMouseDown:
@@ -24,17 +24,14 @@ struct TimerPress {
                 return .forward
             }
             let point = event.locationInWindow
-            let inside = onClock
-                ? TimerShape.contains(point, inCapsule: CGRect(origin: .zero, size: ClockView.size))
-                : TimerShape.contains(windowPoint: point, in: frame.size)
-            if inside { press = (point, timer, onClock) }
+            if TimerShape.contains(windowPoint: point, in: frame.size) { press = (point, timer) }
             return .consume
         case .leftMouseDragged, .leftMouseUp:
             if forwardingContextClick {
                 if event.type == .leftMouseUp { self = TimerPress() }
                 return .forward
             }
-            guard let (grab, original, clockGrab) = press, clockGrab == onClock else {
+            guard let (grab, original) = press else {
                 self = TimerPress()
                 return .consume
             }
@@ -47,7 +44,7 @@ struct TimerPress {
                 return dragging ? .drag(frame.offsetBy(dx: dx, dy: dy)) : .consume
             }
             defer { self = TimerPress() }
-            guard !onClock, !dragging, !event.modifierFlags.contains(.control), timer == original,
+            guard !dragging, !event.modifierFlags.contains(.control), timer == original,
                   let action = TimerShape.action(at: grab, in: frame.size, for: timer),
                   action == TimerShape.action(at: point, in: frame.size, for: timer) else {
                 return .consume

@@ -89,7 +89,7 @@ printf '%s\n' '#include <unistd.h>' 'int main() { sleep(60); }' | clang -x c - -
 "$binary" &
 pid=$!
 expect_failure 'running copy'
-grep -q 'Quitting clears' "$tmp/log"
+grep -q 'Quitting clears all tasks and timer readings' "$tmp/log"
 kill -0 "$pid"
 mv "$app" "$tmp/Other.app"
 ditto "$build" "$app"

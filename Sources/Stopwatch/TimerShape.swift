@@ -2,6 +2,10 @@ import SwiftUI
 
 /// Shared bounds for SwiftUI rendering, AppKit window placement and pointer hit testing.
 struct TimerShape: Shape {
+    static let enclosure = RoundedRectangle(cornerRadius: 48, style: .continuous)
+    static let headerHeight: CGFloat = 50
+    static let margin: CGFloat = 7
+    static let capsule = CGSize(width: 470, height: 82)
     static let bubbleSize = CGSize(width: 120, height: 40)
     static let columnWidth: CGFloat = 198
     static let symbolSize: CGFloat = 41
@@ -9,10 +13,9 @@ struct TimerShape: Shape {
     static let inset = (TimerView.size.width - symbolSize - 2 * columnWidth) / 2
     static let bubbleLeft = inset + symbolSize + (columnWidth - bubbleSize.width) / 2
 
-    static func size(onBreak: Bool, scale: CGFloat) -> CGSize {
+    static func size(onBreak: Bool) -> CGSize {
         var size = TimerView.size
-        // Center the bubble under Session, two physical pixels above the 93 pt baseline.
-        if onBreak { size.height = 93 - 2 / scale + bubbleSize.height / 2 }
+        if onBreak { size.height += 27 }
         return size
     }
 
@@ -21,7 +24,7 @@ struct TimerShape: Shape {
         at windowPoint: CGPoint, in size: CGSize, for timer: Stopwatch
     ) -> Stopwatch.Action? {
         let point = viewPoint(windowPoint, in: size)
-        let midY = TimerView.size.height / 2
+        let midY = TimerView.size.height - margin - capsule.height / 2
         let symbol = CGRect(x: inset, y: midY - symbolSize / 2, width: symbolSize, height: symbolSize)
         if contains(point, inCapsule: symbol) { return timer.primaryAction ?? .back }
         guard timer.isChoosing else { return nil }
@@ -44,7 +47,7 @@ struct TimerShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        var path = Capsule().path(in: CGRect(origin: rect.origin, size: TimerView.size))
+        var path = Self.enclosure.path(in: CGRect(origin: rect.origin, size: TimerView.size))
         if rect.height > TimerView.size.height {
             let origin = CGPoint(x: rect.minX + Self.bubbleLeft, y: rect.maxY - Self.bubbleSize.height)
             path.addPath(Capsule().path(in: CGRect(origin: origin, size: Self.bubbleSize)))

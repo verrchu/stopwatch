@@ -1,34 +1,90 @@
 import Combine
+import Foundation
 
-/// One shared clock sample for the work and break readings on every panel.
+/// Publish each task change and clock sample to the menu and every panel together.
 @MainActor
 final class TimerSession: ObservableObject {
-    @Published private var sample = (timer: Stopwatch.ready, now: ContinuousClock.now)
+    private struct Sample {
+        var names: [String] = []
+        var selected: String?
+        // Only inactive tasks need a saved duration. The stopwatch owns the selected task.
+        var inactive: [String: Duration] = [:]
+        var timer = Stopwatch.ready
+        var now = ContinuousClock.now
+    }
+
+    @Published private var sample = Sample()
     private let didChangeBreak = PassthroughSubject<Bool, Never>()
     private var updates: Task<Void, Never>?
 
     var timer: Stopwatch { sample.timer }
     var reading: Stopwatch.Reading { timer.reading(at: sample.now) }
     var breakDuration: Duration? { timer.breakStart?.duration(to: sample.now) }
+    var tasks: [String] { sample.names }
+    var selectedTask: String? { sample.selected }
+
+    func total(for name: String) -> Duration {
+        selectedTask == name ? reading.total : sample.inactive[name] ?? .zero
+    }
 
     var breakChanges: some Publisher<Bool, Never> {
         didChangeBreak.prepend(timer.breakStart != nil).removeDuplicates()
     }
 
-    func perform(_ action: Stopwatch.Action, at now: ContinuousClock.Instant = .now) {
-        var next = timer
-        next.perform(action, at: now)
-        guard next != timer else { return }
-        sample = (next, now)
-        // The same work clock continues through the choice and Back.
-        if action == .choose || action == .back { return }
+    @discardableResult
+    func addTask(_ draft: String, at now: ContinuousClock.Instant = .now) -> Bool {
+        let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, !name.contains(where: \.isNewline),
+              !tasks.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
+        else { return false }
+        switchTask(to: name, at: now)
+        return true
+    }
 
+    func selectTask(_ name: String, at now: ContinuousClock.Instant = .now) {
+        if name == selectedTask {
+            // Play resumes a stopped task. Selecting the running name leaves its session alone.
+            perform(.start, at: now)
+        } else if sample.inactive[name] != nil {
+            switchTask(to: name, at: now)
+        }
+    }
+
+    private func switchTask(to name: String, at now: ContinuousClock.Instant) {
+        var next = sample
+        if let old = selectedTask {
+            next.inactive[old] = timer.completedReading(at: now).total
+        }
+        let previous = next.inactive.removeValue(forKey: name)
+        if previous == nil { next.names.append(name) }
+        next.selected = name
+        next.timer = .running(since: now, previous: previous ?? .zero, choosing: false)
+        publish(next, at: now)
+    }
+
+    func perform(_ action: Stopwatch.Action, at now: ContinuousClock.Instant = .now) {
+        if action == .start, selectedTask == nil {
+            addTask("Untitled", at: now)
+            return
+        }
+        var next = sample
+        next.timer.perform(action, at: now)
+        guard next.timer != timer else { return }
+        publish(next, at: now, keepTick: action == .choose || action == .back)
+    }
+
+    private func publish(_ state: Sample, at now: ContinuousClock.Instant, keepTick: Bool = false) {
+        var next = state
+        next.now = now
+        sample = next
+        // The same work clock continues through the choice and Back.
+        if keepTick { return }
         updates?.cancel()
         // A panel resize lays out SwiftUI synchronously. @Published sends before the
         // assignment, so notify panels separately once the new reading is available.
-        didChangeBreak.send(next.breakStart != nil)
+        didChangeBreak.send(next.timer.breakStart != nil)
 
-        guard next.nextDisplayChange(after: now) != nil else { return }
+        guard next.timer.nextDisplayChange(after: now) != nil else { return }
         updates = Task { [weak self] in
             var tick = now
             while let deadline = self?.timer.nextDisplayChange(after: tick) {

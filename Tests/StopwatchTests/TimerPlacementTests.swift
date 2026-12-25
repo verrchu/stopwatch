@@ -10,12 +10,11 @@ private let panelSize = NSSize(width: 300, height: 60)
     #expect(placement.origin(for: panelSize) == NSPoint(x: -316, y: 732))
 }
 
-@Test(arguments: [CGFloat(1), CGFloat(2)])
-func breakKeepsTheTopRightAnchorUnlessTheBubbleWouldClip(scale: CGFloat) {
-    let active = TimerShape.size(onBreak: false, scale: scale)
-    let expanded = TimerShape.size(onBreak: true, scale: scale)
-    #expect(active == CGSize(width: 470, height: 82))
-    #expect(expanded == CGSize(width: 470, height: scale == 1 ? 111 : 112))
+@Test func breakKeepsTheTopRightAnchorUnlessTheBubbleWouldClip() {
+    let active = TimerShape.size(onBreak: false)
+    let expanded = TimerShape.size(onBreak: true)
+    #expect(active == CGSize(width: 484, height: 140))
+    #expect(expanded == CGSize(width: 484, height: 167))
     var placement = TimerPlacement(visibleFrame: visible)
     let top = placement.origin(for: active).y + active.height
     #expect(placement.origin(for: expanded).y + expanded.height == top)
@@ -26,10 +25,9 @@ func breakKeepsTheTopRightAnchorUnlessTheBubbleWouldClip(scale: CGFloat) {
     #expect(placement.origin(for: active) == bottom.origin)
 }
 
-@Test(arguments: [CGFloat(1), CGFloat(2)])
-func draggingABreakPanelPastTheDockKeepsItsVisibleAnchorOnRestart(scale: CGFloat) {
-    let active = TimerShape.size(onBreak: false, scale: scale)
-    let expanded = TimerShape.size(onBreak: true, scale: scale)
+@Test func draggingABreakPanelPastTheDockKeepsItsVisibleAnchorOnRestart() {
+    let active = TimerShape.size(onBreak: false)
+    let expanded = TimerShape.size(onBreak: true)
     var placement = TimerPlacement(visibleFrame: visible)
     let dragged = CGRect(origin: visible.origin, size: expanded).offsetBy(dx: 120, dy: -45)
     placement.move(to: dragged)
@@ -60,20 +58,20 @@ func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
     var laptop = TimerPlacement(visibleFrame: NSRect(x: 0, y: 62, width: 1512, height: 887))
     var external = TimerPlacement(visibleFrame: NSRect(x: 1512, y: -458, width: 2560, height: 1440))
     let size = TimerView.size
-    #expect(laptop.origin(for: size) == NSPoint(x: 1026, y: 851))
-    #expect(external.origin(for: size) == NSPoint(x: 3586, y: 884))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1012, y: 793))
+    #expect(external.origin(for: size) == NSPoint(x: 3572, y: 826))
 
     external.move(to: NSRect(origin: NSPoint(x: 1600, y: -400), size: size))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1026, y: 851))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1012, y: 793))
     #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
 
     laptop.move(to: NSRect(origin: NSPoint(x: 2400, y: 300), size: size))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1042, y: 300))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1028, y: 300))
     #expect(external.origin(for: size) == NSPoint(x: 1600, y: -400))
 
     external.move(to: NSRect(origin: NSPoint(x: 700, y: 450), size: size))
     #expect(external.origin(for: size) == NSPoint(x: 1512, y: 450))
-    #expect(laptop.origin(for: size) == NSPoint(x: 1042, y: 300))
+    #expect(laptop.origin(for: size) == NSPoint(x: 1028, y: 300))
 }
 
 @Test func rearrangingAndResizingDisplaysRetainsAVisiblePosition() {
@@ -87,36 +85,20 @@ func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
     #expect(placement.origin(for: panelSize) == NSPoint(x: 400, y: 100))
 }
 
-@Test(arguments: [CGFloat(1), CGFloat(2)])
-func clockLeavesAGapAndFitsAtAllEdgesWithAndWithoutABreak(scale: CGFloat) {
-    var placement = TimerPlacement(visibleFrame: visible, showsClock: true)
-    let active = TimerView.size
-    let initial = CGRect(origin: placement.origin(for: active), size: active)
-    let clock = ClockView.frame(above: initial)
+@Test(arguments: [false, true])
+func taskHeaderFitsWithTheWholeTimerAtEveryEdge(onBreak: Bool) {
+    var placement = TimerPlacement(visibleFrame: visible)
+    let size = TimerShape.size(onBreak: onBreak)
+    let initial = CGRect(origin: placement.origin(for: size), size: size)
     #expect(initial.maxX == visible.maxX - 16)
-    #expect(clock.maxY == visible.maxY - 16)
-    #expect(clock.size == CGSize(width: 129, height: 54))
-    #expect(clock.minX == initial.minX)
-    #expect(clock.minY == initial.maxY + 7)
-    placement.showsClock = false
-    #expect(placement.origin(for: active) == initial.origin)
+    #expect(initial.maxY == visible.maxY - 16)
+    #expect(TimerShape.capsule == CGSize(width: 470, height: 82))
 
     for x in [visible.minX - 100, visible.maxX] {
         for y in [visible.minY - 100, visible.maxY] {
-            for rest in [false, true] {
-                let size = TimerShape.size(onBreak: rest, scale: scale)
-                placement.showsClock = false
-                placement.move(to: CGRect(origin: CGPoint(x: x, y: y), size: size))
-                let hidden = CGRect(origin: placement.origin(for: size), size: size)
-                placement.showsClock = true
-                let shown = CGRect(origin: placement.origin(for: size), size: size)
-                let above = ClockView.frame(above: shown)
-                #expect(visible.contains(shown.union(above)))
-                #expect(above.minX == hidden.minX)
-                #expect(above.maxY == min(visible.maxY, hidden.maxY + 61))
-                placement.showsClock = false
-                #expect(placement.origin(for: size) == hidden.origin)
-            }
+            placement.move(to: CGRect(origin: CGPoint(x: x, y: y), size: size))
+            let frame = CGRect(origin: placement.origin(for: size), size: size)
+            #expect(visible.contains(frame))
         }
     }
 }

@@ -3,7 +3,7 @@ import Combine
 
 /// One local clock for every display. Hiding it stops minute updates, never elapsed time.
 @MainActor
-final class WallClock {
+final class WallClock: ObservableObject {
     @Published private(set) var time: String?
     private let defaults: UserDefaults
     private let now: () -> Date

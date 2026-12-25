@@ -47,6 +47,14 @@ enum Stopwatch: Equatable {
         }
     }
 
+    /// Round once when a session ends, whether by switching tasks, pausing or taking a break.
+    func completedReading(at now: ContinuousClock.Instant) -> Reading {
+        guard case let .running(since, previous, _) = self else { return reading(at: now) }
+        let elapsed = since.duration(to: now)
+        let rounded = Duration.seconds((elapsed + .milliseconds(500)).components.seconds)
+        return Reading(session: rounded, total: previous + rounded)
+    }
+
     func nextDisplayChange(after now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
         let since: ContinuousClock.Instant
         switch self {
@@ -65,12 +73,8 @@ enum Stopwatch: Equatable {
              let (.running(since, previous, true), .back):
             // The confirmation changes the controls only. Keep the original tick schedule.
             self = .running(since: since, previous: previous, choosing: action == .choose)
-        case let (.running(since, previous, true), .pause),
-             let (.running(since, previous, true), .takeBreak):
-            // Round once at the decision so the next session starts with a whole-second total.
-            let elapsed = since.duration(to: now)
-            let rounded = Duration.seconds((elapsed + .milliseconds(500)).components.seconds)
-            let last = Reading(session: rounded, total: previous + rounded)
+        case (.running(_, _, true), .pause), (.running(_, _, true), .takeBreak):
+            let last = completedReading(at: now)
             self = action == .pause ? .paused(last) : .onBreak(last, since: now)
         default:
             // An action on another display may already have changed the controls.
