@@ -4,10 +4,10 @@ import Testing
 @testable import Stopwatch
 
 @MainActor
-@Test func taskMenuUsesATransientPopoverAndStartsWithAnEmptySession() throws {
+@Test func taskMenuUsesATransientPopoverAndStartsWithAnEmptySession() {
     let session = TimerSession()
     let item = TimerMenu(session: session)
-    let icon = try #require(item.icon)
+    let icon = item.icon
     #expect(icon.isTemplate)
     #expect(icon.accessibilityDescription == "Stopwatch")
     #expect(item.popover.behavior == .transient)

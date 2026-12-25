@@ -4,14 +4,13 @@ import SwiftUI
 final class TimerMenu: NSObject, NSPopoverDelegate {
     private let name = "Stopwatch"
     private let session: TimerSession
-    let icon: NSImage?
+    let icon: NSImage
     let popover = NSPopover()
 
     init(session: TimerSession) {
         self.session = session
-        icon = NSImage(systemSymbolName: "timer", accessibilityDescription: name)
+        icon = MenuBarIcon.image(accessibilityDescription: name)
         super.init()
-        icon?.isTemplate = true
         popover.behavior = .transient
         popover.appearance = NSAppearance(named: .darkAqua)
         // Extend the backing through the arrow while controls stay in the safe area.
