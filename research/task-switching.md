@@ -3,8 +3,9 @@
 **25 December 2026 · [Design #69][issue] · [Implemented in #71][build]**
 
 These mockups and notes describe the original task switcher from 25 December 2026.
-[Issue #84][clock] later removed **Show Clock**. See the [current task controls][controls]
-and [local time display][time] for the latest behavior.
+[Issue #84][clock] later removed **Show Clock**. [Issue #73][first] replaced the automatic
+**Untitled** shortcut with a name field. See the [current task controls][controls] and
+[local time display][time] for the latest behavior.
 
 In the [chosen design][readings], **Session** measures the latest stretch of work on the
 selected task. **Task total** adds up that task’s sessions, including the current one.
@@ -65,6 +66,7 @@ informed the menu design. The [app history](../CHANGELOG.md#task-switching) show
 [issue]: https://github.com/verrchu/stopwatch/issues/69
 [build]: https://github.com/verrchu/stopwatch/issues/71
 [clock]: https://github.com/verrchu/stopwatch/issues/84
+[first]: ../CHANGELOG.md#create-task-on-the-timer
 [controls]: ../README.md#start-or-switch-tasks
 [time]: ../README.md#local-time
 [layout]: https://github.com/verrchu/stopwatch/issues/69#issuecomment-8074999284

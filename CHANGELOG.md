@@ -23,9 +23,42 @@
 | [Task menu contrast][menu] | [Fix dragging (#79)][i79] | [Screen edges][edges] |
 | [Screen edges][edges] | [Remove Show Clock (#84)][i84] | [Permanent clock][always] |
 | [Permanent clock][always] | [Match the app icon (#72)][i72] | [Menu bar rings][rings] |
-| [Menu bar rings][rings] | [Create a task (#81)][i81] | **[Empty menu][empty] (current)** |
+| [Menu bar rings][rings] | [Create a task (#81)][i81] | [Empty menu][empty] |
+| [Empty menu][empty] | [Name the first task (#73)][i73] | **[First task][first] (current)** |
 
 ## 25 December 2026
+
+### Create Task on the timer
+
+[Issue #73][i73] brought **Create Task** from the [empty menu][empty] to the timer header.
+It replaces “No task selected”. Both readings now show `--:--:--` before the first task
+starts. The greyed-out **Play** button can no longer create **Untitled** automatically.
+You can still enter that name yourself. [Source at `6c88c8d`][s73]
+
+![Create Task beside the clock and in the menu, with disabled Play and dashes below][c73]
+
+![Writing in the task name field beside a mint Start triangle and a white Cancel cross][c73entry]
+
+These 2× captures show the native views on a synthetic background. The sample clock reads
+`09:18`. In the second image, **Writing** is still a draft. Pressing Return starts both
+readings at `00:00:00` and replaces the grey triangle with mint pause bars.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder. A dark
+  glass timer floats near the top right of each display across Spaces. Drag each copy
+  independently. Within the name field, dragging selects text.
+- **Start** — Click **Create Task** beside the clock or in the menu under the rings. Type a
+  unique, nonblank name on one line. Press Return, click the mint triangle on the timer
+  or click **Start** in the menu. **×** or Escape cancels. Starting the first task clears
+  any other drafts and shows that task on every display.
+- **Track** — The 24-hour local clock and task name sit above Session and Task total.
+  Both readings tick together in `HH:MM:SS`. The [running task][c72] has a mint highlight
+  and **Pause** bars in the menu. **New Task…** adds another task. Choosing a different
+  task pauses the old one and starts a fresh session with the chosen task’s own total.
+- **Stop** — Click **Pause** on the timer or in the menu. Work counts while you choose.
+  **Back** continues the session. **Break** and **Pause** freeze both readings. Only
+  **Break** adds a cup bubble timing your break. **Play** starts a fresh session.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, readings and any timed break.
 
 ### Create Task in the empty menu
 
@@ -606,7 +639,10 @@ button to start, stop and resume. There was no app to run yet.
 [always]: #local-time-in-every-state
 [rings]: #rings-and-beam-in-the-menu-bar
 [empty]: #create-task-in-the-empty-menu
+[first]: #create-task-on-the-timer
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c73]: docs/changelog/issue-73-empty-widget.png
+[c73entry]: docs/changelog/issue-73-name-entry.png
 [c81]: docs/changelog/issue-81-empty-menu.png
 [c72]: docs/changelog/issue-72-menu-icon.png
 [c72detail]: docs/changelog/issue-72-icon-detail.png
@@ -629,6 +665,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s73]: https://github.com/verrchu/stopwatch/tree/6c88c8d883e3f70bb18616d5c787d303594133f4
 [s81]: https://github.com/verrchu/stopwatch/tree/58c4d553f696f44e14fc31093247dbb8d5cc534b
 [s72]: https://github.com/verrchu/stopwatch/tree/9ff315fec9eeb33cd6f6d7b37d7eea8ad2d477e6
 [s84]: https://github.com/verrchu/stopwatch/tree/23a7044c4ec81488957d3f8544b480683cebe523
@@ -656,6 +693,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i73]: https://github.com/verrchu/stopwatch/issues/73
 [i81]: https://github.com/verrchu/stopwatch/issues/81
 [i72]: https://github.com/verrchu/stopwatch/issues/72
 [i84]: https://github.com/verrchu/stopwatch/issues/84

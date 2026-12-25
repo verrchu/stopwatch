@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#create-task-in-the-empty-menu) or
+[See the current app](CHANGELOG.md#create-task-on-the-timer) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -58,19 +58,23 @@ GitHub download.
 
 ## Start or switch tasks
 
-Each launch starts with an empty list, no selection and two zero readings.
+Each launch starts with an empty list. Session and Task total show `--:--:--` and the
+round **Play** button is disabled.
 
-1. Click the rings in the menu bar and choose **Create Task**. Type a name where the
-   button was. Click **Start** or press Return to begin. Click **×** or press Escape
-   to cancel. To start without a name, click **Play** on the timer while the list is
-   empty. Stopwatch adds **Untitled** to the list and starts it.
-2. Reopen the menu to see each task’s time. A mint highlight and **Pause** bars mark the
+1. Click **Create Task** beside the clock on any display, or click the rings in the menu bar
+   and choose **Create Task**. Type a name where the button was.
+2. Press Return to start. You can also click the mint triangle beside the name or **Start**
+   in the menu. Click **×** or press Escape to cancel. Starting a task clears any other
+   drafts of the first task and shows the same running task on every display.
+3. Open the menu to see each task’s time. A mint highlight and **Pause** bars mark the
    running task. Hover over a shortened name to see it in full. Choose **New Task…**
-   to add another task. Use a unique name on one line. Stopwatch trims spaces at the
-   ends and ignores case when checking for duplicates.
-3. Click another task’s name or **Play** button. Stopwatch pauses the previous task and
+   to add another task.
+4. Click another task’s name or **Play** button. Stopwatch pauses the previous task and
    starts the chosen one immediately. Session starts at zero and Task total picks up
    where you left off. Switching during a timed break ends the break.
+
+Use a unique, nonblank name on one line. Stopwatch trims spaces at the ends and ignores
+case when checking for duplicates. You can type **Untitled** like any other name.
 
 Browsing the menu, cancelling a new task or clicking the running task’s name leaves
 tracking alone. Click **Pause** in its row or on the timer to choose Break or Pause.
@@ -95,7 +99,7 @@ the top and bottom edges of the timer. macOS chooses the color of the rings and 
 to keep them visible on light and dark menu bars.
 
 Play, Pause and Back sit on small translucent circles. Break and Pause use the same
-subtle edge highlights on wider buttons. Hovering brightens just that control. With
+subtle edge highlights on wider buttons. Hovering brightens only enabled buttons. With
 **Reduce Motion** enabled, the highlight changes immediately.
 
 If the timer is hard to read over a bright document, drag it to a darker area. You can
@@ -104,8 +108,8 @@ also enable **Increase Contrast** in macOS to darken both the timer and the task
 
 ## Start, take a break or pause
 
-Click the round **Play** button to start. The white play triangle changes to mint pause
-bars. Click that **Pause** button to replace the readings with three controls.
+When you [start a task](#start-or-switch-tasks), the round button shows mint pause bars.
+Click that **Pause** button to replace the readings with three controls.
 **Work keeps counting while you decide.** You can open the choice on one display and
 finish on another.
 
@@ -128,20 +132,22 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 
 ## Displays and controls
 
-- On the overlay, only the visible buttons change tracking. Press and release inside the same
-  button. Clicking the task name, times, headings, divider or cup bubble leaves tracking alone.
+- Press and release inside the same button. Clicking a task name on the timer, the readings,
+  headings, divider or cup bubble leaves tracking alone. The timer takes keyboard focus only
+  while you enter a task name.
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging
-  from a button also works and leaves any open choice unchanged. The timer stops at the
-  screen edge and moves back as soon as you reverse direction during the drag.
+  from a button moves the timer without pressing the button. Dragging inside the name
+  field selects text. At a screen edge, the timer moves back as soon as you reverse direction.
 - Each copy keeps its position across apps and Spaces. It shifts up if the break bubble
   needs room at the bottom.
 - Connect another display in extended mode to see the same task and readings there.
   Disconnecting it removes only that copy. New timers start at the top right.
-- VoiceOver can read the state, task, work times and any break time from the round button.
-  While choosing, it offers separate Back, Break and Pause buttons with the work readings
-  available on the group. The clock has a separate **Local time** label.
+- With VoiceOver, choose **Create task** to reach **Task name**, **Start task** and
+  **Cancel new task**. Once a task starts, the round button reports its state, name, work
+  times and any break time. While choosing, separate Back, Break and Pause buttons share
+  a group with the work readings. The clock has a separate **Local time** label.
 - To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click the overlay and choose **Quit Stopwatch**.
 
@@ -149,13 +155,15 @@ Quitting closes all overlays and clears the task list, all readings and any time
 
 ## Example workflow
 
-At 09:00, click **Play** on Desktop 1. Switch to a browser on Desktop 2 and back again.
-The timer follows you and keeps counting. Click the round **Pause** button after 9 minutes
-55 seconds. Wait five seconds before choosing **Break**. All ten minutes count toward work.
+On Desktop 1, click **Create Task** beside the clock and type **Writing**. Press Return at
+09:00. Switch to a browser on Desktop 2 and back again. The timer follows you and keeps
+counting. Click **Pause** after 9 minutes 55 seconds. Wait five seconds before choosing
+**Break**. All ten minutes count toward work.
 
 | Moment | Clock | Session | Task total | Break bubble |
 | --- | --- | --- | --- | --- |
-| Before starting | `09:00` | `00:00:00` | `00:00:00` | Hidden |
+| Before starting | `09:00` | `--:--:--` | `--:--:--` | Hidden |
+| Press Return to start Writing | `09:00` | `00:00:00` | `00:00:00` | Hidden |
 | Choose Break after ten minutes | `09:10` | `00:10:00` | `00:10:00` | `00:00` |
 | Five minutes into the break | `09:15` | `00:10:00` | `00:10:00` | `05:00` |
 | Click Play to start the next session | `09:15` | `00:00:00` | `00:10:00` | Hidden |
@@ -175,10 +183,10 @@ again leaves an open timer intact. Quit first to try a changed build. Neither de
 updates your installed copy.
 
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
-folder without launching Stopwatch. Run `swift test` to check first-task creation, name
-validation, switching, per-task totals, fresh sessions, rounding, synchronized ticks,
-delayed choices, breaks, clicks, drags, placement, local time changes, the menu bar
-icon at 1× and 2×, hover highlights and accessibility settings.
+folder without launching Stopwatch. Run `swift test` to check task creation from the timer
+and menu, competing drafts, name validation, switching, per-task totals, fresh sessions,
+rounding, synchronized ticks, delayed choices, breaks, clicks, drags, placement, local time
+changes, the menu bar icon at 1× and 2×, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
