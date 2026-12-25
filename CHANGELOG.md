@@ -21,9 +21,43 @@
 | [App icon][icon] | [Switch tasks (#71)][i71] | [Task switching][tasks] |
 | [Task switching][tasks] | [Darken menu (#78)][i78] | [Task menu contrast][menu] |
 | [Task menu contrast][menu] | [Fix dragging (#79)][i79] | [Screen edges][edges] |
-| [Screen edges][edges] | [Remove Show Clock (#84)][i84] | **[Permanent clock][always] (current)** |
+| [Screen edges][edges] | [Remove Show Clock (#84)][i84] | [Permanent clock][always] |
+| [Permanent clock][always] | [Match the app icon (#72)][i72] | **[Menu bar rings][rings] (current)** |
 
 ## 25 December 2026
+
+### Rings and beam in the menu bar
+
+[Issue #72][i72] replaced the timer symbol in the [previous version][always] with the rings
+and beam from the [app icon][icon]. The outer ring represents the task total. Four segments
+on the inner ring represent sessions. macOS tints the icon to suit the menu bar, including
+when you select it. [Source at `9ff315f`][s72]
+
+![The rings and beam enlarged, then shown on light and dark menu bars][c72detail]
+
+The close-up shows the 18-point icon in its normal and selected states on simulated
+light and dark menu bars.
+
+![The selected menu bar icon above the task list, with Writing highlighted beside the timer][c72]
+
+This 2× view shows the native timer and task menu with sample tasks on a synthetic background.
+At `09:18`, the current Writing session has reached three minutes. Writing has 13 minutes
+in total and Reading has five.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder. A dark
+  glass timer floats near the top right of each display across Spaces. Drag the header,
+  controls or break bubble to move that copy. Click the rings in the menu bar to see tasks.
+- **Start** — Each launch starts with an empty list and zero readings. Click **Play** to
+  start **Untitled**, or choose **New Task…** in the menu, enter a unique name and click
+  **Start**. A mint highlight and **Pause** bars mark the running task.
+- **Track** — The task name and 24-hour local clock sit above Session and Task total.
+  Both readings tick together in large `HH:MM:SS` digits. Choose another task to pause
+  the current one and start a fresh session at zero. Each task keeps its own total.
+- **Stop** — Click **Pause** on the timer or in the menu. Work counts while you choose.
+  **Back** continues the session. **Break** and **Pause** freeze both readings. Only
+  **Break** adds a cup bubble timing your break. Click **Play** to start a new session.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, readings and any timed break.
 
 ### Local time in every state
 
@@ -541,7 +575,10 @@ button to start, stop and resume. There was no app to run yet.
 [menu]: #task-menu-contrast
 [edges]: #dragging-at-screen-edges
 [always]: #local-time-in-every-state
+[rings]: #rings-and-beam-in-the-menu-bar
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c72]: docs/changelog/issue-72-menu-icon.png
+[c72detail]: docs/changelog/issue-72-icon-detail.png
 [c84]: docs/changelog/issue-84-clock.png
 [c78]: docs/changelog/issue-78-light.png
 [c78color]: docs/changelog/issue-78-tasks.png
@@ -561,6 +598,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s72]: https://github.com/verrchu/stopwatch/tree/9ff315fec9eeb33cd6f6d7b37d7eea8ad2d477e6
 [s84]: https://github.com/verrchu/stopwatch/tree/23a7044c4ec81488957d3f8544b480683cebe523
 [s79]: https://github.com/verrchu/stopwatch/tree/17c983e209de8c0df719d97b924d621de8d2fec1
 [s78]: https://github.com/verrchu/stopwatch/tree/f6dd9855eaa7727ceb02b82feeaaa9027c006291
@@ -586,6 +624,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i72]: https://github.com/verrchu/stopwatch/issues/72
 [i84]: https://github.com/verrchu/stopwatch/issues/84
 [i79]: https://github.com/verrchu/stopwatch/issues/79
 [i78]: https://github.com/verrchu/stopwatch/issues/78
