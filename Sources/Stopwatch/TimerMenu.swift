@@ -16,6 +16,8 @@ final class TimerMenu: NSObject, NSPopoverDelegate {
         icon?.isTemplate = true
         popover.behavior = .transient
         popover.appearance = NSAppearance(named: .darkAqua)
+        // Extend the backing through the arrow while controls stay in the safe area.
+        popover.hasFullSizeContent = true
         popover.animates = false
         popover.delegate = self
     }

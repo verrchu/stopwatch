@@ -13,6 +13,15 @@ struct TaskMenuView: View {
 
     @StateObject private var draft = Draft()
     @FocusState private var editing: Bool
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    nonisolated static func backingOpacity(
+        contrast: ColorSchemeContrast, reduceTransparency: Bool
+    ) -> Double {
+        if reduceTransparency { return 1 }
+        return contrast == .increased ? 0.85 : 0.68
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +53,13 @@ struct TaskMenuView: View {
         .fixedSize(horizontal: false, vertical: true)
         .buttonStyle(.plain)
         .foregroundStyle(.white)
+        // A Dark Aqua popover can still sample a white window beneath the mint running row.
+        .background {
+            Color(red: 0.045, green: 0.05, blue: 0.07)
+                .opacity(Self.backingOpacity(contrast: contrast,
+                                             reduceTransparency: reduceTransparency))
+                .ignoresSafeArea()
+        }
         .environment(\.colorScheme, .dark)
         .environment(\.appearsActive, true)
         .onExitCommand { dismiss() }
@@ -129,7 +145,7 @@ struct TaskMenuView: View {
             shape.strokeBorder((running ? mint : .white).opacity(selected ? 0.27 : 0))
                 .allowsHitTesting(false)
         }
-        .modifier(MenuHighlight())
+        .modifier(MenuHighlight(running: running))
     }
 
     private var editor: some View {
@@ -162,7 +178,7 @@ struct TaskMenuView: View {
             }
             if draft.invalid {
                 Text("Enter a new, nonblank name on one line.")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color(red: 1, green: 0.81, blue: 0.55))
             }
         }
         .padding(.vertical, 6)
@@ -222,11 +238,15 @@ struct TaskMenuView: View {
 }
 
 private struct MenuHighlight: ViewModifier {
+    var running = false
     @StateObject private var hover = HoverState()
 
     func body(content: Content) -> some View {
+        // The running row already has a mint fill under its mint digits.
+        let opacity = running ? 0.04 : 0.1
         content
-            .background(.white.opacity(hover.active ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10))
+            .background(.white.opacity(hover.active ? opacity : 0),
+                        in: RoundedRectangle(cornerRadius: 10))
             .onHover { hover.active = $0 }
     }
 }
