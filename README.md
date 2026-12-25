@@ -10,10 +10,10 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#dragging-at-screen-edges) or
+[See the current app](CHANGELOG.md#local-time-in-every-state) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
-[tasks]: docs/changelog/issue-78-tasks.png
+[tasks]: docs/changelog/issue-84-clock.png
 
 ## Product commitments
 
@@ -21,7 +21,7 @@ tracking time away. Both keep your last session and total visible.
   There are no paid plans, subscriptions or in-app purchases.
 - **Local only.** Stopwatch has no accounts or sign-in. All your data stays on your Mac.
   There’s no cloud sync or telemetry. The app keeps tasks and readings in memory and clears
-  them when you quit. It remembers your **Show Clock** preference locally.
+  them when you quit.
 - **Mac desktop only.** We support only macOS on Macs with Apple M-series chips. We don’t
   maintain compatibility with Intel Macs, other platforms or older macOS releases.
 
@@ -75,16 +75,12 @@ For example, write for 10 minutes, read for 5 and write for 3 more. The timer sh
 **Writing**, Session `00:03:00` and Task total `00:13:00`. Reading stays at `00:05:00`
 in the menu. See the [illustrated switching and break flows](research/task-switching.md).
 
-## Show or hide the clock
+## Local time
 
-Click the Stopwatch icon in the macOS menu bar and choose **Show Clock** to switch the
-clock on or off across all displays. It starts on by default and remembers your choice
-after you quit. Changing it leaves your work and break readings alone.
-
-The clock beside the task name shows 24-hour local time in `HH:mm`. It updates
-each minute, even before you start work, while you choose what to do, and during a pause
-or break. It follows changes to the system time or time zone. Hiding the clock centers
-the name and keeps the timer in place.
+The clock beside the task name always shows 24-hour local time in `HH:mm` on every
+display. It updates each minute, even before you start work, while you choose between
+Break and Pause, and during a pause or break. It also updates when your Mac wakes
+or the system time or time zone changes.
 
 ## Appearance
 
@@ -144,8 +140,7 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 - To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click the overlay and choose **Quit Stopwatch**.
 
-Quitting closes all overlays and clears the task list, all readings and any timed break. Stopwatch
-keeps your **Show Clock** setting.
+Quitting closes all overlays and clears the task list, all readings and any timed break.
 
 ## Example workflow
 
@@ -177,8 +172,7 @@ updates your installed copy.
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
 folder without launching Stopwatch. Run `swift test` to check task names, switching, per-task
 totals, fresh sessions, rounding, synchronized ticks, delayed choices, breaks, clicks, drags,
-placement, local time changes, the Show Clock preference, the menu bar item, hover highlights
-and accessibility settings.
+placement, local time changes, the menu bar item, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
