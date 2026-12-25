@@ -82,6 +82,17 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     #expect(press.handle(up, in: moved, for: .ready) == .consume)
 }
 
+private func dragOrigin(
+    _ event: NSEvent, in frame: CGRect, press: inout TimerPress, placement: inout TimerPlacement
+) -> CGPoint {
+    guard case .drag(let proposed) = press.handle(event, in: frame, for: .ready) else {
+        Issue.record("Lost drag before release")
+        return frame.origin
+    }
+    press.applyDrag(proposed, to: &placement)
+    return placement.origin(for: frame.size)
+}
+
 @Test func incrementalDragFollowsThePointerAndStaysOnItsDisplay() throws {
     let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
     var placement = TimerPlacement(visibleFrame: screen)
@@ -89,19 +100,75 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, 33)
     #expect(press.handle(down, in: frame, for: .ready) == .consume)
-    // Two steps to the right, a step past the display edge, then a small move back.
-    for (x, expected) in [(43, -496), (42, -487), (83, -484), (31, -486)] {
+    // Two steps to the right, then a step past the display edge.
+    for (x, expected) in [(43, -496), (42, -487), (83, -484)] {
         let drag = try mouse(.leftMouseDragged, CGFloat(x))
-        guard case .drag(let proposed) = press.handle(drag, in: frame, for: .ready) else {
-            Issue.record("Lost drag before release")
-            return
-        }
-        placement.move(to: proposed)
-        frame.origin = placement.origin(for: frame.size)
+        frame.origin = dragOrigin(drag, in: frame, press: &press, placement: &placement)
         #expect(frame.origin == NSPoint(x: CGFloat(expected), y: 200))
     }
-    let up = try mouse(.leftMouseUp, 33)
+    let up = try mouse(.leftMouseUp, 80)
     #expect(press.handle(up, in: frame, for: .ready) == .consume)
+
+    // A fresh press on Play still needs four points to start a new drag.
+    let jitter = try mouse(.leftMouseDragged, 30)
+    let drag = try mouse(.leftMouseDragged, 29)
+    let release = try mouse(.leftMouseUp, 33)
+    #expect(press.handle(down, in: frame, for: .ready) == .consume)
+    #expect(press.handle(jitter, in: frame, for: .ready) == .consume)
+    let moved = frame.offsetBy(dx: -4, dy: 0)
+    #expect(press.handle(drag, in: frame, for: .ready) == .drag(moved))
+    #expect(press.handle(release, in: moved, for: .ready) == .consume)
+}
+
+@Test(arguments: [
+    (-1, 0), (1, 0), (0, -1), (0, 1),
+    (-1, -1), (-1, 1), (1, -1), (1, 1)
+])
+func dragReversesImmediatelyAtEdgesAndCorners(x: Int, y: Int) throws {
+    let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
+    var placement = TimerPlacement(visibleFrame: screen)
+    let halfX = (screen.width - bounds.width) / 2
+    let halfY = (screen.height - bounds.height) / 2
+    var frame = bounds.offsetBy(dx: screen.minX + halfX, dy: screen.minY + halfY)
+    let edge = frame.offsetBy(dx: CGFloat(x) * halfX, dy: CGFloat(y) * halfY)
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 44, 48)
+    #expect(press.handle(down, in: frame, for: .ready) == .consume)
+
+    // Move the pointer in screen coordinates. AppKit reports it relative to the moving panel.
+    for (overrun, inward) in [(0, 0), (32, 0), (31, 1), (28, 4)] {
+        let drag = try mouse(.leftMouseDragged,
+                             edge.minX + 44 + CGFloat(x * overrun) - frame.minX,
+                             edge.minY + 48 + CGFloat(y * overrun) - frame.minY)
+        frame.origin = dragOrigin(drag, in: frame, press: &press, placement: &placement)
+        #expect(frame == edge.offsetBy(dx: CGFloat(-x * inward), dy: CGFloat(-y * inward)))
+    }
+    let up = try mouse(.leftMouseUp, 44 + CGFloat(x * 32), 48 + CGFloat(y * 32))
+    #expect(press.handle(up, in: frame, for: .ready) == .consume)
+}
+
+@Test(arguments: [CGFloat(-0.5), 0.5], [false, true])
+func halfPointDragsSurviveWindowRounding(step: CGFloat, alongEdge: Bool) throws {
+    let screen = NSRect(x: -1200, y: 48, width: 1200, height: 760)
+    var placement = TimerPlacement(visibleFrame: screen)
+    var frame = bounds.offsetBy(dx: -840, dy: 300)
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 44, 48)
+    #expect(press.handle(down, in: frame, for: .ready) == .consume)
+
+    // Start the drag, then move in half points while the displayed panel rounds down.
+    // At the top edge, keep pushing upward to clamp only the vertical movement.
+    let startX = frame.minX + 8
+    let startY = alongEdge ? screen.maxY - frame.height : frame.minY
+    for i in 0...12 {
+        let x = startX + CGFloat(i) * step
+        let y = startY + (alongEdge ? CGFloat(i) : 0)
+        let drag = try mouse(.leftMouseDragged, x + 44 - frame.minX, y + 48 - frame.minY)
+        frame.origin = dragOrigin(drag, in: frame, press: &press, placement: &placement)
+        frame.origin.x.round(.down)
+    }
+    #expect(frame.minX == startX + 12 * step)
+    #expect(frame.minY == startY)
 }
 
 @Test func ignoreTransparentCornersAndReleasesOutsideTheCapsule() throws {

@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#task-menu-contrast) or
+[See the current app](CHANGELOG.md#dragging-at-screen-edges) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-78-tasks.png
@@ -132,8 +132,10 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging
-  from a button also works and leaves any open choice unchanged. Each copy keeps its
-  position across apps and Spaces. It shifts up if the break bubble needs room at the bottom.
+  from a button also works and leaves any open choice unchanged. The timer stops at the
+  screen edge and moves back as soon as you reverse direction during the drag.
+- Each copy keeps its position across apps and Spaces. It shifts up if the break bubble
+  needs room at the bottom.
 - Connect another display in extended mode to see the same task and readings there.
   Disconnecting it removes only that copy. New timers start at the top right.
 - VoiceOver can read the state, task, work times and any break time from the round button.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One pointer sequence for one panel. Keep the original grab point under the pointer.
+/// One pointer sequence for one panel.
 struct TimerPress {
     enum Action: Equatable {
         case forward
@@ -12,6 +12,14 @@ struct TimerPress {
     private var press: (point: CGPoint, timer: Stopwatch)?
     private var dragging = false
     private var forwardingContextClick = false
+
+    mutating func applyDrag(_ proposed: CGRect, to placement: inout TimerPlacement) {
+        // Shift the grab only by the distance past each edge. Use the clamped target
+        // before AppKit rounds the window frame so fractional pointer travel survives.
+        let target = placement.move(to: proposed)
+        press?.point.x += proposed.minX - target.x
+        press?.point.y += proposed.minY - target.y
+    }
 
     mutating func handle(
         _ event: NSEvent, in frame: CGRect, for timer: Stopwatch

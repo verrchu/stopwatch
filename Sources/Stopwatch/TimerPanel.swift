@@ -37,11 +37,13 @@ struct TimerPlacement {
         return clamped(proposed, for: size)
     }
 
-    mutating func move(to frame: NSRect) {
+    @discardableResult
+    mutating func move(to frame: NSRect) -> NSPoint {
         // Remember the visible position after a drag, even if the pointer went past the Dock.
         let origin = clamped(frame.origin, for: frame.size)
         inset.x = visibleFrame.maxX - (origin.x + frame.width)
         inset.y = visibleFrame.maxY - (origin.y + frame.height)
+        return origin
     }
 
     private func clamped(_ origin: NSPoint, for size: NSSize) -> NSPoint {
@@ -95,7 +97,7 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         case .forward: super.sendEvent(event)
         case .consume: break
         case .drag(let proposed):
-            placement.move(to: proposed)
+            press.applyDrag(proposed, to: &placement)
             position()
         case .perform(let action): session.perform(action)
         }
