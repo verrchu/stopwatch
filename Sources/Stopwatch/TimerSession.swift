@@ -31,12 +31,21 @@ final class TimerSession: ObservableObject {
         didChangeBreak.prepend(timer.breakStart != nil).removeDuplicates()
     }
 
-    @discardableResult
-    func addTask(_ draft: String, at now: ContinuousClock.Instant = .now) -> Bool {
+    var firstSelection: some Publisher<String, Never> {
+        $sample.compactMap(\.selected).first()
+    }
+
+    func validatedTaskName(_ draft: String) -> String? {
         let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, !name.contains(where: \.isNewline),
               !tasks.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame })
-        else { return false }
+        else { return nil }
+        return name
+    }
+
+    @discardableResult
+    func addTask(_ draft: String, at now: ContinuousClock.Instant = .now) -> Bool {
+        guard let name = validatedTaskName(draft) else { return false }
         switchTask(to: name, at: now)
         return true
     }
@@ -63,10 +72,7 @@ final class TimerSession: ObservableObject {
     }
 
     func perform(_ action: Stopwatch.Action, at now: ContinuousClock.Instant = .now) {
-        if action == .start, selectedTask == nil {
-            addTask("Untitled", at: now)
-            return
-        }
+        guard selectedTask != nil else { return }
         var next = sample
         next.timer.perform(action, at: now)
         guard next.timer != timer else { return }

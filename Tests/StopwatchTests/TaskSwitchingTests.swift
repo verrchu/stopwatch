@@ -24,10 +24,14 @@ import Testing
 }
 
 @MainActor
-@Test func unnamedWorkStaysAvailableUntilTheProcessEnds() {
+@Test func onlyAnExplicitNameCanCreateUntitledAndQuittingClearsIt() {
     let session = TimerSession()
     let start = ContinuousClock.now
     session.perform(.start, at: start)
+    #expect(session.selectedTask == nil)
+    #expect(session.tasks.isEmpty)
+    #expect(session.timer == .ready)
+    #expect(session.addTask("Untitled", at: start))
     #expect(session.selectedTask == "Untitled")
     session.addTask("Writing", at: start + .seconds(20))
     #expect(session.reading.total == .zero)

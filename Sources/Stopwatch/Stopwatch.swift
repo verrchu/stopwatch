@@ -31,7 +31,7 @@ enum Stopwatch: Equatable {
     }
 
     var primaryAction: Action? {
-        if isChoosing { return nil }
+        if self == .ready || isChoosing { return nil }
         return isRunning ? .choose : .start
     }
 

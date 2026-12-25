@@ -15,14 +15,14 @@ private func mouse(
 }
 
 private func click(
-    _ x: CGFloat, _ y: CGFloat, timer: Stopwatch, in frame: CGRect = bounds
+    _ x: CGFloat, _ y: CGFloat, timer: Stopwatch, in frame: CGRect = bounds, editing: Bool = false
 ) throws -> TimerPress.Action {
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, x, y)
     let up = try mouse(.leftMouseUp, x, y)
-    #expect(press.handle(down, in: frame, for: timer) == .consume)
-    let result = press.handle(up, in: frame, for: timer)
-    #expect(press.handle(up, in: frame, for: timer) == .consume)
+    #expect(press.handle(down, in: frame, for: timer, editing: editing) == .consume)
+    let result = press.handle(up, in: frame, for: timer, editing: editing)
+    #expect(press.handle(up, in: frame, for: timer, editing: editing) == .consume)
     return result
 }
 
@@ -43,10 +43,14 @@ func labelsDigitsCornersAndBlankGlassNeverActivatePlayback(x: Int, y: Int) throw
 
 @Test(arguments: [(24, 48), (64, 48), (44, 48), (44, 28), (44, 68), (57, 61)])
 func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
-    for (timer, expected) in [(Stopwatch.ready, Stopwatch.Action.start), (running, .choose),
-                               (stopped, .start), (choosing, .back)] {
+    for (timer, expected) in [(running, Stopwatch.Action.choose), (stopped, .start),
+                               (choosing, .back)] {
         let action = try click(CGFloat(x), CGFloat(y), timer: timer)
         #expect(action == .perform(expected))
+    }
+    for editing in [false, true] {
+        let empty = try click(CGFloat(x), CGFloat(y), timer: .ready, editing: editing)
+        #expect(empty == .consume)
     }
 }
 
@@ -56,9 +60,9 @@ func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     let jitter = try mouse(.leftMouseDragged, 46, 42)
     let drag = try mouse(.leftMouseDragged, 44, 44)
     let up = try mouse(.leftMouseUp, 44)
-    #expect(press.handle(down, in: bounds, for: .ready) == .consume)
-    #expect(press.handle(jitter, in: bounds, for: .ready) == .consume)
-    #expect(press.handle(up, in: bounds, for: .ready) == .perform(.start))
+    #expect(press.handle(down, in: bounds, for: stopped) == .consume)
+    #expect(press.handle(jitter, in: bounds, for: stopped) == .consume)
+    #expect(press.handle(up, in: bounds, for: stopped) == .perform(.start))
 
     #expect(press.handle(down, in: bounds, for: .ready) == .consume)
     let moved = bounds.offsetBy(dx: 0, dy: 4)
@@ -370,11 +374,59 @@ func clockTaskNameAndHeaderDragWithoutChangingTheTimer(x: Int) throws {
         let context = try mouse(.leftMouseDown, CGFloat(x), y, flags: .control)
         var press = TimerPress()
         #expect(press.handle(down, in: frame, for: timer) == .consume)
-        #expect(press.handle(up, in: frame, for: timer) == .consume)
+        let createsTask = timer == .ready && x >= 320
+        let expected = createsTask ? TimerPress.Action.edit(.create) : .consume
+        #expect(press.handle(up, in: frame, for: timer) == expected)
         #expect(press.handle(down, in: frame, for: timer) == .consume)
         #expect(press.handle(drag, in: frame, for: timer) == .drag(frame.offsetBy(dx: 12, dy: -4)))
         #expect(press.handle(up, in: frame, for: timer) == .consume)
         #expect(press.handle(context, in: frame, for: timer) == .forward)
         #expect(press.handle(up, in: frame, for: timer) == .forward)
     }
+}
+
+@Test func firstTaskControlsRespectTheVisibleCapsules() throws {
+    let y: CGFloat = 114
+    for x: CGFloat in [158, 304, 450] {
+        #expect(try click(x, y, timer: .ready) == .edit(.create))
+    }
+    for (x, y): (CGFloat, CGFloat) in [
+        (142, 114), (156, 114), (452, 114), (158, 99), (449, 125), (304, 95), (304, 133)
+    ] {
+        #expect(try click(x, y, timer: .ready) == .consume)
+    }
+    #expect(try click(393, y, timer: .ready, editing: true) == .edit(.start))
+    #expect(try click(434, y, timer: .ready, editing: true) == .edit(.cancel))
+    for (x, y): (CGFloat, CGFloat) in [
+        (372, 114), (379, 130), (413, 114), (419, 128), (452, 114), (434, 132)
+    ] {
+        #expect(try click(x, y, timer: .ready, editing: true) == .consume)
+    }
+}
+
+@Test func selectingTextForwardsTheWholeGestureWithoutMovingThePanel() throws {
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, 212, 114)
+    let drag = try mouse(.leftMouseDragged, 420, 20)
+    let up = try mouse(.leftMouseUp, 393, 114)
+    for event in [down, drag, up] {
+        #expect(press.handle(event, in: bounds, for: .ready, editing: true) == .forward)
+    }
+    #expect(press.handle(up, in: bounds, for: .ready, editing: true) == .consume)
+}
+
+@Test(arguments: [(300, false), (393, true), (434, true)])
+func firstTaskButtonsSupportDragsAndRejectStaleReleases(x: Int, editing: Bool) throws {
+    var press = TimerPress()
+    let down = try mouse(.leftMouseDown, CGFloat(x), 114)
+    let drag = try mouse(.leftMouseDragged, CGFloat(x) + 6, 116)
+    let up = try mouse(.leftMouseUp, CGFloat(x), 114)
+    let moved = bounds.offsetBy(dx: 6, dy: 2)
+    #expect(press.handle(down, in: bounds, for: .ready, editing: editing) == .consume)
+    #expect(press.handle(drag, in: bounds, for: .ready, editing: editing) == .drag(moved))
+    #expect(press.handle(up, in: moved, for: .ready, editing: editing) == .consume)
+    #expect(press.handle(down, in: bounds, for: .ready, editing: editing) == .consume)
+    #expect(press.handle(up, in: bounds, for: .ready, editing: !editing) == .consume)
+    #expect(press.handle(down, in: bounds, for: .ready, editing: editing) == .consume)
+    #expect(press.handle(up, in: bounds, for: running, editing: false) == .consume)
 }

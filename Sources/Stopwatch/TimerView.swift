@@ -6,9 +6,10 @@ struct TimerStatus {
     let symbol: String
     let foreground: Color
     let sessionLabel: String
+    let empty: Bool
 
     func description(task: String?, session: String, total: String, breakTime: String?) -> String {
-        let title = task ?? "No task selected"
+        guard let title = task else { return "No task selected. Choose Create Task to start." }
         let work = "\(name), \(title), \(sessionLabel) \(session), Task total \(total)"
         guard let breakTime else { return work }
         return "\(work), Break \(breakTime)"
@@ -16,12 +17,17 @@ struct TimerStatus {
 
     static let mint = Color(red: 0.45, green: 0.99, blue: 0.85)
 
+    func display(_ duration: Duration) -> String {
+        empty ? "--:--:--" : duration.timerDisplay
+    }
+
     init(_ timer: Stopwatch) {
+        empty = timer == .ready
         symbol = timer.isRunning ? "pause.fill" : "play.fill"
         foreground = timer.isRunning ? Self.mint : .white
         switch timer {
         case .ready:
-            (name, action) = ("Ready", "Start timer")
+            (name, action) = ("Ready", "Play")
             sessionLabel = "Session"
         case .running:
             (name, action) = ("Running", "Choose Break or Pause")
@@ -85,10 +91,11 @@ final class HoverState: ObservableObject {
 struct ButtonSurface: ViewModifier {
     // Keep hover local to each visible control on each display.
     @StateObject private var hover = HoverState()
+    @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        let light = ButtonLight(hovered: hover.active, reduceMotion: reduceMotion)
+        let light = ButtonLight(hovered: enabled && hover.active, reduceMotion: reduceMotion)
         content
             .background {
                 Capsule()
@@ -114,12 +121,19 @@ struct TimerView: View {
     )
     @ObservedObject var session: TimerSession
     @ObservedObject var clock: WallClock
+    let editor: FirstTaskEditor
+
+    init(session: TimerSession, clock: WallClock) {
+        self.session = session
+        self.clock = clock
+        editor = FirstTaskEditor(session: session)
+    }
 
     var body: some View {
         let status = TimerStatus(session.timer)
         let reading = session.reading
-        let current = reading.session.timerDisplay
-        let total = reading.total.timerDisplay
+        let current = status.display(reading.session)
+        let total = status.display(reading.total)
         let breakTime = session.breakDuration?.breakDisplay
         let size = TimerShape.size(onBreak: breakTime != nil)
         let value = status.description(task: session.selectedTask, session: current,
@@ -127,13 +141,13 @@ struct TimerView: View {
         VStack(spacing: 0) {
             header
             Group {
-                if let action = session.timer.primaryAction {
-                    readings(status, current, total, action: action, value: value)
-                } else {
+                if session.timer.isChoosing {
                     choices
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel(status.action)
                         .accessibilityValue(value)
+                } else {
+                    readings(status, current, total, action: session.timer.primaryAction, value: value)
                 }
             }
             .frame(width: TimerShape.capsule.width, height: TimerShape.capsule.height)
@@ -162,44 +176,51 @@ struct TimerView: View {
     }
 
     private var header: some View {
-        let name = session.selectedTask ?? "No task selected"
-        return HStack(spacing: 18) {
+        HStack(spacing: TimerShape.headerSpacing) {
             Text(verbatim: clock.time)
                 .font(.system(size: 32, weight: .regular))
                 .monospacedDigit()
                 .fixedSize()
+                .frame(width: TimerShape.clockWidth)
                 .accessibilityLabel("Local time")
                 .accessibilityValue(clock.time)
             Rectangle().fill(.white.opacity(0.23)).frame(width: 1, height: 24)
                 .accessibilityHidden(true)
-            Text(verbatim: name)
-                .font(.system(size: 23, weight: .medium))
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .foregroundStyle(.white.opacity(session.selectedTask == nil ? 0.7 : 1))
-                .help(name)
-                .accessibilityHidden(true)
-            Spacer(minLength: 0)
+            if let name = session.selectedTask {
+                Text(verbatim: name)
+                    .font(.system(size: 23, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(name)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            } else {
+                FirstTaskView(editor: editor)
+            }
         }
-        .padding(.horizontal, 26)
+        .padding(.horizontal, TimerShape.headerInset)
         .frame(width: TimerShape.capsule.width, height: TimerShape.headerHeight)
     }
 
     private func readings(
         _ status: TimerStatus, _ current: String, _ total: String,
-        action: Stopwatch.Action, value: String
+        action: Stopwatch.Action?, value: String
     ) -> some View {
         HStack(spacing: 0) {
-            Button { session.perform(action) } label: {
+            Button {
+                if let action { session.perform(action) }
+            } label: {
                 symbol(status.symbol, color: status.foreground)
             }
             .buttonStyle(.plain)
+            .disabled(action == nil)
+            .opacity(action == nil ? 0.38 : 1)
             .accessibilityLabel(status.action)
             .accessibilityValue(value)
-            .help(status.action)
+            .help(action == nil ? "Create a task to start timing" : status.action)
             HStack(spacing: 0) {
-                column("Session", current)
-                column("Task total", total)
+                column("Session", current, empty: status.empty)
+                column("Task total", total, empty: status.empty)
             }
             .overlay { divider }
             // The button already announces the state, both readings and any timed break.
@@ -276,7 +297,7 @@ struct TimerView: View {
         .modifier(TimerGlass())
     }
 
-    private func column(_ title: String, _ value: String) -> some View {
+    private func column(_ title: String, _ value: String, empty: Bool) -> some View {
         VStack(spacing: 0) {
             Text(verbatim: title)
                 .font(.system(size: 14, weight: .medium))
@@ -284,6 +305,8 @@ struct TimerView: View {
             Text(verbatim: value)
                 .font(.system(size: 40, weight: .light))
                 .monospacedDigit()
+                .tracking(empty ? 2.2 : 0)
+                .foregroundStyle(.white.opacity(empty ? 0.74 : 1))
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
                 .frame(width: 181, height: 48)
