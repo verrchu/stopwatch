@@ -4,10 +4,33 @@ struct TaskMenuView: View {
     @ObservedObject var session: TimerSession
     let dismiss: () -> Void
 
-    private final class Draft: ObservableObject {
-        @Published var adding = false
-        @Published var name = ""
-        @Published var invalid = false
+    @MainActor
+    final class Draft: ObservableObject {
+        enum Target { case first, additional }
+        @Published var target: Target?
+        @Published var name = "" {
+            didSet { if invalid { invalid = false } }
+        }
+        @Published private(set) var invalid = false
+
+        func cancel() {
+            target = nil
+            name = ""
+        }
+
+        func start(in session: TimerSession) -> Bool {
+            // Another surface can start the first task before the menu redraws.
+            guard target == (session.tasks.isEmpty ? .first : .additional) else {
+                cancel()
+                return false
+            }
+            guard session.addTask(name) else {
+                invalid = true
+                return false
+            }
+            cancel()
+            return true
+        }
     }
 
     @StateObject private var draft = Draft()
@@ -23,22 +46,27 @@ struct TaskMenuView: View {
     }
 
     var body: some View {
+        let empty = session.tasks.isEmpty
         VStack(spacing: 0) {
             HStack {
                 Text("Tasks")
                 Spacer()
-                Text("Time spent")
+                if !empty { Text("Time spent") }
             }
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(.white.opacity(0.7))
             .padding(.horizontal, 13)
             .padding(.vertical, 9)
-            tasks
-            divider
-            if draft.adding {
-                editor
+            if !empty {
+                tasks
+                divider
+            }
+            if draft.target != nil {
+                editor.frame(minHeight: empty ? 54 : nil)
+            } else if empty {
+                createTask
             } else {
-                command("New Task…", symbol: "plus") { draft.adding = true }
+                command("New Task…", symbol: "plus") { draft.target = .additional }
             }
             divider
             command("Quit", symbol: "power", shortcut: "⌘Q") { NSApp.terminate(nil) }
@@ -58,7 +86,10 @@ struct TaskMenuView: View {
         }
         .environment(\.colorScheme, .dark)
         .environment(\.appearsActive, true)
-        .onExitCommand { dismiss() }
+        .onChange(of: empty) { draft.cancel() }
+        .onExitCommand {
+            if draft.target != nil { draft.cancel() } else { dismiss() }
+        }
     }
 
     private var divider: some View {
@@ -69,25 +100,37 @@ struct TaskMenuView: View {
             .padding(.vertical, 4)
     }
 
-    @ViewBuilder private var tasks: some View {
-        if session.tasks.isEmpty {
-            Text("No tasks yet")
-                .font(.system(size: 16))
-                .foregroundStyle(.white.opacity(0.7))
-                .padding(.vertical, 18)
-        } else {
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(session.tasks, id: \.self) { name in row(name) }
-                    }
+    private var createTask: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button { draft.target = .first } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
+                Text("Create Task").font(.system(size: 17, weight: .medium))
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .background(.white.opacity(0.045), in: shape)
+            .overlay { shape.strokeBorder(.white.opacity(0.38)).allowsHitTesting(false) }
+            .contentShape(shape)
+            .modifier(MenuHighlight())
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 54)
+        .accessibilityLabel("Create Task")
+    }
+
+    private var tasks: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(spacing: 2) {
+                    ForEach(session.tasks, id: \.self) { name in row(name) }
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(height: CGFloat(min(session.tasks.count, 5)) * 52 - 2)
-                .onAppear {
-                    if let selected = session.selectedTask {
-                        reader.scrollTo(selected, anchor: .center)
-                    }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: CGFloat(min(session.tasks.count, 5)) * 52 - 2)
+            .onAppear {
+                if let selected = session.selectedTask {
+                    reader.scrollTo(selected, anchor: .center)
                 }
             }
         }
@@ -156,19 +199,18 @@ struct TaskMenuView: View {
                     .task {
                         // Wait for the text field to join the popover's key window.
                         await Task.yield()
-                        editing = true
+                        if !Task.isCancelled { editing = true }
                     }
                     .onSubmit { start() }
-                    .onChange(of: draft.name) { draft.invalid = false }
-                    .onExitCommand { cancel() }
                 Button("Start") { start() }
                     .buttonStyle(.borderedProminent)
                     .tint(.teal)
-                Button(action: cancel) {
+                Button(action: draft.cancel) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 16))
                         .frame(width: 24, height: 24)
                 }
+                .keyboardShortcut(.cancelAction)
                 .accessibilityLabel("Cancel new task")
                 .help("Cancel")
             }
@@ -213,18 +255,11 @@ struct TaskMenuView: View {
     }
 
     private func start() {
-        if session.addTask(draft.name) {
+        if draft.start(in: session) {
             dismiss()
-        } else {
-            draft.invalid = true
+        } else if draft.invalid {
             editing = true
         }
-    }
-
-    private func cancel() {
-        draft.name = ""
-        draft.invalid = false
-        draft.adding = false
     }
 }
 

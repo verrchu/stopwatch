@@ -22,9 +22,38 @@
 | [Task switching][tasks] | [Darken menu (#78)][i78] | [Task menu contrast][menu] |
 | [Task menu contrast][menu] | [Fix dragging (#79)][i79] | [Screen edges][edges] |
 | [Screen edges][edges] | [Remove Show Clock (#84)][i84] | [Permanent clock][always] |
-| [Permanent clock][always] | [Match the app icon (#72)][i72] | **[Menu bar rings][rings] (current)** |
+| [Permanent clock][always] | [Match the app icon (#72)][i72] | [Menu bar rings][rings] |
+| [Menu bar rings][rings] | [Create a task (#81)][i81] | **[Empty menu][empty] (current)** |
 
 ## 25 December 2026
+
+### Create Task in the empty menu
+
+[Issue #81][i81] replaced “No tasks yet” and the separate **New Task…** command in the
+[previous menu][rings] with one outlined **Create Task** button under **Tasks**.
+Once there’s a task, the menu shows **Time spent** and **New Task…**.
+[Source at `58c4d55`][s81]
+
+![The empty Tasks menu with one outlined Create Task button above Quit][c81]
+
+This 2× view shows the native timer and menu on a synthetic background. The sample clock
+reads `09:18`. No task is selected and both readings are zero.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder. A dark
+  glass timer floats near the top right of each display across Spaces. Drag any copy
+  independently. Every copy shows the same task and 24-hour local clock above Session
+  and Task total.
+- **Start** — Click the rings in the menu bar and choose **Create Task**. Type a unique
+  name in place of the button. Click **Start** or press Return to begin. Click **×** or
+  press Escape to cancel. With an empty list, **Play** on the timer starts **Untitled**.
+- **Switch** — A mint highlight and **Pause** bars mark the running task in the menu.
+  Choose another task to pause the current one and start a fresh session at zero.
+  Both `HH:MM:SS` readings tick together. Each task keeps its own total.
+- **Stop** — Click **Pause** on the timer or in the menu. Work counts while you choose.
+  **Back** continues the session. **Break** and **Pause** freeze both readings. Only
+  **Break** adds a cup bubble timing your break. **Play** starts a fresh session.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, readings and any timed break.
 
 ### Rings and beam in the menu bar
 
@@ -576,7 +605,9 @@ button to start, stop and resume. There was no app to run yet.
 [edges]: #dragging-at-screen-edges
 [always]: #local-time-in-every-state
 [rings]: #rings-and-beam-in-the-menu-bar
+[empty]: #create-task-in-the-empty-menu
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c81]: docs/changelog/issue-81-empty-menu.png
 [c72]: docs/changelog/issue-72-menu-icon.png
 [c72detail]: docs/changelog/issue-72-icon-detail.png
 [c84]: docs/changelog/issue-84-clock.png
@@ -598,6 +629,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s81]: https://github.com/verrchu/stopwatch/tree/58c4d553f696f44e14fc31093247dbb8d5cc534b
 [s72]: https://github.com/verrchu/stopwatch/tree/9ff315fec9eeb33cd6f6d7b37d7eea8ad2d477e6
 [s84]: https://github.com/verrchu/stopwatch/tree/23a7044c4ec81488957d3f8544b480683cebe523
 [s79]: https://github.com/verrchu/stopwatch/tree/17c983e209de8c0df719d97b924d621de8d2fec1
@@ -624,6 +656,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i81]: https://github.com/verrchu/stopwatch/issues/81
 [i72]: https://github.com/verrchu/stopwatch/issues/72
 [i84]: https://github.com/verrchu/stopwatch/issues/84
 [i79]: https://github.com/verrchu/stopwatch/issues/79

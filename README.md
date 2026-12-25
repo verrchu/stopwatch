@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#rings-and-beam-in-the-menu-bar) or
+[See the current app](CHANGELOG.md#create-task-in-the-empty-menu) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -60,12 +60,14 @@ GitHub download.
 
 Each launch starts with an empty list, no selection and two zero readings.
 
-1. Click the Stopwatch icon in the menu bar and choose **New Task…**. Enter a unique name
-   and click **Start** or press Return. Stopwatch trims spaces at the ends and ignores case
-   when checking for duplicates. With no task selected, clicking **Play** on the timer
-   adds **Untitled** to the list and starts it. You can return to it later.
-2. Open the menu to see each task’s time. A mint highlight and **Pause** bars mark the
-   running task. Hover over a shortened name to see it in full.
+1. Click the rings in the menu bar and choose **Create Task**. Type a name where the
+   button was. Click **Start** or press Return to begin. Click **×** or press Escape
+   to cancel. To start without a name, click **Play** on the timer while the list is
+   empty. Stopwatch adds **Untitled** to the list and starts it.
+2. Reopen the menu to see each task’s time. A mint highlight and **Pause** bars mark the
+   running task. Hover over a shortened name to see it in full. Choose **New Task…**
+   to add another task. Use a unique name on one line. Stopwatch trims spaces at the
+   ends and ignores case when checking for duplicates.
 3. Click another task’s name or **Play** button. Stopwatch pauses the previous task and
    starts the chosen one immediately. Session starts at zero and Task total picks up
    where you left off. Switching during a timed break ends the break.
@@ -173,10 +175,10 @@ again leaves an open timer intact. Quit first to try a changed build. Neither de
 updates your installed copy.
 
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
-folder without launching Stopwatch. Run `swift test` to check task names, switching, per-task
-totals, fresh sessions, rounding, synchronized ticks, delayed choices, breaks, clicks, drags,
-placement, local time changes, the menu bar icon at 1× and 2×, hover highlights and
-accessibility settings.
+folder without launching Stopwatch. Run `swift test` to check first-task creation, name
+validation, switching, per-task totals, fresh sessions, rounding, synchronized ticks,
+delayed choices, breaks, clicks, drags, placement, local time changes, the menu bar
+icon at 1× and 2×, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for
