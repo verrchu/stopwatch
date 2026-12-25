@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One pointer sequence for one panel. Keep the original grab point under the pointer.
+/// One pointer sequence for one panel.
 struct TimerPress {
     enum Action: Equatable {
         case forward
@@ -10,7 +10,7 @@ struct TimerPress {
     }
 
     private var press: (point: CGPoint, timer: Stopwatch)?
-    private var dragging = false
+    private var lastDragPoint: CGPoint?
     private var forwardingContextClick = false
 
     mutating func handle(
@@ -36,12 +36,18 @@ struct TimerPress {
                 return .consume
             }
             let point = event.locationInWindow
-            let dx = point.x - grab.x
-            let dy = point.y - grab.y
-            // After moving the window, the pointer can be back at the local grab point.
-            if hypot(dx, dy) >= 4 { dragging = true }
+            // Once dragging, measure each step on screen. Movement past an edge should
+            // stop there, so the first step back moves the panel from its clamped position.
+            let toScreen = CGAffineTransform(translationX: frame.minX, y: frame.minY)
+            let pointer = point.applying(toScreen)
+            let previous = lastDragPoint ?? grab.applying(toScreen)
+            let dx = pointer.x - previous.x
+            let dy = pointer.y - previous.y
+            let dragging = lastDragPoint != nil || hypot(dx, dy) >= 4
             if event.type == .leftMouseDragged {
-                return dragging ? .drag(frame.offsetBy(dx: dx, dy: dy)) : .consume
+                guard dragging else { return .consume }
+                lastDragPoint = pointer
+                return .drag(frame.offsetBy(dx: dx, dy: dy))
             }
             defer { self = TimerPress() }
             guard !dragging, !event.modifierFlags.contains(.control), timer == original,
