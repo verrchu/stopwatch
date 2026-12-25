@@ -17,7 +17,45 @@
 | [Dark glass][dark] | [Choose how to stop (#44)][i44] | [Break or Pause][choice] |
 | [Break or Pause][choice] | [Add a local clock (#50)][i50] | [Local time][clock] |
 | [Local time][clock] | [Add install.sh (#54)][i54] | [Local installation][install] |
-| [Local installation][install] | [Add the app icon (#56)][i56] | **[App icon][icon] (current)** |
+| [Local installation][install] | [Add the app icon (#56)][i56] | [App icon][icon] |
+| [App icon][icon] | [Switch tasks (#71)][i71] | **[Task switching][tasks] (current)** |
+
+## 25 December 2026
+
+### Task switching
+
+[Issue #71][i71] added a task list to the menu bar and moved the clock into the timer’s
+header. The [previous app][icon] had one total for all work since launch. Stopwatch now
+keeps time for each task separately and shows the selected task above its readings.
+[Source at `4787a9d`][s71]
+
+![Writing on the timer and the highlighted Writing row above Reading in the task list][c71]
+
+This 2× capture shows the app views with sample tasks and local time on a synthetic
+background. After 10 minutes of Writing, 5 of Reading and 3 more of Writing, the current
+session shows `00:03:00`. Writing has `00:13:00` and Reading has `00:05:00`.
+
+- **Install** — Run `./install.sh` to build or update `~/Applications/Stopwatch.app`.
+  Open the app in Finder. The app uses a timer icon in the menu bar and stays out of the Dock.
+- **Display** — A dark glass timer opens near the top right of every display. The task
+  name and optional local clock in 24-hour `HH:mm` sit above Session and Task total.
+  Both readings use 40 pt `HH:MM:SS` digits. Hiding the clock centers the name.
+- **Start** — Each launch begins with an empty list and zero readings. Click **Play** to
+  start **Untitled**, or click the menu bar icon and choose **New Task…**. Enter a unique
+  name and click **Start**. The running row has a mint highlight and **Pause** bars.
+- **Switch** — Click a different name or its **Play** button in the menu. Stopwatch pauses
+  the old task and starts the chosen one immediately. Each session begins at zero and adds
+  to just that task’s total. Both readings tick together. Completed sessions round to the
+  nearest second, with halves rounding up.
+- **Pause or take a break** — Click **Pause** in the menu or on the timer. Work keeps
+  counting while you choose. **Back** continues the session. **Break** and **Pause**
+  freeze both readings. Only **Break** times the break in a small cup bubble. Click
+  **Play** or switch tasks to dismiss the bubble and start a fresh session.
+- **Position** — Every display shares the task and readings across Spaces. Drag the
+  header, controls or bubble to move that display’s timer independently.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears all tasks and readings, including any timed break.
+  Stopwatch remembers the Show Clock setting.
 
 ## 24 December 2026
 
@@ -407,7 +445,9 @@ button to start, stop and resume. There was no app to run yet.
 [clock]: #local-time
 [install]: #local-installation
 [icon]: #app-icon
+[tasks]: #task-switching
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c71]: docs/changelog/issue-71-tasks.png
 [c56]: docs/changelog/issue-56-app-icon.png
 [c50]: docs/changelog/issue-50-local-time.png
 [c44]: docs/changelog/issue-44-break-or-pause.png
@@ -423,6 +463,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s71]: https://github.com/verrchu/stopwatch/tree/4787a9ddfe4a9c019fb0b9a78c309d9e23ae8e1b
 [s56]: https://github.com/verrchu/stopwatch/tree/6d80e29a52a18798765aa7350d7bee389bb3b7bb
 [s54]: https://github.com/verrchu/stopwatch/tree/08932f192135b5e63e89eadb23fa64680c3dfaac
 [s50]: https://github.com/verrchu/stopwatch/tree/add1c7ad6bdb358fc1c56289ca846fd560306785
@@ -444,6 +485,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i71]: https://github.com/verrchu/stopwatch/issues/71
 [i56]: https://github.com/verrchu/stopwatch/issues/56
 [i54]: https://github.com/verrchu/stopwatch/issues/54
 [i50]: https://github.com/verrchu/stopwatch/issues/50

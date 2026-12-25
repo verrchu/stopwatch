@@ -47,7 +47,8 @@ between tasks this time. Add a five-minute break at the end.
 | Take a 5-minute break | 3 min | 18 min | 13 min | 5 min |
 
 The break bubble counts to five minutes. Pause would hold the same readings without a bubble.
-Stopwatch currently has no task picker.
+At the time of this comparison Stopwatch had no task picker. See the
+[current task controls](../README.md#start-or-switch-tasks).
 
 ## Don’t Forget
 
@@ -126,7 +127,8 @@ The [guide’s edition table on page 13][guide-editions] puts the name field and
 in Pro. Both sources include floating windows, Dashboard and the Dock count in Lite.
 
 **Stopwatch test.** Start Writing on one display and select Reading on another. Both panels
-should show Reading. After ten seconds, the shared Total should have gained exactly ten seconds.
+should show Reading. Under the [selected design](task-switching.md), after ten seconds
+Reading should have gained ten seconds and Writing should stay fixed.
 Mark the active task in the menu. [Launching Stopwatch][run] doesn’t add it to the Dock,
 and a shortcut you put there doesn’t show a timer count.
 
