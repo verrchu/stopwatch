@@ -31,6 +31,12 @@ struct TimerShape: Shape {
                                   width: startButton.minX - editorSpacing - headerLeft,
                                   height: editorHeight)
 
+    /// The keyboard panel sits over the field in AppKit’s bottom-left coordinates.
+    static func nameFieldFrame(in size: CGSize) -> CGRect {
+        CGRect(x: nameField.minX, y: size.height - nameField.maxY,
+               width: nameField.width, height: nameField.height)
+    }
+
     static func size(onBreak: Bool) -> CGSize {
         var size = TimerView.size
         if onBreak { size.height += 27 }

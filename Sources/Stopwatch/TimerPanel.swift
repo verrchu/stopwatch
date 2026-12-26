@@ -54,6 +54,31 @@ struct TimerPlacement {
     }
 }
 
+/// Only the text field needs keyboard focus. Making the glass window key changes its tint.
+private final class TaskNamePanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+
+    init(editor: FirstTaskEditor, parent: NSPanel) {
+        let field = TimerShape.nameFieldFrame(in: parent.frame.size)
+        let view = TimerHostingView(rootView: FirstTaskName(editor: editor))
+        view.sizingOptions = []
+        super.init(contentRect: parent.convertToScreen(field),
+                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        appearance = parent.appearance
+        contentView = view
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        isReleasedWhenClosed = false
+        animationBehavior = .none
+        isExcludedFromWindowsMenu = true
+        isMovable = false
+        hidesOnDeactivate = false
+        level = parent.level
+        collectionBehavior = parent.collectionBehavior.union(.ignoresCycle)
+    }
+}
+
 final class TimerPanel: NSPanel, NSWindowDelegate {
     private let display: DisplayID
     private var placement: TimerPlacement
@@ -61,8 +86,9 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     private let editor: FirstTaskEditor
     private var press = TimerPress()
     private var breakChanges: AnyCancellable?
+    private var namePanel: TaskNamePanel?
 
-    override var canBecomeKey: Bool { editor.isEditing }
+    override var canBecomeKey: Bool { false }
 
     init(session: TimerSession, clock: WallClock, display: DisplayID, visibleFrame: NSRect) {
         self.display = display
@@ -93,28 +119,29 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        editor.editingChanged = nil
         editor.perform(.cancel)
+        editor.editingChanged = nil
         breakChanges = nil
     }
 
     private func updateKeyboardFocus() {
         press = TimerPress()
         if editor.isEditing {
-            makeKey()
-        } else if isKeyWindow {
-            // Release the nonactivating panel’s keyboard focus without hiding the timer.
-            makeFirstResponder(nil)
-            NSApp.deactivate()
+            let field = TaskNamePanel(editor: editor, parent: self)
+            namePanel = field
+            addChildWindow(field, ordered: .above)
+            field.makeKey()
+        } else if let field = namePanel {
+            namePanel = nil
+            field.makeFirstResponder(nil)
+            removeChildWindow(field)
+            field.close()
         }
     }
 
     override func sendEvent(_ event: NSEvent) {
         switch press.handle(event, in: frame, for: session.timer, editing: editor.isEditing) {
-        case .forward:
-            if event.type == .leftMouseDown, editor.isEditing,
-               !event.modifierFlags.contains(.control) { makeKey() }
-            super.sendEvent(event)
+        case .forward: super.sendEvent(event)
         case .consume: break
         case .drag(let proposed):
             press.applyDrag(proposed, to: &placement)

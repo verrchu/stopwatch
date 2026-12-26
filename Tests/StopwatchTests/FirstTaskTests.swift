@@ -29,6 +29,24 @@ import Testing
 }
 
 @MainActor
+@Test func taskNameFieldFitsItsPanelAndLinesUpWithTheHeader() {
+    let editor = FirstTaskEditor(session: TimerSession())
+    editor.perform(.create)
+    let field = NSHostingView(rootView: FirstTaskName(editor: editor))
+    let frame = TimerShape.nameFieldFrame(in: TimerView.size)
+    #expect(field.fittingSize == frame.size)
+    #expect(frame.minX == TimerShape.createButton.minX)
+    #expect(frame.midY == TimerView.size.height - TimerShape.createButton.midY)
+    #expect(frame.maxX + 2 * (TimerShape.editorSpacing + TimerShape.editorHeight)
+            == TimerShape.createButton.maxX)
+    for x in [frame.minX + 1, frame.midX, frame.maxX - 1] {
+        let point = CGPoint(x: x, y: frame.midY)
+        let action = TimerShape.action(at: point, in: TimerView.size, for: .ready, editing: true)
+        #expect(action == .forward)
+    }
+}
+
+@MainActor
 @Test func invalidSubmissionsKeepEditingAndCancellationDiscardsTheDraft() {
     let session = TimerSession()
     let editor = FirstTaskEditor(session: session)
