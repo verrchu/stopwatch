@@ -219,7 +219,6 @@ struct TaskMenuView: View {
             }
             if draft.invalid {
                 Text("Enter a new, nonblank name on one line.")
-                    .foregroundStyle(Color(red: 1, green: 0.81, blue: 0.55))
             }
         }
         .padding(.vertical, 6)
