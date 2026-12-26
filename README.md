@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#create-task-on-the-timer) or
+[See the current app](CHANGELOG.md#keep-the-timer-visible-after-naming-a-task) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -134,7 +134,8 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 
 - Press and release inside the same button. Clicking a task name on the timer, the readings,
   headings, divider or cup bubble leaves tracking alone. The timer takes keyboard focus only
-  while you enter a task name.
+  while you enter a task name. When you confirm or cancel, the timer stays visible in place
+  and releases keyboard focus.
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging

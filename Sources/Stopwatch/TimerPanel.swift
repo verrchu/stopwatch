@@ -103,10 +103,9 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         if editor.isEditing {
             makeKey()
         } else if isKeyWindow {
-            // Return keyboard input to the active app without activating Stopwatch.
+            // Release the nonactivating panel’s keyboard focus without hiding the timer.
             makeFirstResponder(nil)
-            orderOut(nil)
-            orderFront(nil)
+            NSApp.deactivate()
         }
     }
 
