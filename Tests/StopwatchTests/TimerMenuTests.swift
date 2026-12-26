@@ -18,12 +18,9 @@ import Testing
     #expect(session.timer == .ready)
 }
 
-@Test func taskMenuDarkensBrightWindowsAndRespectsTransparencySettings() {
-    let standard = TaskMenuView.backingOpacity(contrast: .standard, reduceTransparency: false)
-    let increased = TaskMenuView.backingOpacity(contrast: .increased, reduceTransparency: false)
-    #expect(standard >= 0.65)
-    #expect(increased > standard)
-    #expect(increased < 1)
+@Test func taskMenuLightlyTintsGlassUnlessAccessibilitySettingsRequireMoreContrast() {
+    #expect(TaskMenuView.backingOpacity(contrast: .standard, reduceTransparency: false) == 0.06)
+    #expect(TaskMenuView.backingOpacity(contrast: .increased, reduceTransparency: false) == 0.85)
     for contrast in [ColorSchemeContrast.standard, .increased] {
         #expect(TaskMenuView.backingOpacity(contrast: contrast, reduceTransparency: true) == 1)
     }

@@ -42,7 +42,7 @@ struct TaskMenuView: View {
         contrast: ColorSchemeContrast, reduceTransparency: Bool
     ) -> Double {
         if reduceTransparency { return 1 }
-        return contrast == .increased ? 0.85 : 0.68
+        return contrast == .increased ? 0.85 : 0.06
     }
 
     var body: some View {
@@ -54,7 +54,6 @@ struct TaskMenuView: View {
                 if !empty { Text("Time spent") }
             }
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white.opacity(0.7))
             .padding(.horizontal, 13)
             .padding(.vertical, 9)
             if !empty {
@@ -77,11 +76,12 @@ struct TaskMenuView: View {
         .fixedSize(horizontal: false, vertical: true)
         .buttonStyle(.plain)
         .foregroundStyle(.white)
-        // A Dark Aqua popover can still sample a white window beneath the mint running row.
         .background {
-            Color(red: 0.045, green: 0.05, blue: 0.07)
+            // Let the popover clip the glass to its corners and arrow.
+            Color.black
                 .opacity(Self.backingOpacity(contrast: contrast,
                                              reduceTransparency: reduceTransparency))
+                .glassEffect(.regular, in: Rectangle())
                 .ignoresSafeArea()
         }
         .environment(\.colorScheme, .dark)
@@ -165,7 +165,7 @@ struct TaskMenuView: View {
                 Text(verbatim: total)
                     .font(.system(size: 17, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(running ? mint : .white.opacity(0.92))
+                    .foregroundStyle(running ? mint : .white)
                     .fixedSize()
             }
             .padding(.leading, 4)
@@ -180,7 +180,9 @@ struct TaskMenuView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 3)
         .padding(.trailing, 2)
-        .background(mint.opacity(running ? 0.145 : 0), in: shape)
+        // Keep the mint total legible without darkening the rest of the menu.
+        .background(Color(red: 0.02, green: 0.19, blue: 0.15)
+            .opacity(running ? 0.23 : 0), in: shape)
         .overlay {
             shape.strokeBorder((running ? mint : .white).opacity(selected ? 0.27 : 0))
                 .allowsHitTesting(false)
@@ -236,7 +238,6 @@ struct TaskMenuView: View {
                 Spacer()
                 Text(shortcut)
                     .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.7))
             }
             .frame(height: 37)
             .padding(.horizontal, 12)
