@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#control-tasks-without-closing-the-list) or
+[See the current app](CHANGELOG.md#steady-glass-while-naming-a-task) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -138,8 +138,9 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 
 - Press and release inside the same button. Clicking a task name in the list or on the timer,
   a reading, a heading, the divider or the cup bubble leaves tracking alone.
-  The timer takes keyboard focus only while you enter a task name. When you confirm or cancel,
-  the timer stays visible in place and releases keyboard focus.
+- When you click **Create Task** on the timer, the name field takes keyboard focus.
+  The timer stays in place and keeps the same glass tint while you type. Starting the task
+  or cancelling the draft releases focus.
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging

@@ -26,9 +26,42 @@
 | [Menu bar rings][rings] | [Create a task (#81)][i81] | [Empty menu][empty] |
 | [Empty menu][empty] | [Name the first task (#73)][i73] | [First task][first] |
 | [First task][first] | [Keep the timer visible (#92)][i92] | [Steady timer][steady] |
-| [Steady timer][steady] | [Task list controls (#90)][i90] | **[Task list][list] (current)** |
+| [Steady timer][steady] | [Task list controls (#90)][i90] | [Task list][list] |
+| [Task list][list] | [Keep the glass tint (#96)][i96] | **[Steady glass][tint] (current)** |
 
 ## 26 December 2026
+
+### Steady glass while naming a task
+
+[Issue #96][i96] keeps the glass around the clock and both readings steady as you enter
+a task name. In the [previous version][list], macOS brightened the glass whenever the timer
+took keyboard focus. Now only the name field takes focus. The same timer stays visible when
+you start the task or cancel. [Source at `397399b`][s96]
+
+![Create Task beside the clock with disabled Play and dashed readings][c96idle]
+
+![Writing in the focused field with the same glass tint around the clock and readings][c96entry]
+
+These 2× captures show the timer on the same synthetic background. The outline around
+**Writing** marks the active field. The mint triangle starts the task.
+
+- **Launch** — Open Stopwatch to see a floating timer near the top right of each display.
+  Each follows the active Space and shows 24-hour local time. Drag each copy independently.
+  Inside the name field, dragging selects text.
+- **Start** — Until a task starts, both readings show `--:--:--` and **Play** is disabled.
+  Click **Create Task** beside the clock and enter a unique, nonblank name on one line.
+  Return or the mint triangle starts it on every display. Escape or **×** cancels.
+- **Plan** — Click the rings in the menu bar to open the task list. **Create Task** or
+  **New Task…** lets you add an idle task at zero without changing the current selection.
+  The list stays open as you add, start or pause tasks.
+- **Track** — The task name sits above Session and Task total, which tick together in
+  `HH:MM:SS`. **Play** starts a fresh session with the selected task’s own total. Switching
+  tasks pauses the previous one and ends any timed break.
+- **Stop** — **Pause** in the list freezes both readings immediately. On the timer, work
+  continues until you choose **Pause** or **Break**. Only **Break** adds a cup bubble
+  showing time away. **Back** keeps the session running.
+- **Quit** — Choose **Quit** in the list or **Quit Stopwatch** in the timer’s context
+  menu. Quitting clears all tasks, readings and any timed break.
 
 ### Control tasks without closing the list
 
@@ -701,7 +734,10 @@ button to start, stop and resume. There was no app to run yet.
 [first]: #create-task-on-the-timer
 [steady]: #keep-the-timer-visible-after-naming-a-task
 [list]: #control-tasks-without-closing-the-list
+[tint]: #steady-glass-while-naming-a-task
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c96idle]: docs/changelog/issue-96-before-entry.png
+[c96entry]: docs/changelog/issue-96-name-entry.png
 [c90idle]: docs/changelog/issue-90-idle.png
 [c90create]: docs/changelog/issue-90-create.png
 [c73]: docs/changelog/issue-73-empty-widget.png
@@ -728,6 +764,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s96]: https://github.com/verrchu/stopwatch/tree/397399b32134f390630002bca1c922b1e6383e8d
 [s90]: https://github.com/verrchu/stopwatch/tree/ac4c2c92d609ad13e1964085f130f70be7ec3c62
 [s92]: https://github.com/verrchu/stopwatch/tree/0ba01edca1e3fd650a5c9eaba2d9b006a4b6c09d
 [s73]: https://github.com/verrchu/stopwatch/tree/6c88c8d883e3f70bb18616d5c787d303594133f4
@@ -758,6 +795,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i96]: https://github.com/verrchu/stopwatch/issues/96
 [i90]: https://github.com/verrchu/stopwatch/issues/90
 [i92]: https://github.com/verrchu/stopwatch/issues/92
 [i73]: https://github.com/verrchu/stopwatch/issues/73
