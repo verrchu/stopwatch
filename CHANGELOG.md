@@ -39,14 +39,16 @@
 [Issue #82][i82] gives the task list regular Liquid Glass and a lighter tint than the
 [previous version][progress]. More of the colors behind the list show through. A darker
 green fill behind the running task keeps its mint pause bars and total distinct over a
-white document. [Source at `d99fd1f`][s82]
+white document. The warning below the name field uses the same white text as task names.
+[Source at `cec9bf7`][s82]
 
 ![A colorful window behind Writing at 13 minutes and Reading at 5 minutes][c82color]
 
 ![The same tasks over white with a darker row behind the mint total for Writing][c82white]
 
-These 2× captures use sample tasks and synthetic backgrounds. **Increase Contrast** darkens
-the glass and **Reduce Transparency** gives the list an opaque background.
+These 2× captures use sample tasks and synthetic backgrounds. We compared the glass with
+a native macOS menu (`NSMenu`) in Dark Aqua. **Increase Contrast** darkens the glass and
+**Reduce Transparency** gives the list an opaque background.
 
 - **Launch** — A dark glass timer floats near the top right of each display across Spaces.
   Drag each copy independently. A 24-hour clock sits above Session and Task total.
@@ -871,7 +873,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
-[s82]: https://github.com/verrchu/stopwatch/tree/d99fd1f0d4c07c965bdd3e314948fc5adb3968b3
+[s82]: https://github.com/verrchu/stopwatch/tree/cec9bf790b225a719494890edf867958fdd71d6e
 [s98]: https://github.com/verrchu/stopwatch/tree/072fbd3b310b0b75a7ad692be30fd204f83a3e83
 [s75]: https://github.com/verrchu/stopwatch/tree/9ea0b590e048f052e9666e4e4b848aa4324dc8bd
 [s96]: https://github.com/verrchu/stopwatch/tree/397399b32134f390630002bca1c922b1e6383e8d
