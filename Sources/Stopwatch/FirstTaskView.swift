@@ -41,10 +41,13 @@ final class FirstTaskEditor: ObservableObject {
 
 struct FirstTaskView: View {
     @ObservedObject var editor: FirstTaskEditor
+    // Saving a matching name in the menu can invalidate a draft without selecting a task.
+    @ObservedObject var session: TimerSession
     @FocusState private var focused: Bool
 
     var body: some View {
         if editor.isEditing {
+            let canStart = editor.canStart
             HStack(spacing: TimerShape.editorSpacing) {
                 TextField("Task name", text: $editor.name)
                     .font(.system(size: 18, weight: .medium))
@@ -74,10 +77,12 @@ struct FirstTaskView: View {
                 Button { editor.perform(.start) } label: {
                     editorSymbol("play.fill", color: TimerStatus.mint)
                 }
-                .disabled(!editor.canStart)
-                .opacity(editor.canStart ? 1 : 0.45)
+                .disabled(!canStart)
+                .opacity(canStart ? 1 : 0.45)
                 .accessibilityLabel("Start task")
-                .help("Start task")
+                .help(canStart || session.tasks.isEmpty
+                      ? "Start task"
+                      : "Enter a unique name or click Play in the task list")
                 Button { editor.perform(.cancel) } label: {
                     editorSymbol("xmark", color: .white)
                 }

@@ -195,7 +195,7 @@ struct TimerView: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: 0)
             } else {
-                FirstTaskView(editor: editor)
+                FirstTaskView(editor: editor, session: session)
             }
         }
         .padding(.horizontal, TimerShape.headerInset)

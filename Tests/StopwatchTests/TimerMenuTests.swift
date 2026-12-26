@@ -45,21 +45,37 @@ import Testing
 }
 
 @MainActor
-@Test func menuControlsChoosePauseOrSwitchOnEveryDisplay() {
+@Test func menuActionsUpdateAllDisplaysAndKeepTheListOpen() {
     let session = TimerSession()
     let clock = WallClock()
     let panel = TimerView(session: session, clock: clock)
+    let external = TimerView(session: session, clock: clock)
     var closes = 0
     let menu = TaskMenuView(session: session) { closes += 1 }
-    session.addTask("Writing")
-    session.addTask("Reading")
+    #expect(session.addIdleTask("Writing"))
+    #expect(session.addIdleTask("Reading"))
+    menu.select("Writing")
+    #expect(panel.session.selectedTask == "Writing")
+    menu.select("Reading")
     let running = session.timer
     menu.select("Reading")
     #expect(session.timer == running)
     menu.select("Reading", pause: true)
-    #expect(panel.session.timer.isChoosing)
+    let frozen = session.reading
+    for display in [panel, external] {
+        #expect(display.session.selectedTask == "Reading")
+        #expect(display.session.timer == .paused(frozen))
+        #expect(display.session.breakDuration == nil)
+    }
+
+    menu.select("Reading")
     #expect(session.timer.isRunning)
+    #expect(session.reading == .init(session: .zero, total: frozen.total))
+    panel.session.perform(.choose)
+    #expect(external.session.timer.isChoosing)
     panel.session.perform(.takeBreak)
+    #expect(menu.session.breakDuration == .zero)
+    menu.select("Reading", pause: true)
     #expect(menu.session.breakDuration == .zero)
     menu.select("Writing")
     #expect(panel.session.breakDuration == nil)
@@ -67,14 +83,34 @@ import Testing
     #expect(panel.session.timer.isRunning)
     // A delayed Pause for the old row must leave the new task alone.
     menu.select("Reading", pause: true)
+    #expect(session.timer.isRunning)
     #expect(!session.timer.isChoosing)
+    panel.session.perform(.choose)
     menu.select("Writing", pause: true)
-    panel.session.perform(.pause)
     #expect(!session.timer.isRunning)
+    #expect(session.breakDuration == nil)
     menu.select("Writing")
     #expect(session.timer.isRunning)
     #expect(session.reading.session == .zero)
-    #expect(closes == 6)
+    #expect(closes == 0)
+}
+
+@MainActor
+@Test func menuPausePreservesRoundedReadingsAndPlayResumesTheTask() {
+    let session = TimerSession()
+    let start = ContinuousClock.now
+    #expect(session.addIdleTask("Writing"))
+    #expect(session.addIdleTask("Reading"))
+    session.selectTask("Writing", at: start)
+    session.selectTask("Reading", at: start + .seconds(90))
+    session.selectTask("Writing", at: start + .seconds(100))
+    session.perform(.pauseImmediately, at: start + .milliseconds(110_500))
+    let frozen = Stopwatch.Reading(session: .seconds(11), total: .seconds(101))
+    #expect(session.timer == .paused(frozen))
+    #expect(session.total(for: "Reading") == .seconds(10))
+    session.selectTask("Writing", at: start + .seconds(200))
+    #expect(session.reading == .init(session: .zero, total: frozen.total))
+    #expect(session.tasks == ["Writing", "Reading"])
 }
 
 @MainActor

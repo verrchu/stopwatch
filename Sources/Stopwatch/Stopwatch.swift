@@ -7,7 +7,7 @@ enum Stopwatch: Equatable {
     }
 
     enum Action {
-        case start, choose, back, takeBreak, pause
+        case start, choose, back, takeBreak, pause, pauseImmediately
     }
 
     case ready
@@ -73,9 +73,11 @@ enum Stopwatch: Equatable {
              let (.running(since, previous, true), .back):
             // The confirmation changes the controls only. Keep the original tick schedule.
             self = .running(since: since, previous: previous, choosing: action == .choose)
-        case (.running(_, _, true), .pause), (.running(_, _, true), .takeBreak):
-            let last = completedReading(at: now)
-            self = action == .pause ? .paused(last) : .onBreak(last, since: now)
+        case (.running(_, _, true), .pause), (.running, .pauseImmediately):
+            // Only the menu can skip the widget's choice.
+            self = .paused(completedReading(at: now))
+        case (.running(_, _, true), .takeBreak):
+            self = .onBreak(completedReading(at: now), since: now)
         default:
             // An action on another display may already have changed the controls.
             return

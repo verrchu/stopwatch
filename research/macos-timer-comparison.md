@@ -23,10 +23,13 @@ of charge and without sign-in, sync or telemetry.
 | Return | [Don’t Forget](#dont-forget) offers the last task. | Long names can crowd the digits. |
 | Break | [Balance](#balance) separates Break and Clock Out. | A call can continue during a lock. |
 
-Keep **Play** as the only action needed to begin. The [current Pause button][controls] opens
+Keep **Play** as the only action needed to begin. The [timer’s Pause button][controls] opens
 a choice while work keeps counting. A one-click stop would be faster but would need somewhere
 else for Break. Test task switching separately from that choice so returning to a task never
 requires a detour through Pause.
+
+> **26 December 2026.** [Pause in the task list](../README.md#start-or-switch-tasks)
+> now stops work immediately. The timer still offers Break or Pause.
 
 ### What the numbers would mean
 

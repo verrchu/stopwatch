@@ -10,7 +10,7 @@ tracking time away. Both keep your last session and total visible.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#keep-the-timer-visible-after-naming-a-task) or
+[See the current app](CHANGELOG.md#control-tasks-without-closing-the-list) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -58,26 +58,30 @@ GitHub download.
 
 ## Start or switch tasks
 
-Each launch starts with an empty list. Session and Task total show `--:--:--` and the
-round **Play** button is disabled.
+Each launch starts with an empty list. Until you start a task, Session and Task total show
+`--:--:--` and the round **Play** button is disabled.
 
-1. Click **Create Task** beside the clock on any display, or click the rings in the menu bar
-   and choose **Create Task**. Type a name where the button was.
-2. Press Return to start. You can also click the mint triangle beside the name or **Start**
-   in the menu. Click **×** or press Escape to cancel. Starting a task clears any other
-   drafts of the first task and shows the same running task on every display.
-3. Open the menu to see each task’s time. A mint highlight and **Pause** bars mark the
-   running task. Hover over a shortened name to see it in full. Choose **New Task…**
-   to add another task.
-4. Click another task’s name or **Play** button. Stopwatch pauses the previous task and
-   starts the chosen one immediately. Session starts at zero and Task total picks up
-   where you left off. Switching during a timed break ends the break.
+- **Start from the timer.** Click **Create Task** beside the clock and type a name. Press
+  Return or click the mint triangle to create and start the task on every display.
+- **Plan tasks in the menu.** Click the rings in the menu bar. Choose **Create Task** for
+  the first task or **New Task…** for another. Type a name and click **Create** or press
+  Return. The task appears at `00:00:00`. It stays idle until you click its **Play** button.
+  Adding a task leaves your selection alone. Work and breaks keep counting.
+- **Start or switch from the list.** Click **Play** beside a task. Switching tasks pauses
+  the old one and ends any timed break. Each session starts at zero and the task keeps its
+  own total. A mint highlight and **Pause** bars mark the running task. Hover over a
+  shortened name to see it in full.
+- **Pause from the list.** Click the running row’s **Pause** button to freeze both readings
+  immediately on every display. Use the timer’s own **Pause** to choose a timed break.
+
+Only **Play** and **Pause** respond to clicks in each task row. The menu stays open as
+you add tasks, switch or pause. Click outside it or press Escape to close it. While entering
+a name, **×** or Escape cancels the draft. Starting your first task clears any competing
+drafts on the timers.
 
 Use a unique, nonblank name on one line. Stopwatch trims spaces at the ends and ignores
-case when checking for duplicates. You can type **Untitled** like any other name.
-
-Browsing the menu, cancelling a new task or clicking the running task’s name leaves
-tracking alone. Click **Pause** in its row or on the timer to choose Break or Pause.
+case when checking for duplicates. If the task is already in the list, use **Play** beside
+its name to start it. You can type **Untitled** like any other name.
 
 For example, write for 10 minutes, read for 5 and write for 3 more. The timer shows
 **Writing**, Session `00:03:00` and Task total `00:13:00`. Reading stays at `00:05:00`
@@ -109,7 +113,7 @@ also enable **Increase Contrast** in macOS to darken both the timer and the task
 ## Start, take a break or pause
 
 When you [start a task](#start-or-switch-tasks), the round button shows mint pause bars.
-Click that **Pause** button to replace the readings with three controls.
+Click **Pause** on the timer to replace the readings with three controls.
 **Work keeps counting while you decide.** You can open the choice on one display and
 finish on another.
 
@@ -132,10 +136,10 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 
 ## Displays and controls
 
-- Press and release inside the same button. Clicking a task name on the timer, the readings,
-  headings, divider or cup bubble leaves tracking alone. The timer takes keyboard focus only
-  while you enter a task name. When you confirm or cancel, the timer stays visible in place
-  and releases keyboard focus.
+- Press and release inside the same button. Clicking a task name in the list or on the timer,
+  a reading, a heading, the divider or the cup bubble leaves tracking alone.
+  The timer takes keyboard focus only while you enter a task name. When you confirm or cancel,
+  the timer stays visible in place and releases keyboard focus.
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging
@@ -145,7 +149,8 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
   needs room at the bottom.
 - Connect another display in extended mode to see the same task and readings there.
   Disconnecting it removes only that copy. New timers start at the top right.
-- With VoiceOver, choose **Create task** to reach **Task name**, **Start task** and
+- With VoiceOver, each task in the menu has a **Play** or **Pause** button that includes the
+  task name. On the timer, choose **Create task** to reach **Task name**, **Start task** and
   **Cancel new task**. Once a task starts, the round button reports its state, name, work
   times and any break time. While choosing, separate Back, Break and Pause buttons share
   a group with the work readings. The clock has a separate **Local time** label.
@@ -158,8 +163,8 @@ Quitting closes all overlays and clears the task list, all readings and any time
 
 On Desktop 1, click **Create Task** beside the clock and type **Writing**. Press Return at
 09:00. Switch to a browser on Desktop 2 and back again. The timer follows you and keeps
-counting. Click **Pause** after 9 minutes 55 seconds. Wait five seconds before choosing
-**Break**. All ten minutes count toward work.
+counting. Click **Pause** on the timer after 9 minutes 55 seconds. Wait five seconds before
+choosing **Break**. All ten minutes count toward work.
 
 | Moment | Clock | Session | Task total | Break bubble |
 | --- | --- | --- | --- | --- |
@@ -185,9 +190,9 @@ updates your installed copy.
 
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
 folder without launching Stopwatch. Run `swift test` to check task creation from the timer
-and menu, competing drafts, name validation, switching, per-task totals, fresh sessions,
-rounding, synchronized ticks, delayed choices, breaks, clicks, drags, placement, local time
-changes, the menu bar icon at 1× and 2×, hover highlights and accessibility settings.
+and menu, idle rows, direct pauses, competing drafts, name validation, switching, per-task totals,
+fresh sessions, rounding, synchronized ticks, delayed choices, breaks, clicks, drags, placement,
+local time changes, the menu bar icon at 1× and 2×, hover highlights and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for

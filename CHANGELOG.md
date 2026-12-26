@@ -25,9 +25,44 @@
 | [Permanent clock][always] | [Match the app icon (#72)][i72] | [Menu bar rings][rings] |
 | [Menu bar rings][rings] | [Create a task (#81)][i81] | [Empty menu][empty] |
 | [Empty menu][empty] | [Name the first task (#73)][i73] | [First task][first] |
-| [First task][first] | [Keep the timer visible (#92)][i92] | **[Steady timer][steady] (current)** |
+| [First task][first] | [Keep the timer visible (#92)][i92] | [Steady timer][steady] |
+| [Steady timer][steady] | [Task list controls (#90)][i90] | **[Task list][list] (current)** |
 
 ## 26 December 2026
+
+### Control tasks without closing the list
+
+[Issue #90][i90] keeps the list open through task actions. The [previous menu][steady]
+started new tasks immediately and allowed clicks on task names to switch tasks. Now the
+**Create** button adds an idle row. Only **Play** and **Pause** change tracking in the list.
+[Source at `ac4c2c9`][s90]
+
+![A saved Writing task at zero beside the unselected timer with dashed readings][c90idle]
+
+![Writing keeps running while Planning is in the name field beside Create][c90create]
+
+These 2× captures show native views with sample tasks on a synthetic background.
+In the first, Writing is ready to start. In the second, Writing has reached 13 minutes
+across sessions. Clicking **Create** adds Planning at zero while Writing keeps counting.
+
+- **Launch** — Run `./install.sh` and open `~/Applications/Stopwatch.app` in Finder. A dark
+  glass timer floats near the top right of each display across Spaces. Drag each copy
+  independently. The 24-hour local clock stays above Session and Task total.
+- **Plan** — Click the rings in the menu bar and choose **Create Task** or **New Task…**.
+  Enter a unique, nonblank name on one line. **Create** or Return adds the task at
+  `00:00:00` and leaves the current timer alone. **×** or Escape cancels the draft.
+- **Start** — Until a task starts, the timer shows `--:--:--` and a disabled **Play**
+  button. Click **Play** in a menu row, or use **Create Task** on the timer and press
+  Return or the mint triangle to start a new task. All displays show the same task.
+- **Track** — The running row has a mint highlight and **Pause** bars. Both readings
+  tick together in `HH:MM:SS`. **Play** starts a fresh session and restores the chosen
+  task’s total. Switching tasks pauses the previous one and ends any timed break.
+- **Stop** — **Pause** in the menu freezes both readings immediately. On the timer,
+  **Pause** opens a choice while work keeps counting. **Back** continues the session.
+  **Pause** and **Break** freeze the readings. Only **Break** adds a cup bubble timing
+  your break.
+- **Quit** — Choose **Quit** in the menu or right-click the timer and choose
+  **Quit Stopwatch**. Quitting clears tasks, readings and any timed break.
 
 ### Keep the timer visible after naming a task
 
@@ -665,7 +700,10 @@ button to start, stop and resume. There was no app to run yet.
 [empty]: #create-task-in-the-empty-menu
 [first]: #create-task-on-the-timer
 [steady]: #keep-the-timer-visible-after-naming-a-task
+[list]: #control-tasks-without-closing-the-list
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c90idle]: docs/changelog/issue-90-idle.png
+[c90create]: docs/changelog/issue-90-create.png
 [c73]: docs/changelog/issue-73-empty-widget.png
 [c73entry]: docs/changelog/issue-73-name-entry.png
 [c81]: docs/changelog/issue-81-empty-menu.png
@@ -690,6 +728,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s90]: https://github.com/verrchu/stopwatch/tree/ac4c2c92d609ad13e1964085f130f70be7ec3c62
 [s92]: https://github.com/verrchu/stopwatch/tree/0ba01edca1e3fd650a5c9eaba2d9b006a4b6c09d
 [s73]: https://github.com/verrchu/stopwatch/tree/6c88c8d883e3f70bb18616d5c787d303594133f4
 [s81]: https://github.com/verrchu/stopwatch/tree/58c4d553f696f44e14fc31093247dbb8d5cc534b
@@ -719,6 +758,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i90]: https://github.com/verrchu/stopwatch/issues/90
 [i92]: https://github.com/verrchu/stopwatch/issues/92
 [i73]: https://github.com/verrchu/stopwatch/issues/73
 [i81]: https://github.com/verrchu/stopwatch/issues/81
