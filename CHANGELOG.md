@@ -24,7 +24,31 @@
 | [Screen edges][edges] | [Remove Show Clock (#84)][i84] | [Permanent clock][always] |
 | [Permanent clock][always] | [Match the app icon (#72)][i72] | [Menu bar rings][rings] |
 | [Menu bar rings][rings] | [Create a task (#81)][i81] | [Empty menu][empty] |
-| [Empty menu][empty] | [Name the first task (#73)][i73] | **[First task][first] (current)** |
+| [Empty menu][empty] | [Name the first task (#73)][i73] | [First task][first] |
+| [First task][first] | [Keep the timer visible (#92)][i92] | **[Steady timer][steady] (current)** |
+
+## 26 December 2026
+
+### Keep the timer visible after naming a task
+
+[Issue #92][i92] fixed a flicker when leaving the [first task editor][first]. The timer
+used to hide and reappear to return keyboard focus. It now releases focus in place on both
+confirmation and cancellation. The [name field][c73entry] and [empty timer][c73] look the
+same as before. [Source at `0ba01ed`][s92]
+
+- **Launch** — Open Stopwatch to see a dark glass timer on each display. Drag each copy
+  independently. Each follows the active Space and shows local time in `HH:mm`.
+- **Name a task** — Click **Create Task** beside the clock and type a unique name. Return
+  or the mint triangle starts it on every display. Escape or **×** restores **Create Task**,
+  disabled **Play** and `--:--:--` in both readings.
+- **Track** — Session and Task total tick together under the task name. The menu bar rings
+  open the task list. Starting a new task or switching tasks pauses the previous one.
+  Each task keeps its own total.
+- **Stop** — Click **Pause** in the list or on the timer. Work continues until you choose
+  **Break** or **Pause**. **Back** keeps the session going. A break adds a small timer
+  beneath Session. **Play** starts a fresh session and clears any break.
+- **Quit** — Choose **Quit** in the menu or **Quit Stopwatch** in the timer’s context
+  menu. Quitting clears all tasks and readings.
 
 ## 25 December 2026
 
@@ -640,6 +664,7 @@ button to start, stop and resume. There was no app to run yet.
 [rings]: #rings-and-beam-in-the-menu-bar
 [empty]: #create-task-in-the-empty-menu
 [first]: #create-task-on-the-timer
+[steady]: #keep-the-timer-visible-after-naming-a-task
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
 [c73]: docs/changelog/issue-73-empty-widget.png
 [c73entry]: docs/changelog/issue-73-name-entry.png
@@ -665,6 +690,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s92]: https://github.com/verrchu/stopwatch/tree/0ba01edca1e3fd650a5c9eaba2d9b006a4b6c09d
 [s73]: https://github.com/verrchu/stopwatch/tree/6c88c8d883e3f70bb18616d5c787d303594133f4
 [s81]: https://github.com/verrchu/stopwatch/tree/58c4d553f696f44e14fc31093247dbb8d5cc534b
 [s72]: https://github.com/verrchu/stopwatch/tree/9ff315fec9eeb33cd6f6d7b37d7eea8ad2d477e6
@@ -693,6 +719,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i92]: https://github.com/verrchu/stopwatch/issues/92
 [i73]: https://github.com/verrchu/stopwatch/issues/73
 [i81]: https://github.com/verrchu/stopwatch/issues/81
 [i72]: https://github.com/verrchu/stopwatch/issues/72
