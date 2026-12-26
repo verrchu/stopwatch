@@ -7,12 +7,15 @@ struct TimerStatus {
     let foreground: Color
     let sessionLabel: String
     let empty: Bool
+    let breakTime: (elapsed: String, allotted: String, progress: CGFloat)?
 
-    func description(task: String?, session: String, total: String, breakTime: String?) -> String {
+    func description(task: String?, session: String, total: String) -> String {
         guard let title = task else { return "No task selected. Choose Create Task to start." }
-        let work = "\(name), \(title), \(sessionLabel) \(session), Task total \(total)"
-        guard let breakTime else { return work }
-        return "\(work), Break \(breakTime)"
+        var value = "\(name), \(title)"
+        if let breakTime {
+            value += ", Elapsed \(breakTime.elapsed), Allotted \(breakTime.allotted)"
+        }
+        return "\(value), \(sessionLabel) \(session), Task total \(total)"
     }
 
     static let mint = Color(red: 0.45, green: 0.99, blue: 0.85)
@@ -21,7 +24,14 @@ struct TimerStatus {
         empty ? "--:--:--" : duration.timerDisplay
     }
 
-    init(_ timer: Stopwatch) {
+    init(_ timer: Stopwatch, breakDuration: Duration? = nil) {
+        if let breakDuration, let allotted = timer.plannedBreakDuration, allotted > .zero {
+            // Only the fill stops at the allotted time. Elapsed keeps counting until Play.
+            let elapsed = max(.zero, breakDuration)
+            breakTime = (elapsed.timerDisplay, allotted.timerDisplay, min(1, elapsed / allotted))
+        } else {
+            breakTime = nil
+        }
         empty = timer == .ready
         symbol = timer.isRunning ? "pause.fill" : "play.fill"
         foreground = timer.isRunning ? Self.mint : .white
@@ -115,6 +125,35 @@ struct ButtonSurface: ViewModifier {
     }
 }
 
+struct BreakFill: View {
+    let progress: CGFloat
+
+    var body: some View {
+        let blue = LinearGradient(
+            colors: [Color(red: 0.23, green: 0.53, blue: 0.94).opacity(0.67),
+                     Color(red: 0.13, green: 0.35, blue: 0.79).opacity(0.61)],
+            startPoint: .top, endPoint: .bottom
+        )
+        // Clip the whole track so the advancing edge stays straight, even behind Play.
+        GeometryReader { area in
+            let width = area.size.width * progress
+            if width > 0 {
+                Rectangle()
+                    .fill(blue)
+                    .frame(width: width)
+                    .overlay(alignment: .trailing) {
+                        if progress < 1 {
+                            Rectangle().fill(.white.opacity(0.23)).frame(width: min(1, width))
+                        }
+                    }
+            }
+        }
+        .clipShape(Capsule())
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct TimerView: View {
     nonisolated static let size = CGSize(
         width: TimerShape.capsule.width + 2 * TimerShape.margin,
@@ -131,14 +170,11 @@ struct TimerView: View {
     }
 
     var body: some View {
-        let status = TimerStatus(session.timer)
+        let status = TimerStatus(session.timer, breakDuration: session.breakDuration)
         let reading = session.reading
         let current = status.display(reading.session)
         let total = status.display(reading.total)
-        let breakTime = session.breakDuration?.breakDisplay
-        let size = TimerShape.size(onBreak: breakTime != nil)
-        let value = status.description(task: session.selectedTask, session: current,
-                                       total: total, breakTime: breakTime)
+        let value = status.description(task: session.selectedTask, session: current, total: total)
         VStack(spacing: 0) {
             header
             Group {
@@ -152,21 +188,18 @@ struct TimerView: View {
                 }
             }
             .frame(width: TimerShape.capsule.width, height: TimerShape.capsule.height)
+            .background {
+                if let time = status.breakTime {
+                    BreakFill(progress: time.progress)
+                }
+            }
             .modifier(TimerGlass())
         }
         .padding([.horizontal, .bottom], TimerShape.margin)
         .padding(.top, 1)
         .modifier(TimerGlass(shape: TimerShape.enclosure))
-        .frame(height: size.height, alignment: .top)
-        .overlay(alignment: .bottomLeading) {
-            if let breakTime {
-                bubble(breakTime)
-                    .offset(x: TimerShape.bubbleLeft)
-                    .accessibilityHidden(true)
-            }
-        }
         .foregroundStyle(.white)
-        .contentShape(TimerShape())
+        .contentShape(TimerShape.enclosure)
         // Keep the visual columns aligned with the panel's left-to-right pointer targets.
         .environment(\.layoutDirection, .leftToRight)
         .environment(\.appearsActive, true)
@@ -214,16 +247,23 @@ struct TimerView: View {
                 symbol(status.symbol, color: status.foreground)
             }
             .buttonStyle(.plain)
+            .shadow(color: .black.opacity(status.breakTime == nil ? 0 : 0.24), radius: 1, y: 1)
             .disabled(action == nil)
             .opacity(action == nil ? 0.38 : 1)
             .accessibilityLabel(status.action)
             .accessibilityValue(value)
             .help(action == nil ? "Create a task to start timing" : status.action)
             HStack(spacing: 0) {
-                column("Session", current, empty: status.empty)
-                column("Task total", total, empty: status.empty)
+                if let time = status.breakTime {
+                    column("Elapsed", time.elapsed, empty: false)
+                    column("Allotted", time.allotted, empty: false)
+                } else {
+                    column("Session", current, empty: status.empty)
+                    column("Task total", total, empty: status.empty)
+                }
             }
             .overlay { divider }
+            .shadow(color: .black.opacity(status.breakTime == nil ? 0 : 0.26), radius: 1, y: 1)
             // The button already announces the state, both readings and any timed break.
             .accessibilityHidden(true)
         }
@@ -285,24 +325,6 @@ struct TimerView: View {
         .foregroundStyle(.white)
         .frame(width: TimerShape.choiceSize.width, height: TimerShape.choiceSize.height)
         .modifier(ButtonSurface())
-    }
-
-    private func bubble(_ time: String) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: "cup.and.saucer.fill")
-                .font(.system(size: 17, weight: .medium))
-                .fixedSize()
-            Text(verbatim: time)
-                .font(.system(size: 22, weight: .medium))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.35)
-        }
-        .foregroundStyle(.white)
-        .shadow(color: .black, radius: 1)
-        .padding(.horizontal, 12)
-        .frame(width: TimerShape.bubbleSize.width, height: TimerShape.bubbleSize.height)
-        .modifier(TimerGlass())
     }
 
     private func column(_ title: String, _ value: String, empty: Bool) -> some View {

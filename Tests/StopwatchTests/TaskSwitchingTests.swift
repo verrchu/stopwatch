@@ -105,27 +105,21 @@ import Testing
 func switchingFromAStopExcludesTimeAwayAndSendsOneConsistentUpdate(stop: Stopwatch.Action) {
     let session = TimerSession()
     let start = ContinuousClock.now
-    var breaks = [Bool]()
-    let events = session.breakChanges.sink { onBreak in
-        breaks.append(onBreak)
-        #expect(onBreak == (session.breakDuration != nil))
-        if session.timer.isRunning {
-            #expect(session.selectedTask == "A")
-            #expect(session.reading == .init(session: .zero, total: .seconds(5)))
-        }
-    }
-    defer { events.cancel() }
     session.addTask("A", at: start)
     session.addTask("B", at: start + .seconds(5))
     session.perform(.choose, at: start + .seconds(10))
     if stop == .takeBreak { session.perform(.chooseBreak, at: start + .seconds(11)) }
     session.perform(stop, at: start + .milliseconds(11500))
     #expect(session.reading == .init(session: .seconds(7), total: .seconds(7)))
+    var changes = 0
+    let events = session.objectWillChange.sink { changes += 1 }
+    defer { events.cancel() }
     session.selectTask("A", at: start + .seconds(300))
+    #expect(changes == 1)
+    #expect(session.selectedTask == "A")
     #expect(session.breakDuration == nil)
     #expect(session.reading == .init(session: .zero, total: .seconds(5)))
     #expect(session.total(for: "B") == .seconds(7))
-    #expect(breaks == (stop == .takeBreak ? [false, true, false] : [false]))
 }
 
 @MainActor

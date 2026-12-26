@@ -28,9 +28,43 @@
 | [First task][first] | [Keep the timer visible (#92)][i92] | [Steady timer][steady] |
 | [Steady timer][steady] | [Task list controls (#90)][i90] | [Task list][list] |
 | [Task list][list] | [Keep the glass tint (#96)][i96] | [Steady glass][tint] |
-| [Steady glass][tint] | [Plan a break (#75)][i75] | **[Break duration][picker] (current)** |
+| [Steady glass][tint] | [Plan a break (#75)][i75] | [Break duration][picker] |
+| [Break duration][picker] | [Show break progress (#98)][i98] | **[Break progress][progress] (current)** |
 
 ## 26 December 2026
+
+### Elapsed and allotted break time
+
+[Issue #98][i98] replaces the cup bubble beneath the [previous timer][picker] with two
+large readings in the timer itself. **Elapsed** counts up from zero. **Allotted** shows
+the duration you picked. The clock, task name, white **Play** button and divider stay in
+place, even at the bottom of the screen. [Source at `072fbd3`][s98]
+
+![Ten minutes into a 20-minute break with blue covering the left half, including Play][c98half]
+
+![Elapsed reads 00:21:00 beside 00:20:00 with the blue fill at 100%][c98over]
+
+These 2× captures use a sample task on a synthetic background. The blue fill moves from
+left to right behind **Play** and the two readings. Once it reaches the right edge, it
+stays full while Elapsed keeps counting. Stopwatch stays on break without an alert.
+
+- **Launch** — A dark glass timer floats near the top right of each display and follows
+  the active Space. Each shows 24-hour local time. Drag each copy independently.
+- **Start** — Until a task starts, both readings show `--:--:--` and **Play** is disabled.
+  Click **Create Task** beside the clock and enter a unique, nonblank name on one line.
+  Return or the mint triangle starts it on every display. Escape or **×** cancels.
+- **Tasks** — Click the rings in the menu bar. **Create Task** or **New Task…** adds an
+  idle task at zero. The list stays open as you add, start or pause tasks. **Play** on
+  another row ends any break and starts a fresh session with that task’s own total.
+- **Track** — Session and Task total tick together under the task name in `HH:MM:SS`.
+  **Pause** in the list stops work immediately. **Pause** on the timer opens a choice
+  while work keeps counting. A second **Pause** freezes both readings. **Back** keeps
+  the session running.
+- **Break** — Choose **Break**, set 5 to 60 minutes in five-minute steps and click the
+  cup. Work counts until that click. Elapsed and Allotted replace the two work readings.
+  Click **Play** at any time to resume with a new session and the frozen task total.
+- **Quit** — Choose **Quit** in the list or **Quit Stopwatch** in the timer’s context
+  menu. Quitting clears all tasks, readings and any timed break.
 
 ### Choose a break duration
 
@@ -768,7 +802,10 @@ button to start, stop and resume. There was no app to run yet.
 [list]: #control-tasks-without-closing-the-list
 [tint]: #steady-glass-while-naming-a-task
 [picker]: #choose-a-break-duration
+[progress]: #elapsed-and-allotted-break-time
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c98half]: docs/changelog/issue-98-halfway.png
+[c98over]: docs/changelog/issue-98-overtime.png
 [c75]: docs/changelog/issue-75-break-picker.png
 [c96idle]: docs/changelog/issue-96-before-entry.png
 [c96entry]: docs/changelog/issue-96-name-entry.png
@@ -798,6 +835,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s98]: https://github.com/verrchu/stopwatch/tree/072fbd3b310b0b75a7ad692be30fd204f83a3e83
 [s75]: https://github.com/verrchu/stopwatch/tree/9ea0b590e048f052e9666e4e4b848aa4324dc8bd
 [s96]: https://github.com/verrchu/stopwatch/tree/397399b32134f390630002bca1c922b1e6383e8d
 [s90]: https://github.com/verrchu/stopwatch/tree/ac4c2c92d609ad13e1964085f130f70be7ec3c62
@@ -830,6 +868,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i98]: https://github.com/verrchu/stopwatch/issues/98
 [i75]: https://github.com/verrchu/stopwatch/issues/75
 [i96]: https://github.com/verrchu/stopwatch/issues/96
 [i90]: https://github.com/verrchu/stopwatch/issues/90

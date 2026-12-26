@@ -15,14 +15,14 @@ private func mouse(
 }
 
 private func click(
-    _ x: CGFloat, _ y: CGFloat, timer: Stopwatch, in frame: CGRect = bounds, editing: Bool = false
+    _ x: CGFloat, _ y: CGFloat, timer: Stopwatch, editing: Bool = false
 ) throws -> TimerPress.Action {
     var press = TimerPress()
     let down = try mouse(.leftMouseDown, x, y)
     let up = try mouse(.leftMouseUp, x, y)
-    #expect(press.handle(down, in: frame, for: timer, editing: editing) == .consume)
-    let result = press.handle(up, in: frame, for: timer, editing: editing)
-    #expect(press.handle(up, in: frame, for: timer, editing: editing) == .consume)
+    #expect(press.handle(down, in: bounds, for: timer, editing: editing) == .consume)
+    let result = press.handle(up, in: bounds, for: timer, editing: editing)
+    #expect(press.handle(up, in: bounds, for: timer, editing: editing) == .consume)
     return result
 }
 
@@ -31,13 +31,15 @@ private let choosing = Stopwatch.running(since: .now, previous: .seconds(15), co
 private let picking = Stopwatch.running(since: .now, previous: .seconds(15),
                                         controls: .picker(minutes: 5, opened: .now))
 private let stopped = Stopwatch.paused(.init(session: .seconds(12), total: .seconds(27)))
+private let onBreak = Stopwatch.onBreak(.init(session: .seconds(3), total: .seconds(6)),
+                                        since: .now, planned: .seconds(300))
 
 @Test(arguments: [
     (10, 48), (23, 48), (65, 48), (24, 28), (63, 66), (44, 27), (44, 69),
     (163, 72), (163, 39), (262, 48), (361, 72), (361, 39), (474, 48)
 ])
 func labelsDigitsCornersAndBlankGlassNeverActivatePlayback(x: Int, y: Int) throws {
-    for timer in [Stopwatch.ready, running, stopped] {
+    for timer in [Stopwatch.ready, running, stopped, onBreak] {
         let action = try click(CGFloat(x), CGFloat(y), timer: timer)
         #expect(action == .consume)
     }
@@ -46,7 +48,7 @@ func labelsDigitsCornersAndBlankGlassNeverActivatePlayback(x: Int, y: Int) throw
 @Test(arguments: [(24, 48), (64, 48), (44, 48), (44, 28), (44, 68), (57, 61)])
 func onlyTheCircleActivatesPlaybackOrBack(x: Int, y: Int) throws {
     for (timer, expected) in [(running, Stopwatch.Action.choose), (stopped, .start),
-                               (choosing, .back), (picking, .back)] {
+                               (choosing, .back), (picking, .back), (onBreak, .start)] {
         let action = try click(CGFloat(x), CGFloat(y), timer: timer)
         #expect(action == .perform(expected))
     }
@@ -203,44 +205,17 @@ func halfPointDragsSurviveWindowRounding(step: CGFloat, alongEdge: Bool) throws 
     #expect(press.handle(up, in: bounds, for: .ready) == .consume)
 }
 
-private let onBreak = Stopwatch.onBreak(.init(session: .seconds(3), total: .seconds(6)),
-                                        since: .now, planned: .seconds(300))
-
-@Test func expandedPanelKeepsOnlyThePlayCircleActive() throws {
-    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true))
-    let centerY: CGFloat = 75
-    for dy: CGFloat in [-20, 0, 20] {
-        let action = try click(44, centerY + dy, timer: onBreak, in: frame)
-        #expect(action == .perform(.start))
-    }
-    for dy: CGFloat in [-21, 21] {
-        let action = try click(44, centerY + dy, timer: onBreak, in: frame)
-        #expect(action == .consume)
-    }
-    // AppKit measures y from the bottom. Check the bubble, overlap and original circle center.
-    for (x, y, inside) in [
-        (163, 1, true), (113, 20, true), (163, 35, true), (360, 75, true), (44, 48, true),
-        (97, 1, false), (163, -1, false), (256, 20, false), (400, 26, false), (2, 163, false)
-    ] {
-        let point = CGPoint(x: x, y: y)
-        #expect(TimerShape.contains(windowPoint: point, in: frame.size) == inside)
-        let action = try click(point.x, point.y, timer: onBreak, in: frame)
-        #expect(action == .consume)
-    }
-}
-
-@Test func draggingOrContextClickingTheBreakBubbleDoesNotStartANewSession() throws {
-    let frame = CGRect(origin: .zero, size: TimerShape.size(onBreak: true))
+@Test func draggingOrContextClickingBreakReadingsDoesNotStartANewSession() throws {
     var press = TimerPress()
-    let down = try mouse(.leftMouseDown, 156, 10)
-    let drag = try mouse(.leftMouseDragged, 180, 15)
-    let up = try mouse(.leftMouseUp, 156, 10)
-    let moved = frame.offsetBy(dx: 24, dy: 5)
-    #expect(press.handle(down, in: frame, for: onBreak) == .consume)
-    #expect(press.handle(drag, in: frame, for: onBreak) == .drag(moved))
+    let down = try mouse(.leftMouseDown, 156, 39)
+    let drag = try mouse(.leftMouseDragged, 180, 44)
+    let up = try mouse(.leftMouseUp, 156, 39)
+    let moved = bounds.offsetBy(dx: 24, dy: 5)
+    #expect(press.handle(down, in: bounds, for: onBreak) == .consume)
+    #expect(press.handle(drag, in: bounds, for: onBreak) == .drag(moved))
     #expect(press.handle(up, in: moved, for: onBreak) == .consume)
-    let right = try mouse(.rightMouseDown, 156, 10)
-    let control = try mouse(.leftMouseDown, 156, 10, flags: .control)
+    let right = try mouse(.rightMouseDown, 156, 39)
+    let control = try mouse(.leftMouseDown, 156, 39, flags: .control)
     #expect(press.handle(right, in: moved, for: onBreak) == .forward)
     #expect(press.handle(control, in: moved, for: onBreak) == .forward)
     #expect(press.handle(up, in: moved, for: onBreak) == .forward)
@@ -253,15 +228,14 @@ private let onBreak = Stopwatch.onBreak(.init(session: .seconds(3), total: .seco
     timer.perform(.choose, at: start + .seconds(2720))
     timer.perform(.chooseBreak, at: start + .seconds(2720))
     timer.perform(.takeBreak, at: start + .seconds(2720))
-    let paused = TimerStatus(timer)
-    let last = paused.description(task: "Writing", session: "00:45:20", total: "02:15:20",
-                                  breakTime: "05:12")
-    #expect(last == "On break, Writing, Last session 00:45:20, Task total 02:15:20, Break 05:12")
+    let paused = TimerStatus(timer, breakDuration: .seconds(312))
+    let last = paused.description(task: "Writing", session: "00:45:20", total: "02:15:20")
+    #expect(last == "On break, Writing, Elapsed 00:05:12, Allotted 00:05:00, "
+            + "Last session 00:45:20, Task total 02:15:20")
 
     timer.perform(.start, at: start + .seconds(3032))
     let running = TimerStatus(timer)
-    let next = running.description(task: "Writing", session: "00:00:00", total: "02:15:20",
-                                   breakTime: nil)
+    let next = running.description(task: "Writing", session: "00:00:00", total: "02:15:20")
     #expect(next == "Running, Writing, Session 00:00:00, Task total 02:15:20")
 }
 
@@ -369,7 +343,7 @@ func onePixelInsideAndOutsideEachButton(scale: CGFloat) throws {
 @Test(arguments: [56, 142, 320, 420])
 func clockTaskNameAndHeaderDragWithoutChangingTheTimer(x: Int) throws {
     for timer in [Stopwatch.ready, running, choosing, picking, stopped, onBreak] {
-        let size = TimerShape.size(onBreak: timer.breakStart != nil)
+        let size = TimerView.size
         let frame = CGRect(origin: CGPoint(x: -600, y: 30), size: size)
         let y = size.height - 26
         let down = try mouse(.leftMouseDown, CGFloat(x), y)

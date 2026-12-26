@@ -6,8 +6,9 @@ These mockups and notes describe the original task switcher from 25 December 202
 [Issue #84][clock] later removed **Show Clock**. [Issue #73][first] replaced the automatic
 **Untitled** shortcut with a name field. On 26 December, [issue #90][list] separated task
 creation from playback in the menu and made Pause immediate there. [Issue #75][picker]
-added a duration slider before the cup starts a break. See the [current task controls][controls],
-[break controls][breaks] and [local time display][time] for the latest behavior.
+added a duration slider before the cup starts a break. [Issue #98][progress] replaced
+the small break bubble with Elapsed, Allotted and a blue fill. See the
+[current task controls][controls], [break controls][breaks] and [local time display][time].
 
 In the [chosen design][readings], **Session** measures the latest stretch of work on the
 selected task. **Task total** adds up that task’s sessions, including the current one.
@@ -71,6 +72,7 @@ informed the menu design. The [app history](../CHANGELOG.md#task-switching) show
 [first]: ../CHANGELOG.md#create-task-on-the-timer
 [list]: ../CHANGELOG.md#control-tasks-without-closing-the-list
 [picker]: ../CHANGELOG.md#choose-a-break-duration
+[progress]: ../CHANGELOG.md#elapsed-and-allotted-break-time
 [breaks]: ../README.md#start-take-a-break-or-pause
 [controls]: ../README.md#start-or-switch-tasks
 [time]: ../README.md#local-time

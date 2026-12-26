@@ -14,7 +14,6 @@ final class TimerSession: ObservableObject {
     }
 
     @Published private var sample = Sample()
-    private let didChangeBreak = PassthroughSubject<Bool, Never>()
     private var updates: Task<Void, Never>?
 
     var timer: Stopwatch { sample.timer }
@@ -25,10 +24,6 @@ final class TimerSession: ObservableObject {
 
     func total(for name: String) -> Duration {
         selectedTask == name ? reading.total : sample.inactive[name] ?? .zero
-    }
-
-    var breakChanges: some Publisher<Bool, Never> {
-        didChangeBreak.prepend(timer.breakStart != nil).removeDuplicates()
     }
 
     var firstSelection: some Publisher<String, Never> {
@@ -96,10 +91,6 @@ final class TimerSession: ObservableObject {
         sample = next
         if keepTick { return }
         updates?.cancel()
-        // A panel resize lays out SwiftUI synchronously. @Published sends before the
-        // assignment, so notify panels separately once the new reading is available.
-        didChangeBreak.send(next.timer.breakStart != nil)
-
         guard next.timer.nextDisplayChange(after: now) != nil else { return }
         updates = Task { [weak self] in
             var tick = now

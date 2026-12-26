@@ -1,4 +1,3 @@
-import Combine
 import SwiftUI
 
 private final class TimerHostingView<Content: View>: NSHostingView<Content> {
@@ -85,7 +84,6 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     private let session: TimerSession
     private let editor: FirstTaskEditor
     private var press = TimerPress()
-    private var breakChanges: AnyCancellable?
     private var namePanel: TaskNamePanel?
 
     override var canBecomeKey: Bool { false }
@@ -113,15 +111,11 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications]
         delegate = self
         editor.editingChanged = { [weak self] in self?.updateKeyboardFocus() }
-        breakChanges = session.breakChanges.sink { [weak self] onBreak in
-            self?.position(onBreak: onBreak)
-        }
     }
 
     func windowWillClose(_ notification: Notification) {
         editor.perform(.cancel)
         editor.editingChanged = nil
-        breakChanges = nil
     }
 
     private func updateKeyboardFocus() {
@@ -152,7 +146,6 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
     }
 
     func windowDidMove(_ notification: Notification) {
-        // Keep the intended inset when a break temporarily lifts the panel above a screen edge.
         guard frame.origin != placement.origin(for: frame.size) else { return }
         // AppKit can reposition a window before the application receives a display change.
         guard DisplayID.visibleFrames()[display] == placement.visibleFrame else { return }
@@ -165,12 +158,8 @@ final class TimerPanel: NSPanel, NSWindowDelegate {
         position()
     }
 
-    private func position(onBreak: Bool? = nil) {
-        let size = TimerShape.size(onBreak: onBreak ?? (session.breakDuration != nil))
-        let target = NSRect(origin: placement.origin(for: size), size: size)
-        if target != frame {
-            if frame.size != size { press = TimerPress() }
-            setFrame(target, display: false)
-        }
+    private func position() {
+        let target = placement.origin(for: frame.size)
+        if frame.origin != target { setFrameOrigin(target) }
     }
 }
