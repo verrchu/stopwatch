@@ -40,6 +40,7 @@ import Testing
     #expect(session.reading == .init(session: .zero, total: .seconds(20)))
     #expect(session.total(for: "Writing") == .seconds(5))
     session.perform(.choose, at: start + .seconds(30))
+    session.perform(.chooseBreak, at: start + .seconds(30))
     session.perform(.takeBreak, at: start + .seconds(31))
 
     let fresh = TimerSession()
@@ -117,6 +118,7 @@ func switchingFromAStopExcludesTimeAwayAndSendsOneConsistentUpdate(stop: Stopwat
     session.addTask("A", at: start)
     session.addTask("B", at: start + .seconds(5))
     session.perform(.choose, at: start + .seconds(10))
+    if stop == .takeBreak { session.perform(.chooseBreak, at: start + .seconds(11)) }
     session.perform(stop, at: start + .milliseconds(11500))
     #expect(session.reading == .init(session: .seconds(7), total: .seconds(7)))
     session.selectTask("A", at: start + .seconds(300))

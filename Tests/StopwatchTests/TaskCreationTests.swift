@@ -84,6 +84,8 @@ import Testing
     addRow("Planning")
     session.perform(.start, at: start + .seconds(26))
     session.perform(.choose, at: start + .seconds(30))
+    session.perform(.chooseBreak, at: start + .seconds(30))
+    addRow("Review")
     session.perform(.takeBreak, at: start + .seconds(35))
     addRow("Editing")
     #expect(session.total(for: "Writing") == .seconds(30))

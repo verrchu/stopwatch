@@ -35,7 +35,8 @@ func reduceMotionKeepsBothButtonTreatmentsWithoutAnimation(hovered: Bool) {
         ("Ready", "Play", "play.fill", "Session", Stopwatch.Action.start),
         ("Running", "Choose Break or Pause", "pause.fill", "Session", .pause),
         ("Paused", "Start a new session", "play.fill", "Last session", .start),
-        ("Running", "Choose Break or Pause", "pause.fill", "Session", .takeBreak),
+        ("Running", "Choose Break or Pause", "pause.fill", "Session", .chooseBreak),
+        ("Running", "Choose break duration", "pause.fill", "Session", .takeBreak),
         ("On break", "Start a new session", "play.fill", "Last session", .start)
     ] {
         let status = TimerStatus(timer)
@@ -46,7 +47,7 @@ func reduceMotionKeepsBothButtonTreatmentsWithoutAnimation(hovered: Bool) {
         #expect(status.symbol == symbol)
         #expect(status.foreground == (timer.isRunning ? TimerStatus.mint : Color.white))
         #expect(status.sessionLabel == label)
-        if timer.isRunning { timer.perform(.choose, at: now) }
+        if timer.isRunning && !timer.isChoosing { timer.perform(.choose, at: now) }
         timer.perform(next, at: now)
     }
 }

@@ -30,7 +30,8 @@ struct TimerStatus {
             (name, action) = ("Ready", "Play")
             sessionLabel = "Session"
         case .running:
-            (name, action) = ("Running", "Choose Break or Pause")
+            name = "Running"
+            action = timer.breakMinutes == nil ? "Choose Break or Pause" : "Choose break duration"
             sessionLabel = "Session"
         case .paused, .onBreak:
             name = timer.breakStart == nil ? "Paused" : "On break"
@@ -250,19 +251,26 @@ struct TimerView: View {
             }
             .accessibilityLabel("Back")
             .help("Return to the running timer without stopping")
-            HStack(spacing: 0) {
-                Button { session.perform(.takeBreak) } label: {
-                    choiceLabel("Break", symbol: "cup.and.saucer.fill")
+            if let minutes = session.timer.breakMinutes {
+                BreakPicker(minutes: minutes) { [timer = session.timer] action in
+                    guard session.timer == timer else { return }
+                    session.perform(action)
                 }
-                .help("End this session and start a timed break")
-                .frame(width: TimerShape.columnWidth)
-                Button { session.perform(.pause) } label: {
-                    choiceLabel("Pause", symbol: "pause.fill")
+            } else {
+                HStack(spacing: 0) {
+                    Button { session.perform(.chooseBreak) } label: {
+                        choiceLabel("Break", symbol: "cup.and.saucer.fill")
+                    }
+                    .help("Choose a break duration while work keeps counting")
+                    .frame(width: TimerShape.columnWidth)
+                    Button { session.perform(.pause) } label: {
+                        choiceLabel("Pause", symbol: "pause.fill")
+                    }
+                    .help("End this session without timing a break")
+                    .frame(width: TimerShape.columnWidth)
                 }
-                .help("End this session without timing a break")
-                .frame(width: TimerShape.columnWidth)
+                .overlay { divider }
             }
-            .overlay { divider }
         }
         .buttonStyle(.plain)
     }
