@@ -1,17 +1,15 @@
 import SwiftUI
 
 /// Shared bounds for SwiftUI rendering, AppKit window placement and pointer hit testing.
-struct TimerShape: Shape {
+enum TimerShape {
     static let enclosure = RoundedRectangle(cornerRadius: 48, style: .continuous)
     static let headerHeight: CGFloat = 50
     static let margin: CGFloat = 7
     static let capsule = CGSize(width: 470, height: 82)
-    static let bubbleSize = CGSize(width: 120, height: 40)
     static let columnWidth: CGFloat = 198
     static let symbolSize: CGFloat = 41
     static let choiceSize = CGSize(width: 186, height: 68)
     static let inset = (TimerView.size.width - symbolSize - 2 * columnWidth) / 2
-    static let bubbleLeft = inset + symbolSize + (columnWidth - bubbleSize.width) / 2
 
     static let headerInset: CGFloat = 26
     static let clockWidth: CGFloat = 87
@@ -35,12 +33,6 @@ struct TimerShape: Shape {
     static func nameFieldFrame(in size: CGSize) -> CGRect {
         CGRect(x: nameField.minX, y: size.height - nameField.maxY,
                width: nameField.width, height: nameField.height)
-    }
-
-    static func size(onBreak: Bool) -> CGSize {
-        var size = TimerView.size
-        if onBreak { size.height += 27 }
-        return size
     }
 
     /// Only the visible controls perform actions. The rest of the glass is for dragging.
@@ -87,21 +79,12 @@ struct TimerShape: Shape {
         return hypot(point.x - closestX, point.y - rect.midY) <= radius
     }
 
-    func path(in rect: CGRect) -> Path {
-        var path = Self.enclosure.path(in: CGRect(origin: rect.origin, size: TimerView.size))
-        if rect.height > TimerView.size.height {
-            let origin = CGPoint(x: rect.minX + Self.bubbleLeft, y: rect.maxY - Self.bubbleSize.height)
-            path.addPath(Capsule().path(in: CGRect(origin: origin, size: Self.bubbleSize)))
-        }
-        return path
-    }
-
     static func contains(windowPoint point: CGPoint, in size: CGSize) -> Bool {
-        TimerShape().path(in: CGRect(origin: .zero, size: size)).contains(viewPoint(point, in: size))
+        enclosure.path(in: CGRect(origin: .zero, size: size)).contains(viewPoint(point, in: size))
     }
 
     private static func viewPoint(_ point: CGPoint, in size: CGSize) -> CGPoint {
-        // AppKit measures y from the bottom, including the space added for a break.
+        // AppKit measures y from the bottom.
         CGPoint(x: point.x, y: size.height - point.y)
     }
 }

@@ -114,12 +114,6 @@ enum Stopwatch: Equatable {
 }
 
 extension Duration {
-    var breakDisplay: String {
-        let seconds = components.seconds
-        guard seconds < 3600 else { return timerDisplay }
-        return String(format: "%02lld:%02lld", seconds / 60, seconds % 60)
-    }
-
     var timerDisplay: String {
         let seconds = components.seconds
         return String(format: "%02lld:%02lld:%02lld", seconds / 3600, seconds / 60 % 60, seconds % 60)

@@ -131,18 +131,15 @@ import Testing
     #expect(five.height > empty.height)
     session.addTask(String(repeating: "paragraph ", count: 40) + "Draft")
     #expect(menuSize() == five)
-    let running = NSHostingView(rootView: TimerView(session: session, clock: clock))
-    #expect(running.fittingSize == TimerShape.size(onBreak: false))
-    session.perform(.choose)
-    session.perform(.chooseBreak)
-    for minutes in [5, 30, 60] {
-        session.perform(.setBreakMinutes(minutes))
-        let choosing = NSHostingView(rootView: TimerView(session: session, clock: clock))
-        #expect(choosing.fittingSize == TimerShape.size(onBreak: false))
+    func overlaySize() -> CGSize {
+        NSHostingView(rootView: TimerView(session: session, clock: clock)).fittingSize
     }
-    session.perform(.takeBreak)
-    let onBreak = NSHostingView(rootView: TimerView(session: session, clock: clock))
-    #expect(onBreak.fittingSize == TimerShape.size(onBreak: true))
+    #expect(overlaySize() == TimerView.size)
+    for action in [Stopwatch.Action.choose, .chooseBreak, .setBreakMinutes(30),
+                   .setBreakMinutes(60), .takeBreak, .start, .choose, .pause] {
+        session.perform(action)
+        #expect(overlaySize() == TimerView.size)
+    }
 }
 
 @MainActor

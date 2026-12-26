@@ -136,19 +136,6 @@ func formatsElapsedTime(duration: Duration, expected: String) {
     #expect(duration.timerDisplay == expected)
 }
 
-@Test(arguments: [
-    (Duration.zero, "00:00"),
-    (.nanoseconds(999_999_999), "00:00"),
-    (.seconds(60), "01:00"),
-    (.seconds(312), "05:12"),
-    (.milliseconds(3_599_999), "59:59"),
-    (.seconds(3600), "01:00:00"),
-    (.seconds(360_001), "100:00:01")
-])
-func formatsBreakTime(duration: Duration, expected: String) {
-    #expect(duration.breakDisplay == expected)
-}
-
 @Test func breakTicksFromThePreciseDecisionInstantAndStartsFreshEachTime() {
     var timer = Stopwatch.ready
     let start = ContinuousClock.now

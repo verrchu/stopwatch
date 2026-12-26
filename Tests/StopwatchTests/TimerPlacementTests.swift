@@ -10,34 +10,6 @@ private let panelSize = NSSize(width: 300, height: 60)
     #expect(placement.origin(for: panelSize) == NSPoint(x: -316, y: 732))
 }
 
-@Test func breakKeepsTheTopRightAnchorUnlessTheBubbleWouldClip() {
-    let active = TimerShape.size(onBreak: false)
-    let expanded = TimerShape.size(onBreak: true)
-    #expect(active == CGSize(width: 484, height: 140))
-    #expect(expanded == CGSize(width: 484, height: 167))
-    var placement = TimerPlacement(visibleFrame: visible)
-    let top = placement.origin(for: active).y + active.height
-    #expect(placement.origin(for: expanded).y + expanded.height == top)
-
-    let bottom = CGRect(origin: visible.origin, size: active)
-    placement.move(to: bottom)
-    #expect(placement.origin(for: expanded) == bottom.origin)
-    #expect(placement.origin(for: active) == bottom.origin)
-}
-
-@Test func draggingABreakPanelPastTheDockKeepsItsVisibleAnchorOnRestart() {
-    let active = TimerShape.size(onBreak: false)
-    let expanded = TimerShape.size(onBreak: true)
-    var placement = TimerPlacement(visibleFrame: visible)
-    let dragged = CGRect(origin: visible.origin, size: expanded).offsetBy(dx: 120, dy: -45)
-    placement.move(to: dragged)
-    let clamped = placement.origin(for: expanded)
-    #expect(clamped == CGPoint(x: dragged.minX, y: visible.minY))
-    let restarted = placement.origin(for: active)
-    #expect(restarted.x == clamped.x)
-    #expect(restarted.y + active.height == clamped.y + expanded.height)
-}
-
 @Test(arguments: [
     (NSPoint(x: -720, y: 400), NSPoint(x: -720, y: 400)),
     (NSPoint(x: -1200, y: 748), NSPoint(x: -1200, y: 748)),
@@ -85,10 +57,10 @@ func keepsPanelInViewWithMinimalMovement(origin: NSPoint, expected: NSPoint) {
     #expect(placement.origin(for: panelSize) == NSPoint(x: 400, y: 100))
 }
 
-@Test(arguments: [false, true])
-func taskHeaderFitsWithTheWholeTimerAtEveryEdge(onBreak: Bool) {
+@Test func taskHeaderFitsWithTheWholeTimerAtEveryEdge() {
     var placement = TimerPlacement(visibleFrame: visible)
-    let size = TimerShape.size(onBreak: onBreak)
+    let size = TimerView.size
+    #expect(size == CGSize(width: 484, height: 140))
     let initial = CGRect(origin: placement.origin(for: size), size: size)
     #expect(initial.maxX == visible.maxX - 16)
     #expect(initial.maxY == visible.maxY - 16)

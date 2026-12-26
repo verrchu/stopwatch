@@ -51,3 +51,51 @@ func reduceMotionKeepsBothButtonTreatmentsWithoutAnimation(hovered: Bool) {
         timer.perform(next, at: now)
     }
 }
+
+@Test(arguments: [
+    (-1, 20, "00:00:00", "00:20:00", 0.0),
+    (0, 20, "00:00:00", "00:20:00", 0.0),
+    (300, 20, "00:05:00", "00:20:00", 0.25),
+    (600, 20, "00:10:00", "00:20:00", 0.5),
+    (1200, 20, "00:20:00", "00:20:00", 1.0),
+    (1201, 20, "00:20:01", "00:20:00", 1.0),
+    (300, 60, "00:05:00", "01:00:00", 1.0 / 12),
+    (3661, 60, "01:01:01", "01:00:00", 1.0)
+])
+func breakReadingsAndProgress(
+    seconds: Int, minutes: Int, elapsed: String, allotted: String, progress: Double
+) throws {
+    let work = Stopwatch.Reading(session: .seconds(45), total: .seconds(123))
+    let timer = Stopwatch.onBreak(work, since: .now, planned: .seconds(minutes * 60))
+    let status = TimerStatus(timer, breakDuration: .seconds(seconds))
+    let time = try #require(status.breakTime)
+    #expect(time.elapsed == elapsed)
+    #expect(time.allotted == allotted)
+    #expect(time.progress == CGFloat(progress))
+}
+
+@MainActor
+@Test(arguments: [CGFloat(0), 0.25, 0.5, 1], [CGFloat(1), 2])
+func breakFillClipsToTheWholeCapsule(progress: CGFloat, scale: CGFloat) throws {
+    let size = TimerShape.capsule
+    let fill = BreakFill(progress: progress)
+        .frame(width: size.width, height: size.height)
+        .background { Color.black }
+    let renderer = ImageRenderer(content: fill)
+    renderer.scale = scale
+    let image = try #require(renderer.cgImage)
+    let pixels = NSBitmapImageRep(cgImage: image)
+
+    func filled(_ x: CGFloat, _ y: CGFloat) throws -> Bool {
+        let color = try #require(pixels.colorAt(x: Int(x * scale), y: Int(y * scale)))
+        return color.blueComponent > 0.3
+    }
+
+    // Play is 37 points from the left. Sample on both sides of the quarter and half marks.
+    for x: CGFloat in [2, 37, 116, 119, 233, 237, 467] {
+        #expect(try filled(x, 41) == (x < size.width * progress))
+    }
+    #expect(try !filled(2, 2))
+    #expect(try !filled(467, 2))
+    #expect(try filled(115, 2) == (progress >= 0.25))
+}
