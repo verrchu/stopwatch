@@ -133,6 +133,7 @@ func switchingFromAStopExcludesTimeAwayAndSendsOneConsistentUpdate(stop: Stopwat
     let now = ContinuousClock.now
     session.addTask("Writing", at: now - .seconds(70))
     session.addTask("Reading", at: now - .seconds(10))
+    #expect(session.addIdleTask("Editing"))
     #expect(session.reading.session == .zero)
     let timeout = now + .seconds(2)
     while session.reading.session == .zero && ContinuousClock.now < timeout {
@@ -141,6 +142,7 @@ func switchingFromAStopExcludesTimeAwayAndSendsOneConsistentUpdate(stop: Stopwat
     #expect(session.reading.session >= .seconds(10))
     #expect(session.total(for: "Reading") == session.reading.session)
     #expect(session.total(for: "Writing") == .seconds(60))
+    #expect(session.total(for: "Editing") == .zero)
 }
 
 @MainActor

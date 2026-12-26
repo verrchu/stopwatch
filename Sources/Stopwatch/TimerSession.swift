@@ -50,9 +50,19 @@ final class TimerSession: ObservableObject {
         return true
     }
 
+    func addIdleTask(_ draft: String) -> Bool {
+        guard let name = validatedTaskName(draft) else { return false }
+        var next = sample
+        next.names.append(name)
+        next.inactive[name] = .zero
+        // Publish the row without resampling or rescheduling the work or break clock.
+        sample = next
+        return true
+    }
+
     func selectTask(_ name: String, at now: ContinuousClock.Instant = .now) {
         if name == selectedTask {
-            // Play resumes a stopped task. Selecting the running name leaves its session alone.
+            // A delayed Play must leave an already-running session alone.
             perform(.start, at: now)
         } else if sample.inactive[name] != nil {
             switchTask(to: name, at: now)

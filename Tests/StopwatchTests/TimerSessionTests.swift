@@ -97,6 +97,7 @@ import Testing
     laptop.session.addTask("Writing", at: pause - .seconds(2720))
     laptop.session.perform(.choose, at: pause)
     laptop.session.perform(.takeBreak, at: pause)
+    #expect(session.addIdleTask("Reading"))
     #expect(session.breakDuration == .zero)
     let timeout = ContinuousClock.now + .seconds(2)
     while session.breakDuration == .zero && ContinuousClock.now < timeout {
@@ -107,6 +108,7 @@ import Testing
     let elapsed = try #require(external.session.breakDuration)
     #expect(elapsed >= .seconds(312))
     #expect(laptop.session.breakDuration == elapsed)
+    #expect(session.total(for: "Reading") == .zero)
     #expect(external.session.reading == .init(session: .seconds(2720), total: .seconds(2720)))
     #expect(breaks == [false, true])
 

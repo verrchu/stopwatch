@@ -15,7 +15,9 @@ import Testing
         #expect(session.timer.primaryAction == nil)
         #expect(status.action == "Play")
         #expect(status.symbol == "play.fill")
-        for action in [Stopwatch.Action.start, .choose, .pause, .takeBreak, .back] {
+        let actions: [Stopwatch.Action] = [.start, .choose, .pause, .pauseImmediately,
+                                           .takeBreak, .back]
+        for action in actions {
             session.perform(action)
         }
         #expect(session.timer == .ready)
@@ -77,8 +79,17 @@ func firstSelectionDiscardsCompetingDraftsOnEveryDisplay(fromMenu: Bool) {
     draft.target = .first
     draft.name = fromMenu ? " Writing " : "Competing draft"
     if !fromMenu { laptop.editor.perform(.start) }
-    #expect(draft.start(in: menu.session) == fromMenu)
+    #expect(draft.create(in: menu.session) == fromMenu)
     #expect(draft.target == nil)
+    if fromMenu {
+        #expect(laptop.editor.isEditing)
+        #expect(!laptop.editor.canStart)
+        laptop.editor.perform(.start)
+        #expect(session.selectedTask == nil)
+        #expect(session.timer == .ready)
+        #expect(external.editor.canStart)
+        menu.select("Writing")
+    }
     let started = session.timer
     #expect(started.isRunning)
     #expect(started.primaryAction == .choose)
@@ -106,4 +117,25 @@ func firstSelectionDiscardsCompetingDraftsOnEveryDisplay(fromMenu: Bool) {
     laptop.session.perform(.start)
     #expect(external.session.timer.isRunning)
     #expect(menu.session.tasks == ["Writing"])
+}
+
+@MainActor
+@Test func widgetCanStartANewTaskWhileMenuTasksAreIdle() {
+    let session = TimerSession()
+    #expect(session.addIdleTask("Reading"))
+    let editor = FirstTaskEditor(session: session)
+    editor.perform(.create)
+    editor.name = " reading "
+    #expect(!editor.canStart)
+    editor.perform(.start)
+    #expect(editor.isEditing)
+    #expect(session.selectedTask == nil)
+    editor.name = "Writing"
+    #expect(editor.canStart)
+    editor.perform(.start)
+    #expect(!editor.isEditing)
+    #expect(session.tasks == ["Reading", "Writing"])
+    #expect(session.selectedTask == "Writing")
+    #expect(session.timer.isRunning)
+    #expect(session.total(for: "Reading") == .zero)
 }

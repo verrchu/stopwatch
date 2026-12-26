@@ -18,13 +18,13 @@ struct TaskMenuView: View {
             name = ""
         }
 
-        func start(in session: TimerSession) -> Bool {
+        func create(in session: TimerSession) -> Bool {
             // Another surface can start the first task before the menu redraws.
             guard target == (session.tasks.isEmpty ? .first : .additional) else {
                 cancel()
                 return false
             }
-            guard session.addTask(name) else {
+            guard session.addIdleTask(name) else {
                 invalid = true
                 return false
             }
@@ -133,6 +133,9 @@ struct TaskMenuView: View {
                     reader.scrollTo(selected, anchor: .center)
                 }
             }
+            .onChange(of: session.tasks.last) { _, added in
+                if let added { reader.scrollTo(added, anchor: .bottom) }
+            }
         }
     }
 
@@ -150,28 +153,26 @@ struct TaskMenuView: View {
                     .frame(width: 33, height: 33)
                     .modifier(ButtonSurface())
             }
-            .accessibilityLabel(running ? "Choose Break or Pause for \(name)" : "Play \(name)")
-            .help(running ? "Choose Break or Pause" : "Start task")
-            Button { select(name) } label: {
-                HStack(spacing: 10) {
-                    Text(verbatim: name)
-                        .font(.system(size: 17, weight: selected ? .semibold : .regular))
-                        .lineLimit(2)
-                        .truncationMode(.middle)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 2)
-                    Text(verbatim: total)
-                        .font(.system(size: 17, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(running ? mint : .white.opacity(0.92))
-                        .fixedSize()
-                }
-                .padding(.leading, 4)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .contentShape(Rectangle())
+            .accessibilityLabel(running ? "Pause \(name)" : "Play \(name)")
+            .help(running ? "Pause task" : "Start task")
+            HStack(spacing: 10) {
+                Text(verbatim: name)
+                    .font(.system(size: 17, weight: selected ? .semibold : .regular))
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 2)
+                Text(verbatim: total)
+                    .font(.system(size: 17, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(running ? mint : .white.opacity(0.92))
+                    .fixedSize()
             }
+            .padding(.leading, 4)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
             .help(name)
+            .accessibilityElement(children: .combine)
             .accessibilityLabel(name)
             .accessibilityValue("Task total \(total)")
             .accessibilityAddTraits(selected ? .isSelected : [])
@@ -184,7 +185,6 @@ struct TaskMenuView: View {
             shape.strokeBorder((running ? mint : .white).opacity(selected ? 0.27 : 0))
                 .allowsHitTesting(false)
         }
-        .modifier(MenuHighlight(running: running))
     }
 
     private var editor: some View {
@@ -201,10 +201,11 @@ struct TaskMenuView: View {
                         await Task.yield()
                         if !Task.isCancelled { editing = true }
                     }
-                    .onSubmit { start() }
-                Button("Start") { start() }
+                    .onSubmit { create() }
+                Button("Create") { create() }
                     .buttonStyle(.borderedProminent)
                     .tint(.teal)
+                    .help("Add this task without starting it")
                 Button(action: draft.cancel) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 16))
@@ -247,31 +248,23 @@ struct TaskMenuView: View {
 
     func select(_ name: String, pause: Bool = false) {
         if pause {
-            if session.selectedTask == name { session.perform(.choose) }
+            if session.selectedTask == name { session.perform(.pauseImmediately) }
         } else {
             session.selectTask(name)
         }
-        dismiss()
     }
 
-    private func start() {
-        if draft.start(in: session) {
-            dismiss()
-        } else if draft.invalid {
-            editing = true
-        }
+    private func create() {
+        if !draft.create(in: session), draft.invalid { editing = true }
     }
 }
 
 private struct MenuHighlight: ViewModifier {
-    var running = false
     @StateObject private var hover = HoverState()
 
     func body(content: Content) -> some View {
-        // The running row already has a mint fill under its mint digits.
-        let opacity = running ? 0.04 : 0.1
         content
-            .background(.white.opacity(hover.active ? opacity : 0),
+            .background(.white.opacity(hover.active ? 0.1 : 0),
                         in: RoundedRectangle(cornerRadius: 10))
             .onHover { hover.active = $0 }
     }
