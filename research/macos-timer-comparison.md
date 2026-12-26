@@ -52,9 +52,9 @@ between tasks this time. Add a five-minute break at the end.
 | Return to writing for 3 minutes | 3 min | 18 min | 13 min | 5 min |
 | Take a 5-minute break | 3 min | 18 min | 13 min | 5 min |
 
-The break bubble counts to five minutes. Pause would hold the same readings without a bubble.
-At the time of this comparison Stopwatch had no task picker. See the
-[current task controls](../README.md#start-or-switch-tasks).
+At the time of this comparison, Stopwatch had no task picker and counted breaks in a
+small bubble. The [current task controls](../README.md#start-or-switch-tasks) keep each
+task’s own total. The [break timer][controls] shows Elapsed and Allotted side by side.
 
 ## Don’t Forget
 
