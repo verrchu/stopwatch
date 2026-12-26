@@ -43,37 +43,15 @@ struct FirstTaskView: View {
     @ObservedObject var editor: FirstTaskEditor
     // Saving a matching name in the menu can invalidate a draft without selecting a task.
     @ObservedObject var session: TimerSession
-    @FocusState private var focused: Bool
 
     var body: some View {
         if editor.isEditing {
             let canStart = editor.canStart
             HStack(spacing: TimerShape.editorSpacing) {
-                TextField("Task name", text: $editor.name)
-                    .font(.system(size: 18, weight: .medium))
-                    .textFieldStyle(.plain)
-                    .autocorrectionDisabled()
-                    .writingToolsBehavior(.disabled)
-                    .focused($focused)
-                    .task {
-                        // Let the field join its panel before requesting keyboard focus.
-                        await Task.yield()
-                        if editor.isEditing { focused = true }
-                    }
-                    .onSubmit {
-                        editor.perform(.start)
-                        if editor.isEditing { focused = true }
-                    }
-                    .onExitCommand { editor.perform(.cancel) }
-                    .padding(.horizontal, 13)
-                    .frame(width: TimerShape.nameField.width, height: TimerShape.editorHeight)
-                    .background(.black.opacity(0.18), in: Capsule())
-                    .overlay {
-                        Capsule().strokeBorder(focused ? TimerStatus.mint : .white.opacity(0.48),
-                                               lineWidth: focused ? 1.5 : 1)
-                            .allowsHitTesting(false)
-                    }
-                    .accessibilityLabel("Task name")
+                // Reserve the space occupied by the attached task name field.
+                Color.clear
+                    .frame(width: TimerShape.nameField.width, height: TimerShape.nameField.height)
+                    .accessibilityHidden(true)
                 Button { editor.perform(.start) } label: {
                     editorSymbol("play.fill", color: TimerStatus.mint)
                 }
@@ -114,5 +92,41 @@ struct FirstTaskView: View {
             .background(color.opacity(color == .white ? 0 : 0.1), in: Circle())
             .overlay { Circle().strokeBorder(color.opacity(0.32), lineWidth: 1) }
             .modifier(ButtonSurface())
+    }
+}
+
+struct FirstTaskName: View {
+    @ObservedObject var editor: FirstTaskEditor
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField("Task name", text: $editor.name)
+            .font(.system(size: 18, weight: .medium))
+            .textFieldStyle(.plain)
+            .autocorrectionDisabled()
+            .writingToolsBehavior(.disabled)
+            .focused($focused)
+            .task {
+                // Let the field join its panel before requesting keyboard focus.
+                await Task.yield()
+                if editor.isEditing { focused = true }
+            }
+            .onSubmit {
+                editor.perform(.start)
+                if editor.isEditing { focused = true }
+            }
+            .onExitCommand { editor.perform(.cancel) }
+            .padding(.horizontal, 13)
+            .frame(width: TimerShape.nameField.width, height: TimerShape.nameField.height)
+            .background(.black.opacity(0.18), in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(focused ? TimerStatus.mint : .white.opacity(0.48),
+                                       lineWidth: focused ? 1.5 : 1)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityLabel("Task name")
+            .foregroundStyle(.white)
+            .environment(\.layoutDirection, .leftToRight)
+            .environment(\.appearsActive, true)
     }
 }
