@@ -27,9 +27,41 @@
 | [Empty menu][empty] | [Name the first task (#73)][i73] | [First task][first] |
 | [First task][first] | [Keep the timer visible (#92)][i92] | [Steady timer][steady] |
 | [Steady timer][steady] | [Task list controls (#90)][i90] | [Task list][list] |
-| [Task list][list] | [Keep the glass tint (#96)][i96] | **[Steady glass][tint] (current)** |
+| [Task list][list] | [Keep the glass tint (#96)][i96] | [Steady glass][tint] |
+| [Steady glass][tint] | [Plan a break (#75)][i75] | **[Break duration][picker] (current)** |
 
 ## 26 December 2026
+
+### Choose a break duration
+
+In the [previous version][tint], **Break** stopped work immediately. [Issue #75][i75]
+adds a slider. Work keeps counting until you click the white cup beside **Back**.
+[Source at `9ea0b59`][s75]
+
+![Writing at 09:18 with Back, a white cup and 20 minutes selected on the 0–60 slider][c75]
+
+This 2× capture shows the native timer on a synthetic background. The hollow mark at 0
+and the dim first interval show where the scale begins. The first selectable mark is 5.
+
+- **Launch** — The dark glass timer floats near the top right of each display across
+  Spaces. Drag each copy independently. A 24-hour clock sits above Session and Task total.
+  Until a task starts, both show `--:--:--` and **Play** is disabled.
+- **Start** — Click **Create Task** beside the clock. Type a unique name and press Return
+  or click the mint triangle. Escape or **×** cancels. The glass stays steady while you type.
+- **Switch** — The menu bar rings open a list that stays open as you add idle tasks,
+  start or pause them. **Play** starts a fresh session with the selected task’s own total.
+  Switching tasks pauses the previous one and ends any break. Both work readings tick
+  together in `HH:MM:SS` below the task name.
+- **Pause** — The list’s **Pause** stops work immediately. The timer’s mint pause bars open
+  **Break** and **Pause**. Choose **Pause** to freeze the readings without timing a break.
+- **Plan** — **Break** opens at 5 minutes. Click or drag the slider to choose up to 60
+  minutes in five-minute steps on all displays. The minutes stay at the right. **Back**
+  returns from either choice directly to the running timer.
+- **Confirm** — Click the cup to freeze the work readings and start a bubble at `00:00`
+  below Session. It keeps counting past the selected duration. **Play** clears the bubble
+  and starts the next session at zero.
+- **Quit** — Choose **Quit** in the list or **Quit Stopwatch** in the timer’s context
+  menu. Quitting clears tasks, readings and any timed break.
 
 ### Steady glass while naming a task
 
@@ -735,7 +767,9 @@ button to start, stop and resume. There was no app to run yet.
 [steady]: #keep-the-timer-visible-after-naming-a-task
 [list]: #control-tasks-without-closing-the-list
 [tint]: #steady-glass-while-naming-a-task
+[picker]: #choose-a-break-duration
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c75]: docs/changelog/issue-75-break-picker.png
 [c96idle]: docs/changelog/issue-96-before-entry.png
 [c96entry]: docs/changelog/issue-96-name-entry.png
 [c90idle]: docs/changelog/issue-90-idle.png
@@ -764,6 +798,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s75]: https://github.com/verrchu/stopwatch/tree/9ea0b590e048f052e9666e4e4b848aa4324dc8bd
 [s96]: https://github.com/verrchu/stopwatch/tree/397399b32134f390630002bca1c922b1e6383e8d
 [s90]: https://github.com/verrchu/stopwatch/tree/ac4c2c92d609ad13e1964085f130f70be7ec3c62
 [s92]: https://github.com/verrchu/stopwatch/tree/0ba01edca1e3fd650a5c9eaba2d9b006a4b6c09d
@@ -795,6 +830,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i75]: https://github.com/verrchu/stopwatch/issues/75
 [i96]: https://github.com/verrchu/stopwatch/issues/96
 [i90]: https://github.com/verrchu/stopwatch/issues/90
 [i92]: https://github.com/verrchu/stopwatch/issues/92
