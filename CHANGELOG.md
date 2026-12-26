@@ -29,9 +29,44 @@
 | [Steady timer][steady] | [Task list controls (#90)][i90] | [Task list][list] |
 | [Task list][list] | [Keep the glass tint (#96)][i96] | [Steady glass][tint] |
 | [Steady glass][tint] | [Plan a break (#75)][i75] | [Break duration][picker] |
-| [Break duration][picker] | [Show break progress (#98)][i98] | **[Break progress][progress] (current)** |
+| [Break duration][picker] | [Show break progress (#98)][i98] | [Break progress][progress] |
+| [Break progress][progress] | [Lighten the menu (#82)][i82] | **[Menu glass][glass82] (current)** |
 
 ## 26 December 2026
+
+### Lighter glass in the task menu
+
+[Issue #82][i82] gives the task list regular Liquid Glass and a lighter tint than the
+[previous version][progress]. More of the colors behind the list show through. A darker
+green fill behind the running task keeps its mint pause bars and total distinct over a
+white document. The warning below the name field uses the same white text as task names.
+[Source at `cec9bf7`][s82]
+
+![A colorful window behind Writing at 13 minutes and Reading at 5 minutes][c82color]
+
+![The same tasks over white with a darker row behind the mint total for Writing][c82white]
+
+These 2× captures use sample tasks and synthetic backgrounds. We compared the glass with
+a native macOS menu (`NSMenu`) in Dark Aqua. **Increase Contrast** darkens the glass and
+**Reduce Transparency** gives the list an opaque background.
+
+- **Launch** — A dark glass timer floats near the top right of each display across Spaces.
+  Drag each copy independently. A 24-hour clock sits above Session and Task total.
+  Both show `--:--:--` and **Play** is disabled until a task starts.
+- **Start** — Click **Create Task** beside the clock and enter a unique name on one line.
+  Return or the mint triangle starts it across displays. Escape or **×** cancels.
+- **Tasks** — Click the rings in the menu bar. **Create Task** or **New Task…** adds an
+  idle task at zero. **Play** starts a fresh session with that task’s own total. Switching
+  tasks pauses the previous one and ends any break. The list stays open as you add,
+  start or pause tasks. Click outside or press Escape to close it.
+- **Pause** — Both work readings tick together in `HH:MM:SS`. **Pause** in the list stops
+  work immediately. **Pause** on the timer opens a choice while work continues. Choose
+  **Pause** again to stop or **Back** to stay in the current session.
+- **Break** — Choose **Break**, set 5 to 60 minutes in five-minute steps and click the
+  cup. Elapsed and Allotted replace the work readings. Blue fills the timer from left to
+  right and stays full as Elapsed counts past the limit. **Play** starts a new session.
+- **Quit** — Choose **Quit** in the list or **Quit Stopwatch** in the timer’s context
+  menu. Quitting clears tasks, readings and any timed break.
 
 ### Elapsed and allotted break time
 
@@ -803,7 +838,10 @@ button to start, stop and resume. There was no app to run yet.
 [tint]: #steady-glass-while-naming-a-task
 [picker]: #choose-a-break-duration
 [progress]: #elapsed-and-allotted-break-time
+[glass82]: #lighter-glass-in-the-task-menu
 [study]: research/volume-bubble.md#comparing-c-in-light-mode
+[c82color]: docs/changelog/issue-82-menu-color.png
+[c82white]: docs/changelog/issue-82-menu-white.png
 [c98half]: docs/changelog/issue-98-halfway.png
 [c98over]: docs/changelog/issue-98-overtime.png
 [c75]: docs/changelog/issue-75-break-picker.png
@@ -835,6 +873,7 @@ button to start, stop and resume. There was no app to run yet.
 [shadow-free]: docs/changelog/pr-14-shadow-free.png
 [floating]: docs/changelog/pr-6-floating-timer.png
 [glass]: research/images/native-comparison.png
+[s82]: https://github.com/verrchu/stopwatch/tree/cec9bf790b225a719494890edf867958fdd71d6e
 [s98]: https://github.com/verrchu/stopwatch/tree/072fbd3b310b0b75a7ad692be30fd204f83a3e83
 [s75]: https://github.com/verrchu/stopwatch/tree/9ea0b590e048f052e9666e4e4b848aa4324dc8bd
 [s96]: https://github.com/verrchu/stopwatch/tree/397399b32134f390630002bca1c922b1e6383e8d
@@ -868,6 +907,7 @@ button to start, stop and resume. There was no app to run yet.
 [p17]: https://github.com/verrchu/stopwatch/pull/17
 [p14]: https://github.com/verrchu/stopwatch/pull/14
 [p6]: https://github.com/verrchu/stopwatch/pull/6
+[i82]: https://github.com/verrchu/stopwatch/issues/82
 [i98]: https://github.com/verrchu/stopwatch/issues/98
 [i75]: https://github.com/verrchu/stopwatch/issues/75
 [i96]: https://github.com/verrchu/stopwatch/issues/96

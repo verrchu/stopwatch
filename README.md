@@ -10,10 +10,10 @@ allotted break time side by side. Choose **Pause** to stop without tracking time
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#elapsed-and-allotted-break-time) or
+[See the current app](CHANGELOG.md#lighter-glass-in-the-task-menu) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
-[tasks]: docs/changelog/issue-72-menu-icon.png
+[tasks]: docs/changelog/issue-82-menu-color.png
 
 ## Product commitments
 
@@ -69,8 +69,8 @@ Each launch starts with an empty list. Until you start a task, Session and Task 
   Adding a task leaves your selection alone. Work and breaks keep counting.
 - **Start or switch from the list.** Click **Play** beside a task. Switching tasks pauses
   the old one and ends any timed break. Each session starts at zero and the task keeps its
-  own total. A mint highlight and **Pause** bars mark the running task. Hover over a
-  shortened name to see it in full.
+  own total. The running task’s **Pause** bars and total turn mint. Hover over a shortened
+  name to see it in full.
 - **Pause from the list.** Click the running row’s **Pause** button to freeze both readings
   immediately on every display. Use the timer’s own **Pause** to choose a timed break.
 
@@ -97,10 +97,11 @@ or the system time or time zone changes.
 ## Appearance
 
 The timer and task menu use dark glass and white text in both Light Mode and Dark Mode.
-The glass picks up colors from the window underneath. A translucent dark
-backing keeps the task list readable over bright documents. A thin highlight follows
-the top and bottom edges of the timer. macOS chooses the color of the rings and beam
-to keep them visible on light and dark menu bars.
+The glass picks up colors from the window underneath. In the menu, a subtle dark tint
+helps keep labels readable over white documents. The running row has a darker green
+background behind its mint total. A thin highlight follows the top and bottom edges of
+the timer. macOS chooses the color of the rings and beam to keep them visible on light
+and dark menu bars.
 
 Play, Pause, Back and the cup sit on small translucent circles. Break and Pause use the same
 subtle edge highlights on wider buttons. Hovering brightens only enabled buttons. With
