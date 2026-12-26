@@ -77,7 +77,7 @@ final class TimerSession: ObservableObject {
         let previous = next.inactive.removeValue(forKey: name)
         if previous == nil { next.names.append(name) }
         next.selected = name
-        next.timer = .running(since: now, previous: previous ?? .zero, choosing: false)
+        next.timer = .running(since: now, previous: previous ?? .zero, controls: .readings)
         publish(next, at: now)
     }
 
@@ -86,14 +86,14 @@ final class TimerSession: ObservableObject {
         var next = sample
         next.timer.perform(action, at: now)
         guard next.timer != timer else { return }
-        publish(next, at: now, keepTick: action == .choose || action == .back)
+        // Opening, adjusting or dismissing the controls leaves the same work clock running.
+        publish(next, at: now, keepTick: timer.isRunning && next.timer.isRunning)
     }
 
     private func publish(_ state: Sample, at now: ContinuousClock.Instant, keepTick: Bool = false) {
         var next = state
         next.now = now
         sample = next
-        // The same work clock continues through the choice and Back.
         if keepTick { return }
         updates?.cancel()
         // A panel resize lays out SwiftUI synchronously. @Published sends before the

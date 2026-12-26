@@ -14,6 +14,13 @@ struct TimerPress {
     private var dragging = false
     private var forwarding = false
 
+    private mutating func adjustBreak(_ minutes: Int) -> Action {
+        // Expect the new value on the next event. A different change cancels this gesture.
+        let action = Stopwatch.Action.setBreakMinutes(minutes)
+        press?.timer.perform(action)
+        return .perform(action)
+    }
+
     mutating func applyDrag(_ proposed: CGRect, to placement: inout TimerPlacement) {
         // Shift the grab only by the distance past each edge. Use the clamped target
         // before AppKit rounds the window frame so fractional pointer travel survives.
@@ -37,6 +44,9 @@ struct TimerPress {
             }
             if TimerShape.contains(windowPoint: point, in: frame.size) {
                 press = (point, timer, action)
+                if case let .perform(.setBreakMinutes(minutes)) = action {
+                    return adjustBreak(minutes)
+                }
             }
             return .consume
         case .leftMouseDragged, .leftMouseUp:
@@ -49,6 +59,16 @@ struct TimerPress {
                 return .consume
             }
             let point = event.locationInWindow
+            if case .perform(.setBreakMinutes) = action {
+                // Keep the entire sequence on the slider, even beyond either end of the panel.
+                guard timer == original, !event.modifierFlags.contains(.control) else {
+                    self = TimerPress()
+                    return .consume
+                }
+                defer { if event.type == .leftMouseUp { self = TimerPress() } }
+                let x = point.x - TimerShape.inset - TimerShape.symbolSize
+                return adjustBreak(BreakPickerLayout.minutes(at: x))
+            }
             let dx = point.x - grab.x
             let dy = point.y - grab.y
             // After moving the window, the pointer can be back at the local grab point.

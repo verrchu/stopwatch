@@ -5,12 +5,12 @@ shows how long you’ve worked since the last start. **Task total** adds up the 
 task’s sessions since launch, including the one in progress. Each task has its own total.
 Both times appear side by side in large `HH:MM:SS` digits below the task name and local time.
 
-Choose **Break** to time a break in a small glass bubble, or **Pause** to stop without
-tracking time away. Both keep your last session and total visible.
+Choose **Break** to plan 5 to 60 minutes away. Click the white cup to start timing your
+break in a small glass bubble. Choose **Pause** to stop without tracking time away.
 
 ![Writing has a 3-minute session and 13 minutes of work. Reading has 5 minutes.][tasks]
 
-[See the current app](CHANGELOG.md#steady-glass-while-naming-a-task) or
+[See the current app](CHANGELOG.md#choose-a-break-duration) or
 [browse the full history](CHANGELOG.md) to compare layouts, controls and behavior over time.
 
 [tasks]: docs/changelog/issue-72-menu-icon.png
@@ -90,8 +90,8 @@ in the menu. See the [illustrated switching and break flows](research/task-switc
 ## Local time
 
 The clock beside the task name always shows 24-hour local time in `HH:mm` on every
-display. It updates each minute, even before you start work, while you choose between
-Break and Pause, and during a pause or break. It also updates when your Mac wakes
+display. It updates each minute, even before you start work, while you choose a break
+duration, and during a pause or break. It also updates when your Mac wakes
 or the system time or time zone changes.
 
 ## Appearance
@@ -102,7 +102,7 @@ backing keeps the task list readable over bright documents. A thin highlight fol
 the top and bottom edges of the timer. macOS chooses the color of the rings and beam
 to keep them visible on light and dark menu bars.
 
-Play, Pause and Back sit on small translucent circles. Break and Pause use the same
+Play, Pause, Back and the cup sit on small translucent circles. Break and Pause use the same
 subtle edge highlights on wider buttons. Hovering brightens only enabled buttons. With
 **Reduce Motion** enabled, the highlight changes immediately.
 
@@ -120,13 +120,26 @@ finish on another.
 | Control | Position | What happens |
 | --- | --- | --- |
 | Back | Mint arrow at the far left | Return to the same running session |
-| Break | White cup in place of Session | Freeze both readings and start a break at `00:00` |
+| Break | White cup in place of Session | Choose how long to spend away |
 | Pause | White bars in place of Task total | Freeze both readings without a break timer |
 
-Both **Break** and **Pause** end the session and bring back the white play triangle.
-Only **Break** adds a cup bubble below Session. It counts up in `MM:SS` for the first
-hour, then `HH:MM:SS`. Click **Play** to start a **new session** at zero.
-The bubble disappears and Task total continues from its frozen value.
+Click **Break** to see a slider and the selected minutes. Each time you open it, the
+slider starts at **5 minutes**. Click or drag along the scale to choose 5 to 60 minutes
+in five-minute steps. The first interval from 0 to 5 is dimmed. Dragging toward zero
+stops at 5. All displays show the same selection.
+
+![Back and a white cup beside a 0–60 slider with 20 minutes selected][picker]
+
+Click the **white cup beside Back** to freeze both work readings and start the break at
+`00:00`. **Back** from either screen returns directly to your running session. Pausing or
+switching tasks from the list discards an unconfirmed selection.
+
+During a break, a cup bubble below Session shows elapsed time in `MM:SS` for the first
+hour, then `HH:MM:SS`. It keeps counting past the chosen duration. After a pause or break,
+click **Play** to start a **new session** at zero. The bubble disappears and Task total
+continues from its frozen value.
+
+[picker]: docs/changelog/issue-75-break-picker.png
 
 Session and Task total tick together. Stopwatch rounds each completed session to the nearest
 second, with half a second rounding up. This applies when switching tasks, too. Choose Pause
@@ -144,8 +157,9 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
 - The timer floats above ordinary windows and follows the active Space as you switch desktops.
   Full-screen apps and higher-level windows may affect visibility.
 - Drag the header, timer or break bubble to move them together on that display. Dragging
-  from a button moves the timer without pressing the button. Dragging inside the name
-  field selects text. At a screen edge, the timer moves back as soon as you reverse direction.
+  from a button moves the timer without pressing the button. Dragging the slider adjusts
+  the duration in place. Dragging inside the name field selects text. At a screen edge, the
+  timer moves back as soon as you reverse direction.
 - Each copy keeps its position across apps and Spaces. It shifts up if the break bubble
   needs room at the bottom.
 - Connect another display in extended mode to see the same task and readings there.
@@ -154,7 +168,9 @@ sleeps, the active work or break timer includes that time. Paused readings stay 
   task name. On the timer, choose **Create task** to reach **Task name**, **Start task** and
   **Cancel new task**. Once a task starts, the round button reports its state, name, work
   times and any break time. While choosing, separate Back, Break and Pause buttons share
-  a group with the work readings. The clock has a separate **Local time** label.
+  a group with the work readings. Choose **Break** to adjust the **Break duration** slider.
+  The cup announces the selected duration, such as **Start a 20-minute break**. The clock
+  has a separate **Local time** label.
 - To quit, click the Stopwatch icon in the macOS menu bar and choose **Quit**. You can also
   Control-click or right-click the overlay and choose **Quit Stopwatch**.
 
@@ -164,14 +180,14 @@ Quitting closes all overlays and clears the task list, all readings and any time
 
 On Desktop 1, click **Create Task** beside the clock and type **Writing**. Press Return at
 09:00. Switch to a browser on Desktop 2 and back again. The timer follows you and keeps
-counting. Click **Pause** on the timer after 9 minutes 55 seconds. Wait five seconds before
-choosing **Break**. All ten minutes count toward work.
+counting. After 9 minutes 55 seconds, click **Pause** on the timer and choose **Break**.
+Keep the five-minute default and click the white cup at 09:10. All ten minutes count toward work.
 
 | Moment | Clock | Session | Task total | Break bubble |
 | --- | --- | --- | --- | --- |
 | Before starting | `09:00` | `--:--:--` | `--:--:--` | Hidden |
 | Press Return to start Writing | `09:00` | `00:00:00` | `00:00:00` | Hidden |
-| Choose Break after ten minutes | `09:10` | `00:10:00` | `00:10:00` | `00:00` |
+| Click the cup after ten minutes | `09:10` | `00:10:00` | `00:10:00` | `00:00` |
 | Five minutes into the break | `09:15` | `00:10:00` | `00:10:00` | `05:00` |
 | Click Play to start the next session | `09:15` | `00:00:00` | `00:10:00` | Hidden |
 | Choose Pause after two more minutes | `09:17` | `00:02:00` | `00:12:00` | Hidden |
@@ -192,8 +208,9 @@ updates your installed copy.
 Run `./Tests/install.sh` to check the app icon, installation and updates in a temporary home
 folder without launching Stopwatch. Run `swift test` to check task creation from the timer
 and menu, idle rows, direct pauses, competing drafts, name validation, switching, per-task totals,
-fresh sessions, rounding, synchronized ticks, delayed choices, breaks, clicks, drags, placement,
-local time changes, the menu bar icon at 1× and 2×, hover highlights and accessibility settings.
+fresh sessions, rounding, synchronized ticks, delayed choices, the break slider and confirmation,
+clicks, drags, placement, local time changes, the menu bar icon at 1× and 2×, hover highlights
+and accessibility settings.
 
 We chose Swift for time tracking, SwiftUI for native Liquid Glass controls and AppKit for the
 floating panels across Spaces. See [the technology decision](research/macos-stack.md) for

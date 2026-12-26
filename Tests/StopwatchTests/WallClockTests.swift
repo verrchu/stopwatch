@@ -85,7 +85,9 @@ private func waitForClock(_ clock: WallClock, at date: Date) async throws {
     let first = laptop.clock.$time.sink { laptopTimes.append($0) }
     let second = external.clock.$time.sink { externalTimes.append($0) }
     defer { first.cancel(); second.cancel() }
-    let actions: [Stopwatch.Action?] = [nil, .start, .choose, .pause, .start, .choose, .takeBreak]
+    let actions: [Stopwatch.Action?] = [
+        nil, .start, .choose, .pause, .start, .choose, .chooseBreak, .setBreakMinutes(35), .takeBreak
+    ]
     for action in actions {
         if action == .start, session.selectedTask == nil {
             session.addTask("Writing")

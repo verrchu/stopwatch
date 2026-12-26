@@ -73,6 +73,7 @@ import Testing
     #expect(session.reading == .init(session: .zero, total: frozen.total))
     panel.session.perform(.choose)
     #expect(external.session.timer.isChoosing)
+    panel.session.perform(.chooseBreak)
     panel.session.perform(.takeBreak)
     #expect(menu.session.breakDuration == .zero)
     menu.select("Reading", pause: true)
@@ -133,7 +134,35 @@ import Testing
     let running = NSHostingView(rootView: TimerView(session: session, clock: clock))
     #expect(running.fittingSize == TimerShape.size(onBreak: false))
     session.perform(.choose)
+    session.perform(.chooseBreak)
+    for minutes in [5, 30, 60] {
+        session.perform(.setBreakMinutes(minutes))
+        let choosing = NSHostingView(rootView: TimerView(session: session, clock: clock))
+        #expect(choosing.fittingSize == TimerShape.size(onBreak: false))
+    }
     session.perform(.takeBreak)
     let onBreak = NSHostingView(rootView: TimerView(session: session, clock: clock))
     #expect(onBreak.fittingSize == TimerShape.size(onBreak: true))
+}
+
+@MainActor
+@Test(arguments: [false, true])
+func menuSwitchOrPauseDiscardsAnUnconfirmedBreak(pause: Bool) {
+    let session = TimerSession()
+    let menu = TaskMenuView(session: session) {}
+    session.addTask("Writing")
+    #expect(session.addIdleTask("Reading"))
+    session.perform(.choose)
+    session.perform(.chooseBreak)
+    session.perform(.setBreakMinutes(20))
+    menu.select(pause ? "Writing" : "Reading", pause: pause)
+    #expect(session.selectedTask == (pause ? "Writing" : "Reading"))
+    #expect(session.timer.isRunning == !pause)
+    #expect(session.timer.breakMinutes == nil)
+    let expected = session.timer
+    session.perform(.setBreakMinutes(10))
+    session.perform(.takeBreak)
+    #expect(session.timer == expected)
+    #expect(session.breakDuration == nil)
+    #expect(session.timer.plannedBreakDuration == nil)
 }

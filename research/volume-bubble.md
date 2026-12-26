@@ -7,7 +7,7 @@ The [comparison](#comparing-c-in-light-mode) shows the trade-off on bright windo
 C3 measured 2.95:1 on a white document, below the targets for digits and labels.
 We used the [two-reading Stopwatch][watch] as our baseline. [Issue #41][implementation]
 applied [the same glass](../CHANGELOG.md#dark-glass) to the main timer and break bubble.
-The samples predate the [current playback controls](../CHANGELOG.md#break-or-pause).
+The samples predate the [current playback controls](../README.md#start-take-a-break-or-pause).
 
 ## What BetterDisplay actually draws
 

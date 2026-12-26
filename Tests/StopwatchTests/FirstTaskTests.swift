@@ -16,7 +16,7 @@ import Testing
         #expect(status.action == "Play")
         #expect(status.symbol == "play.fill")
         let actions: [Stopwatch.Action] = [.start, .choose, .pause, .pauseImmediately,
-                                           .takeBreak, .back]
+                                           .chooseBreak, .setBreakMinutes(30), .takeBreak, .back]
         for action in actions {
             session.perform(action)
         }

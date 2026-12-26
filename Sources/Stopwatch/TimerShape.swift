@@ -43,7 +43,7 @@ struct TimerShape: Shape {
         return size
     }
 
-    /// Only the visible buttons perform actions. The rest of the glass is for dragging.
+    /// Only the visible controls perform actions. The rest of the glass is for dragging.
     static func action(
         at windowPoint: CGPoint, in size: CGSize, for timer: Stopwatch, editing: Bool
     ) -> TimerPress.Action? {
@@ -61,12 +61,20 @@ struct TimerShape: Shape {
         let symbol = CGRect(x: inset, y: midY - symbolSize / 2, width: symbolSize, height: symbolSize)
         if contains(point, inCapsule: symbol) { return .perform(timer.primaryAction ?? .back) }
         guard timer.isChoosing else { return nil }
+        if timer.breakMinutes != nil {
+            let local = CGPoint(x: point.x - symbol.maxX, y: point.y - (midY - capsule.height / 2))
+            if contains(local, inCapsule: BreakPickerLayout.cup) { return .perform(.takeBreak) }
+            if BreakPickerLayout.slider.contains(local) {
+                return .perform(.setBreakMinutes(BreakPickerLayout.minutes(at: local.x)))
+            }
+            return nil
+        }
         let left = CGRect(
             x: symbol.maxX + (columnWidth - choiceSize.width) / 2,
             y: midY - choiceSize.height / 2,
             width: choiceSize.width, height: choiceSize.height
         )
-        if contains(point, inCapsule: left) { return .perform(.takeBreak) }
+        if contains(point, inCapsule: left) { return .perform(.chooseBreak) }
         if contains(point, inCapsule: left.offsetBy(dx: columnWidth, dy: 0)) { return .perform(.pause) }
         return nil
     }
